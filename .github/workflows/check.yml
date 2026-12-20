@@ -1,0 +1,57 @@
+name: 발로란트 상점 확인
+
+on:
+  schedule:
+    - cron: "3 0 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: store-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: checker/requirements.txt
+
+      - run: pip install -r checker/requirements.txt
+
+      - name: 지난번 갱신된 로그인 쿠키 불러오기 (암호화됨)
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: riot-cookies-${{ github.run_id }}
+          restore-keys: riot-cookies-
+
+      - name: 상점 확인
+        env:
+          RIOT_COOKIES: ${{ secrets.RIOT_COOKIES }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python checker/check_store.py
+
+      - name: 갱신된 쿠키 저장
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache
+          key: riot-cookies-${{ github.run_id }}
+
+      - name: 결과를 웹앱 데이터로 저장
+        if: always()
+        run: |
+          git config user.name "valorant-shop-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/store.json docs/data/owned.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "상점 데이터 갱신 $(TZ=Asia/Seoul date +%F)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
