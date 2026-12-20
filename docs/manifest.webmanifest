@@ -1,0 +1,9 @@
+{
+  "name": "발로란트 상점",
+  "short_name": "발로 상점",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1923",
+  "theme_color": "#0f1923",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
