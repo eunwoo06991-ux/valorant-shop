@@ -212,6 +212,15 @@ async function loadCatalog() {
   return data;
 }
 
+// 사진 서버(media.valorant-api.com)가 폰에서 막히거나 실패하면 이미지 중계 서버로 한 번 더 시도해요.
+function imgFail(el) {
+  const src = el.getAttribute("src") || "";
+  if (!el.dataset.retry && /^https?:/.test(src) && !src.includes("wsrv.nl")) {
+    el.dataset.retry = "1";
+    el.src = "https://wsrv.nl/?url=" + encodeURIComponent(src.replace(/^https?:\/\//, "")) + "&output=png";
+  } else { el.onerror = null; el.style.visibility = "hidden"; }
+}
+
 function isWished(skin) { return state.wishlist.skins.map((s) => String(s).toLowerCase()).includes(skin); }
 
 function card(it, { heart = false, price = true } = {}) {
@@ -223,7 +232,7 @@ function card(it, { heart = false, price = true } = {}) {
     ? `<button class="heart ${wished ? "on" : ""}" data-skin="${esc(it.skin)}" aria-label="찜">${wished ? "♥" : "♡"}</button>`
     : wished ? `<span class="badge">찜!</span>` : own ? `<span class="badge own">보유</span>` : "";
   return `<div class="card ${wished && !heart ? "wished" : ""}" data-open="${esc(it.skin)}" style="--tier:${esc(it.tier_color || "#555")}">
-    ${right}${it.icon ? `<img loading="lazy" src="${esc(it.icon)}" alt="">` : `<div style="height:84px"></div>`}
+    ${right}${it.icon ? `<img loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(it.icon)}" alt="">` : `<div style="height:84px"></div>`}
     <div class="name">${esc(it.name)}</div>${p}</div>`;
 }
 
@@ -342,9 +351,9 @@ function renderDetail() {
     const videoUrl = dv.mode === "level" ? lv.streamedVideo : dv.mode === "chroma" ? ch.streamedVideo : null;
     const img = ch.fullRender || ch.displayIcon || lv.displayIcon || d.displayIcon || base.icon;
     media = videoUrl ? `<video src="${esc(videoUrl)}" controls autoplay playsinline loop></video>`
-      : img ? `<img src="${esc(img)}" alt="">` : `<div style="color:var(--muted)">사진이 없어요</div>`;
+      : img ? `<img referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(img)}" alt="">` : `<div style="color:var(--muted)">사진이 없어요</div>`;
     if (d.chromas.length > 1) opts += `<div class="sub">🎨 색상 (누르면 사진, ▶ 있으면 영상도)</div><div class="opts">` + d.chromas.map((c, i) =>
-      `<button class="opt ${dv.chroma === i && dv.mode !== "level" ? "on" : ""}" data-chroma="${i}">${c.swatch ? `<img src="${esc(c.swatch)}" alt="">` : ""}${c.streamedVideo ? "▶ " : ""}${i === 0 ? "기본" : `색상 ${i + 1}`}</button>`).join("") + `</div>`;
+      `<button class="opt ${dv.chroma === i && dv.mode !== "level" ? "on" : ""}" data-chroma="${i}">${c.swatch ? `<img referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(c.swatch)}" alt="">` : ""}${c.streamedVideo ? "▶ " : ""}${i === 0 ? "기본" : `색상 ${i + 1}`}</button>`).join("") + `</div>`;
     const vids = d.levels.map((l, i) => [l, i]).filter(([l]) => l.streamedVideo);
     if (vids.length) opts += `<div class="sub">🎬 사용 영상 (업그레이드 단계별)</div><div class="opts">` + vids.map(([l, i]) =>
       `<button class="opt ${dv.mode === "level" && dv.level === i ? "on" : ""}" data-level="${i}">▶ ${i + 1}단계${l.levelItem ? " · " + esc(levelName(l.levelItem)) : ""}</button>`).join("") + `</div>`;
