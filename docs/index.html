@@ -112,6 +112,57 @@
   .shake { animation:shake .45s; }
   @keyframes shake { 20% { transform:translate(-6px,3px); } 40% { transform:translate(5px,-4px); } 60% { transform:translate(-4px,-2px); } 80% { transform:translate(3px,3px); } }
   @media (prefers-reduced-motion: reduce) { .cover:before, .cover .glyph { animation:none; } }
+  /* ── 전적 ── */
+  .seg { display:flex; gap:6px; margin-top:4px; }
+  .seg input { flex:1; }
+  .seg button { flex:none; padding:0 14px; border:0; border-radius:10px; background:var(--red); color:#fff; font-size:15px; font-weight:700; }
+  .chip .x { margin-left:6px; opacity:.6; }
+  .prof { display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:12px; }
+  .prof img { width:48px; height:48px; }
+  .prof .who { flex:1; min-width:0; }
+  .prof .who b { display:block; font-size:16px; word-break:break-all; }
+  .prof .who span { font-size:12px; color:var(--muted); }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+  .stats div { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px; text-align:center; font-size:11px; color:var(--muted); }
+  .stats b { display:block; font-size:16px; color:var(--text); margin-bottom:2px; }
+  .mrow { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--muted); border-radius:10px; padding:8px 10px; margin-top:8px; cursor:pointer; }
+  .mrow.win { border-left-color:#3ec28f; } .mrow.lose { border-left-color:var(--red); }
+  .mrow > img { width:42px; height:42px; border-radius:8px; background:#0b131b; flex:none; }
+  .mrow .mid { flex:1; min-width:0; font-size:12px; color:var(--muted); line-height:1.45; }
+  .mrow .mid b { color:var(--text); font-size:14px; }
+  .mrow .res { text-align:right; font-size:12px; color:var(--muted); flex:none; }
+  .mrow .res b { display:block; font-size:16px; }
+  .mrow.win .res b { color:#3ec28f; } .mrow.lose .res b { color:var(--red); }
+  .rk { width:18px; height:18px; vertical-align:-4px; }
+  .pl { display:flex; align-items:center; gap:8px; padding:8px 4px; border-bottom:1px solid var(--line); font-size:13px; }
+  .pl img.ag { width:30px; height:30px; border-radius:6px; }
+  .pl .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pl .nm small { color:var(--muted); }
+  .pl.me { background:rgba(245,196,81,.08); }
+  .pl.blue .nm b { color:#5fc9f3; } .pl.red .nm b { color:#ff8a94; }
+  .pl .kda { color:var(--muted); font-size:12px; text-align:right; flex:none; }
+  /* ── 대회 ── */
+  .em { display:block; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:8px; color:var(--text); text-decoration:none; cursor:pointer; }
+  .em .ev { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .em .vs { display:flex; align-items:center; gap:8px; margin-top:4px; font-size:14px; }
+  .em .vs .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .em .vs .t:last-child { text-align:right; }
+  .em .vs .t.w { font-weight:800; }
+  .em .vs .sc { flex:none; font-weight:800; font-size:15px; padding:0 4px; }
+  .em .vs .sc .w { color:var(--gold); }
+  .em .when { font-size:12px; color:var(--gold); margin-top:4px; }
+  .em .tagrow { font-size:11px; color:var(--muted); margin-top:4px; }
+  .live-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--red); margin-right:4px; animation:breathe 1.2s infinite; }
+  .vodbtns { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .vodbtns a { flex:1 1 45%; text-align:center; padding:11px 6px; border-radius:10px; background:#0b131b; border:1px solid var(--line); color:var(--text); text-decoration:none; font-size:13px; }
+  .vodbtns a.big { flex-basis:100%; background:var(--red); border-color:var(--red); font-weight:700; }
+  .mapsc { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .mapsc span { font-size:12px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:5px 8px; }
+  table.st { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
+  table.st th { color:var(--muted); font-weight:400; text-align:right; padding:5px 3px; border-bottom:1px solid var(--line); }
+  table.st td { text-align:right; padding:6px 3px; border-bottom:1px solid var(--line); }
+  table.st th:first-child, table.st td:first-child { text-align:left; }
+  table.st td small { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -156,6 +207,22 @@
     <div class="grid" id="ownedGrid" style="margin-top:8px"></div>
   </section>
 
+  <!-- 전적 -->
+  <section id="tab-match" class="hidden">
+    <div class="section-title"><h2>전적 보기</h2><span>최근 10경기</span></div>
+    <div class="seg"><input type="search" id="riotId" placeholder="닉네임#태그 (예: 홍길동#KR1)" autocomplete="off"><button id="riotGo" aria-label="검색">🔍</button></div>
+    <div class="chips" id="friendChips"></div>
+    <div id="matchView"></div>
+  </section>
+
+  <!-- 대회 -->
+  <section id="tab-esports" class="hidden">
+    <div class="chips" id="esFilter"></div>
+    <div id="esView"></div>
+    <button class="primary" id="esRefresh">🔄 지금 새로 가져오기</button>
+    <p class="help" id="esUpdated"></p>
+  </section>
+
   <!-- 설정 -->
   <section id="tab-settings" class="hidden">
     <div class="section-title"><h2>설정</h2></div>
@@ -175,9 +242,11 @@
 <div class="savebar hidden" id="savebar"><button class="primary" id="saveWish" style="margin:0">💾 찜 목록 저장 (<span id="dirtyCount">0</span>개 변경)</button></div>
 
 <nav>
-  <button data-tab="store" class="on"><div>🛒</div>오늘 상점</button>
+  <button data-tab="store" class="on"><div>🛒</div>상점</button>
   <button data-tab="wish"><div>❤️</div>찜</button>
   <button data-tab="owned"><div>🎒</div>보유</button>
+  <button data-tab="match"><div>📊</div>전적</button>
+  <button data-tab="esports"><div>🏆</div>대회</button>
   <button data-tab="settings"><div>⚙️</div>설정</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -487,6 +556,8 @@ function showTab(name) {
   for (const s of document.querySelectorAll("main > section")) s.classList.toggle("hidden", s.id !== "tab-" + name);
   for (const b of document.querySelectorAll("nav button")) b.classList.toggle("on", b.dataset.tab === name);
   $("#savebar").classList.toggle("hidden", !(state.dirty && name === "wish"));
+  if (name === "match" && MT.cur === null) showMatches("");
+  if (name === "esports") loadEsports();
   window.scrollTo(0, 0);
 }
 
@@ -548,10 +619,217 @@ function closeDetail(fromBack) {
 window.addEventListener("popstate", () => closeDetail(true));
 $("#modal").addEventListener("click", (e) => {
   if (e.target.id === "modal" || e.target.closest("#closeDetail")) return closeDetail();
-  const c = e.target.closest("[data-chroma]"); if (c) { dv.chroma = +c.dataset.chroma; dv.mode = dv.data.chromas[dv.chroma].streamedVideo ? "chroma" : "img"; renderDetail(); }
-  const l = e.target.closest("[data-level]"); if (l) { dv.level = +l.dataset.level; dv.mode = "level"; renderDetail(); }
+  const pl = e.target.closest("[data-player]"); if (pl) { closeDetail(); showTab("match"); $("#riotId").value = pl.dataset.player; return showMatches(pl.dataset.player); }
+  const em = e.target.closest("[data-esmap]"); if (em) { const [k, id, i] = em.dataset.esmap.split(":"); return openEsMatch(k, id, +i); }
+  const c = e.target.closest("[data-chroma]"); if (c && dv.data) { dv.chroma = +c.dataset.chroma; dv.mode = dv.data.chromas[dv.chroma].streamedVideo ? "chroma" : "img"; renderDetail(); }
+  const l = e.target.closest("[data-level]"); if (l && dv.data) { dv.level = +l.dataset.level; dv.mode = "level"; renderDetail(); }
   if (e.target.closest("#detailWish")) { toggleWish(dv.skin); renderDetail(); toast("찜 목록 탭에서 '저장'을 눌러야 반영돼요"); }
 });
+
+// ── 공통: 시트(아래에서 올라오는 창) 열기 ──
+function openSheet(html, color = "#555") {
+  dv.skin = null;
+  $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden";
+  if (history.state?.detail !== true) history.pushState({ detail: true }, "");
+  $("#sheet").style.setProperty("--tier", color);
+  $("#sheet").innerHTML = html; $("#sheet").scrollTop = 0;
+}
+const sheetHead = (title, sub = "") => `<div class="sheet-head"><h3>${title}${sub ? `<small>${sub}</small>` : ""}</h3><button class="xbtn" id="closeDetail" aria-label="닫기">✕</button></div>`;
+const ago = (t) => {
+  const m = Math.round((Date.now() - new Date(t)) / 60000);
+  return m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`;
+};
+const img = (src, cls = "", alt = "") => src ? `<img class="${cls}" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(src)}" alt="${esc(alt)}">` : "";
+async function dispatch(workflow, inputs) {
+  await gh(`/actions/workflows/${workflow}/dispatches`, { method: "POST", body: JSON.stringify({ ref: "main", inputs }) });
+}
+
+// ── 📊 전적 ──
+const MT = { cur: null, data: {}, busy: {}, friends: JSON.parse(localStorage.getItem("friends") || "[]") };
+function cleanId(id) {
+  const i = id.indexOf("#");
+  return i < 0 ? id.trim() : `${id.slice(0, i).trim()}#${id.slice(i + 1).trim()}`;
+}
+function idKey(id) {
+  if (!id) return "me";
+  return [...new TextEncoder().encode(cleanId(id).toLowerCase())].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function saveFriends() { try { localStorage.setItem("friends", JSON.stringify(MT.friends)); } catch {} }
+function isFriend(id) { return MT.friends.some((f) => f.toLowerCase() === cleanId(id).toLowerCase()); }
+function toggleFriend(id) {
+  id = cleanId(id);
+  if (isFriend(id)) MT.friends = MT.friends.filter((f) => f.toLowerCase() !== id.toLowerCase());
+  else MT.friends.push(id);
+  saveFriends(); renderMatchTab();
+  toast(isFriend(id) ? "⭐ 친구 목록에 저장했어요" : "친구 목록에서 뺐어요");
+}
+
+function renderFriendChips() {
+  const chip = (id, label, x) => `<button class="chip ${MT.cur === id ? "on" : ""}" data-mt="${esc(id)}">${label}${x ? `<span class="x" data-unfriend="${esc(id)}">✕</span>` : ""}</button>`;
+  $("#friendChips").innerHTML = chip("", "👤 내 전적") + MT.friends.map((f) => chip(f, "⭐ " + esc(f), true)).join("");
+}
+
+async function showMatches(id, { force = false } = {}) {
+  id = id ? cleanId(id) : "";
+  if (id && !id.includes("#")) { toast("닉네임#태그 형식으로 넣어 주세요 (예: 홍길동#KR1)"); return; }
+  MT.cur = id; renderMatchTab();
+  const key = idKey(id);
+  if (!MT.data[key]) { const r = await readData(`matches/${key}.json`); if (r.json) MT.data[key] = r.json; }
+  if (MT.cur !== id) return;
+  renderMatchTab();
+  const d = MT.data[key];
+  const stale = !d || Date.now() - new Date(d.updated_at) > 15 * 60000;
+  if (force || stale) requestMatches(id);
+}
+
+async function requestMatches(id) {
+  const key = idKey(id);
+  if (MT.busy[key]) return;
+  if (!cfg.token) { if (!MT.data[key]) toast("새 전적을 가져오려면 설정 탭에 GitHub 토큰이 필요해요", 4000); return; }
+  const req = Math.random().toString(36).slice(2, 10);
+  MT.busy[key] = true; renderMatchTab();
+  try {
+    await dispatch("matches.yml", { riot_id: id, req });
+    for (let i = 0; i < 24; i++) {
+      await new Promise((r) => setTimeout(r, 10000));
+      const r = (await readData(`matches/${key}.json`)).json;
+      if (r && r.req === req) { MT.data[key] = r; break; }
+    }
+  } catch (e) { toast("요청 실패: 토큰에 Actions 권한이 있는지 확인해 주세요 (" + e.message + ")", 4500); }
+  MT.busy[key] = false;
+  if (MT.cur === id) renderMatchTab();
+}
+
+function renderMatchTab() {
+  renderFriendChips();
+  if (MT.cur === null) { $("#matchView").innerHTML = ""; return; }
+  const id = MT.cur, key = idKey(id), d = MT.data[key], busy = MT.busy[key];
+  const loading = busy ? `<div class="empty" style="margin-top:12px">⏳ 라이엇에서 전적을 가져오는 중이에요… (1~2분)</div>` : "";
+  if (!d) { $("#matchView").innerHTML = loading || `<div class="empty" style="margin-top:12px">아직 저장된 전적이 없어요.${cfg.token ? "" : "<br>설정 탭에 GitHub 토큰을 넣으면 가져올 수 있어요."}</div>`; return; }
+  const name = d.display || id || "내 전적";
+  const rk = d.rank;
+  const ms = d.matches || [];
+  const wins = ms.filter((m) => m.result === "승").length, decided = ms.filter((m) => m.result === "승" || m.result === "패").length;
+  const sum = (k) => ms.reduce((a, m) => a + (m[k] || 0), 0);
+  const kd = sum("d") ? (sum("k") / sum("d")).toFixed(2) : sum("k");
+  let h = `<div class="prof">${rk ? img(rk.icon, "", rk.name) : ""}<div class="who"><b>${esc(name)}</b><span>${rk ? `${esc(rk.name)}${rk.rr != null ? ` · ${rk.rr} RR` : ""}` : "랭크 정보 없음"} · ${esc(ago(d.updated_at))} 확인</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px">${id ? `<button class="ghost" data-fav="${esc(id)}">${isFriend(id) ? "★ 저장됨" : "☆ 친구 저장"}</button>` : ""}<button class="ghost" id="mtRefresh" ${busy ? "disabled" : ""}>🔄 새로고침</button></div></div>`;
+  h += loading;
+  if (d.error) h += `<div class="warn" style="margin-top:10px">⚠️ ${esc(d.error)}</div>`;
+  if (ms.length) {
+    h += `<div class="stats"><div><b>${decided ? Math.round((wins / decided) * 100) : 0}%</b>승률 (${wins}승 ${decided - wins}패)</div><div><b>${kd}</b>K/D</div><div><b>${Math.round(sum("acs") / ms.length)}</b>평균 ACS</div></div>`;
+    h += ms.map((m, i) => {
+      const cls = m.result === "승" ? "win" : m.result === "패" ? "lose" : "";
+      return `<div class="mrow ${cls}" data-match="${i}">${img(m.agent_icon, "", m.agent)}<div class="mid"><b>${esc(m.map)}</b> · ${esc(m.queue)}<br>${esc(m.agent || "")} · <b>${m.k} / ${m.d} / ${m.a}</b> · ACS ${m.acs}</div>
+        <div class="res"><b>${esc(m.result === "-" ? "" : m.result)} ${esc(m.score)}</b>${m.start ? esc(ago(m.start)) : ""}</div></div>`;
+    }).join("");
+  } else if (!d.error) h += `<div class="empty" style="margin-top:12px">최근 경기가 없어요.</div>`;
+  $("#matchView").innerHTML = h;
+}
+
+function openMatch(i) {
+  const d = MT.data[idKey(MT.cur)], m = d?.matches?.[i];
+  if (!m) return;
+  const myTeam = (m.players.find((p) => p.me) || {}).team;
+  const teams = [...new Set(m.players.map((p) => p.team))];
+  const rows = (ps) => ps.map((p) => `<div class="pl ${p.me ? "me" : ""} ${p.team === myTeam ? "blue" : "red"}" ${p.me ? "" : `data-player="${esc(p.name + "#" + p.tag)}"`}>${img(p.agent_icon, "ag", p.agent)}
+      <div class="nm"><b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>${p.rank ? ` ${img(p.rank.icon, "rk", p.rank.name)}` : ""}</div><div class="kda">${p.k}/${p.d}/${p.a}<br>ACS ${p.acs}</div></div>`).join("");
+  let body = teams.length === 2
+    ? teams.map((t) => `<div class="sub">${t === myTeam ? "🔵 우리 팀" : "🔴 상대 팀"}</div>${rows(m.players.filter((p) => p.team === t))}`).join("")
+    : rows(m.players);
+  openSheet(sheetHead(`${esc(m.map)} · ${esc(m.result)} ${esc(m.score)}`, `${esc(m.queue)} · ${m.length_min}분 · ${m.start ? new Date(m.start).toLocaleString("ko-KR") : ""}`)
+    + (m.map_img ? `<div class="media" style="aspect-ratio:auto;height:90px">${img(m.map_img)}</div>` : "")
+    + body + `<p class="help">💡 다른 사람 이름을 누르면 그 사람 전적을 볼 수 있어요.</p>`,
+    m.result === "승" ? "#3ec28f" : m.result === "패" ? "#ff4655" : "#555");
+}
+
+// ── 🏆 대회 ──
+const ES = { data: null, filter: localStorage.getItem("esFilter") || "big", busy: false, loadedAt: 0 };
+async function loadEsports(force) {
+  if (!force && ES.data && Date.now() - ES.loadedAt < 5 * 60000) return renderEsports();
+  const r = await readData("esports.json");
+  ES.data = r.json; ES.loadedAt = Date.now(); renderEsports();
+}
+const koEta = (s) => esc(s).replace(/(\d+)d/g, "$1일").replace(/(\d+)h/g, "$1시간").replace(/(\d+)m/g, "$1분");
+const tName = (t) => esc(t?.name || "미정");
+function esCard(m, kind) {
+  const w1 = m.t1?.win, w2 = m.t2?.win;
+  const mid = kind === "result" ? `<span class="sc"><span class="${w1 ? "w" : ""}">${m.t1?.score ?? "-"}</span> : <span class="${w2 ? "w" : ""}">${m.t2?.score ?? "-"}</span></span>`
+    : `<span class="sc">vs</span>`;
+  const when = kind === "live" ? `<div class="when"><span class="live-dot"></span>지금 경기 중 · 누르면 생중계 링크</div>`
+    : kind === "up" ? `<div class="when">🕒 ${m.time ? new Date(m.time).toLocaleString("ko-KR", { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }) : "시간 미정"}${m.eta ? ` · ${koEta(m.eta)} 뒤` : ""}</div>`
+    : `<div class="tagrow">${m.time ? new Date(m.time).toLocaleDateString("ko-KR") + " · " : ""}${(m.vods || []).length ? "▶ 경기 영상 있음 · " : ""}눌러서 킬뎃 보기</div>`;
+  return `<div class="em" data-es="${kind}:${m.id}"><div class="ev">${esc(m.event)}${m.stage ? " · " + esc(m.stage) : ""}</div>
+    <div class="vs"><span class="t ${w1 ? "w" : ""}">${tName(m.t1)}</span>${mid}<span class="t ${w2 ? "w" : ""}">${tName(m.t2)}</span></div>${when}</div>`;
+}
+function renderEsports() {
+  const f = ES.filter;
+  $("#esFilter").innerHTML = [["big", "⭐ VCT·주요 대회"], ["all", "전체 대회"]].map(([k, l]) => `<button class="chip ${f === k ? "on" : ""}" data-esf="${k}">${l}</button>`).join("");
+  const d = ES.data;
+  $("#esRefresh").disabled = ES.busy; $("#esRefresh").textContent = ES.busy ? "⏳ 가져오는 중… (1~3분)" : "🔄 지금 새로 가져오기";
+  $("#esUpdated").textContent = d?.updated_at ? `마지막 확인: ${new Date(d.updated_at).toLocaleString("ko-KR")} · 출처 vlr.gg (2시간마다 자동 갱신)` : "";
+  if (!d) { $("#esView").innerHTML = `<div class="empty">아직 대회 정보가 없어요.<br>아래 버튼을 눌러 처음 한 번 가져와 주세요.</div>`; return; }
+  const pick = (list) => (list || []).filter((m) => f === "all" || m.big);
+  const sec = (title, list, kind, emptyMsg) => `<div class="section-title"><h2>${title}</h2><span>${list.length}경기</span></div>` + (list.length ? list.map((m) => esCard(m, kind)).join("") : `<div class="empty">${emptyMsg}</div>`);
+  const live = pick(d.live), up = pick(d.upcoming), res = pick(d.results);
+  const hint = f === "big" ? "<br>'전체 대회'를 누르면 작은 대회까지 보여요." : "";
+  $("#esView").innerHTML = (live.length ? sec("🔴 생중계", live, "live", "") : "")
+    + sec("📅 경기 일정", up, "up", "예정된 경기가 없어요." + hint)
+    + sec("✅ 지난 경기 결과", res, "result", "최근 결과가 없어요." + hint);
+}
+function vodLabel(v) {
+  const p = (v.platform || "").toLowerCase().includes("youtube") ? "유튜브" : (v.platform || "").toLowerCase().includes("twitch") ? "트위치" : (v.platform || "영상");
+  return v.map ? `▶ ${v.map}세트 (${p})` : `▶ ${esc(v.label || "전체 경기")} (${p})`;
+}
+function statTable(team) {
+  return `<div class="sub">${esc(team.team)}</div><table class="st"><tr><th>선수</th><th>K</th><th>D</th><th>A</th><th>ACS</th></tr>` +
+    team.players.map((p) => `<tr><td>${esc(p.name)}<br><small>${esc((p.agents || []).join(", "))}</small></td><td>${p.k ?? "-"}</td><td>${p.d ?? "-"}</td><td>${p.a ?? "-"}</td><td>${p.acs ?? "-"}</td></tr>`).join("") + `</table>`;
+}
+function openEsMatch(kind, id, mapIdx = -1) {
+  const d = ES.data; if (!d) return;
+  const list = kind === "live" ? d.live : kind === "up" ? d.upcoming : d.results;
+  const m = (list || []).find((x) => String(x.id) === String(id)); if (!m) return;
+  const title = `${tName(m.t1)} vs ${tName(m.t2)}`;
+  const yt = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${m.t1?.name || ""} vs ${m.t2?.name || ""} ${m.event || ""}`)}`;
+  let h = sheetHead(title, `${esc(m.event)}${m.stage ? " · " + esc(m.stage) : ""}`);
+  if (kind === "result") {
+    h += `<div class="vs" style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;font-size:28px;font-weight:800">
+      <span style="color:${m.t1?.win ? "var(--gold)" : "inherit"}">${m.t1?.score ?? "-"}</span>:<span style="color:${m.t2?.win ? "var(--gold)" : "inherit"}">${m.t2?.score ?? "-"}</span></div>`;
+    if ((m.maps || []).length) h += `<div class="mapsc">${m.maps.map((x, i) => `<span>${i + 1}세트 ${esc(x.map)} ${x.s1 ?? "-"}:${x.s2 ?? "-"}</span>`).join("")}</div>`;
+    const vods = m.vods || [];
+    h += `<div class="sub">🎬 경기 영상</div><div class="vodbtns">` + (vods.length
+      ? vods.map((v, i) => `<a href="${esc(v.url)}" target="_blank" rel="noopener" class="${i === 0 ? "big" : ""}">${vodLabel(v)}</a>`).join("")
+      : `<a class="big" href="${esc(yt)}" target="_blank" rel="noopener">▶ 유튜브에서 이 경기 찾기</a>`) + `</div>`;
+    if (!vods.length) h += `<p class="help">아직 공식 다시보기 링크가 안 올라왔어요. 보통 경기 후 몇 시간 안에 생겨요.</p>`;
+    const ms = m.map_stats || [];
+    if (ms.length > 1) h += `<div class="opts">` + [`<button class="opt ${mapIdx < 0 ? "on" : ""}" data-esmap="${kind}:${m.id}:-1">전체</button>`]
+      .concat(ms.map((x, i) => `<button class="opt ${mapIdx === i ? "on" : ""}" data-esmap="${kind}:${m.id}:${i}">${i + 1}세트 ${esc(x.map)}</button>`)).join("") + `</div>`;
+    const stats = mapIdx >= 0 ? ms[mapIdx]?.stats : m.stats;
+    h += stats ? stats.map(statTable).join("") : `<p class="help">선수 기록을 아직 못 가져왔어요. 다음 자동 갱신 때 다시 시도해요.</p>`;
+  } else if (kind === "live") {
+    const st = m.streams || [];
+    h += `<div class="sub">📺 생중계</div><div class="vodbtns">` + (st.length ? st.map((s, i) => `<a class="${i === 0 ? "big" : ""}" href="${esc(s.url)}" target="_blank" rel="noopener">▶ ${esc(s.label || s.platform)}</a>`).join("")
+      : `<a class="big" href="${esc(yt)}" target="_blank" rel="noopener">▶ 유튜브에서 찾기</a>`) + `</div>`;
+  } else {
+    h += `<p style="font-size:15px;margin-top:14px">🕒 ${m.time ? new Date(m.time).toLocaleString("ko-KR", { dateStyle: "full", timeStyle: "short" }) : "시간 미정"}${m.eta ? ` (${koEta(m.eta)} 뒤)` : ""}</p><p class="help">경기가 시작되면 '생중계'에, 끝나면 '지난 경기 결과'에 영상 링크와 킬뎃이 나와요.</p>`;
+  }
+  h += `<div class="vodbtns"><a href="${esc(m.url)}" target="_blank" rel="noopener">vlr.gg에서 자세히 보기</a></div>`;
+  openSheet(h, kind === "live" ? "#ff4655" : "#f5c451");
+}
+async function refreshEsports() {
+  if (!cfg.token) { toast("설정 탭에서 GitHub 토큰을 먼저 넣어 주세요"); showTab("settings"); return; }
+  const req = Math.random().toString(36).slice(2, 10);
+  ES.busy = true; renderEsports();
+  try {
+    await dispatch("esports.yml", { req });
+    for (let i = 0; i < 24; i++) {
+      await new Promise((r) => setTimeout(r, 10000));
+      const r = (await readData("esports.json")).json;
+      if (r && r.req === req) { ES.data = r; ES.loadedAt = Date.now(); toast("✅ 최신 대회 정보로 바꿨어요"); break; }
+    }
+  } catch (e) { toast("요청 실패: 토큰에 Actions 권한이 있는지 확인해 주세요 (" + e.message + ")", 4500); }
+  ES.busy = false; renderEsports();
+}
 
 document.querySelector("nav").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
 document.addEventListener("click", (e) => {
@@ -562,7 +840,17 @@ document.addEventListener("click", (e) => {
   const cd = e.target.closest(".card[data-open]"); if (cd && !e.target.closest("#modal")) return openDetail(cd.dataset.open);
   const c = e.target.closest("#weaponChips .chip"); if (c) { state.weapon = c.dataset.w; renderWish(); }
   const o = e.target.closest("#ownedChips .chip"); if (o) { state.ownedWeapon = o.dataset.w; renderOwned(); }
+  const uf = e.target.closest("[data-unfriend]"); if (uf) { const id = uf.dataset.unfriend; if (MT.cur === id) MT.cur = ""; return toggleFriend(id); }
+  const mt = e.target.closest("[data-mt]"); if (mt) { $("#riotId").value = mt.dataset.mt; return showMatches(mt.dataset.mt); }
+  const fv = e.target.closest("[data-fav]"); if (fv) return toggleFriend(fv.dataset.fav);
+  if (e.target.closest("#mtRefresh")) return requestMatches(MT.cur);
+  const mr = e.target.closest("[data-match]"); if (mr) return openMatch(+mr.dataset.match);
+  const ef = e.target.closest("[data-esf]"); if (ef) { ES.filter = ef.dataset.esf; try { localStorage.setItem("esFilter", ES.filter); } catch {} return renderEsports(); }
+  const es = e.target.closest(".em[data-es]"); if (es && !e.target.closest("#modal")) { const [k, id] = es.dataset.es.split(":"); return openEsMatch(k, id); }
 });
+$("#riotGo").addEventListener("click", () => showMatches($("#riotId").value));
+$("#riotId").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#riotId").blur(); showMatches($("#riotId").value); } });
+$("#esRefresh").addEventListener("click", refreshEsports);
 $("#search").addEventListener("input", renderWish);
 $("#wishSort").addEventListener("change", (e) => { setSort("wish", e.target.value); renderWish(); });
 $("#searchSort").addEventListener("change", (e) => { setSort("search", e.target.value); renderWish(); });
