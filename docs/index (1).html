@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1923">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>발로 상점</title>
+<style>
+  :root { --bg:#0f1923; --card:#1b2733; --line:#2c3a47; --text:#ece8e1; --muted:#8b978f; --red:#ff4655; --gold:#f5c451; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,"Pretendard","Noto Sans KR",system-ui,sans-serif; padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+  header { position:sticky; top:0; z-index:5; background:rgba(15,25,35,.95); backdrop-filter:blur(8px); padding:14px 16px 10px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; }
+  header h1 { font-size:18px; margin:0; letter-spacing:.5px; flex:1; }
+  header h1 b { color:var(--red); }
+  .vp { font-size:13px; color:var(--muted); text-align:right; line-height:1.3; }
+  .vp strong { color:var(--text); font-size:15px; }
+  main { padding:14px 14px 0; max-width:720px; margin:0 auto; }
+  .section-title { display:flex; justify-content:space-between; align-items:baseline; margin:18px 2px 10px; }
+  .section-title h2 { font-size:16px; margin:0; }
+  .section-title span { font-size:12px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; overflow:hidden; border-top:3px solid var(--tier,#555); }
+  .card img { width:100%; height:70px; object-fit:contain; display:block; margin:6px 0 8px; }
+  .card .name { font-size:13px; font-weight:600; line-height:1.3; min-height:34px; }
+  .card .price { font-size:13px; color:var(--gold); margin-top:4px; }
+  .card .meta { font-size:12px; color:var(--muted); margin-top:4px; }
+  .sortbar { display:flex; justify-content:flex-end; margin-top:6px; }
+  .sortbar select { padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:13px; }
+  .card .price s { color:var(--muted); margin-left:4px; }
+  .card.wished { border-color:var(--red); box-shadow:0 0 0 1px var(--red), 0 0 18px rgba(255,70,85,.35); }
+  .badge { position:absolute; top:6px; right:6px; font-size:11px; padding:2px 6px; border-radius:6px; background:var(--red); color:#fff; font-weight:700; }
+  .badge.own { background:#2e7d5b; }
+  .heart { position:absolute; top:4px; right:4px; border:0; background:rgba(0,0,0,.35); color:#fff; width:34px; height:34px; border-radius:50%; font-size:17px; }
+  .heart.on { background:var(--red); }
+  .empty { color:var(--muted); font-size:14px; padding:28px 10px; text-align:center; background:var(--card); border-radius:12px; border:1px dashed var(--line); line-height:1.6; }
+  .warn { background:#3a1d22; border:1px solid var(--red); padding:12px; border-radius:10px; font-size:14px; line-height:1.5; margin-bottom:10px; }
+  input[type=search], input[type=text], input[type=password] { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:15px; }
+  .chips { display:flex; gap:6px; overflow-x:auto; padding:10px 0 4px; scrollbar-width:none; }
+  .chip { flex:none; padding:7px 12px; border-radius:20px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:13px; }
+  .chip.on { background:var(--red); border-color:var(--red); }
+  button.primary { width:100%; padding:14px; border:0; border-radius:10px; background:var(--red); color:#fff; font-size:15px; font-weight:700; margin-top:12px; }
+  button.primary:disabled { opacity:.5; }
+  button.ghost { padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--text); font-size:13px; }
+  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#0b131b; border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); z-index:6; }
+  nav button { flex:1; padding:10px 0 12px; border:0; background:none; color:var(--muted); font-size:11px; }
+  nav button div { font-size:20px; margin-bottom:2px; }
+  nav button.on { color:var(--red); }
+  .row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); font-size:14px; gap:10px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:16px 0 6px; }
+  .help { font-size:12px; color:var(--muted); line-height:1.6; margin-top:6px; }
+  .toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#fff; color:#111; padding:10px 16px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:10; max-width:90%; text-align:center; }
+  .toast.show { opacity:1; }
+  .savebar { position:fixed; left:14px; right:14px; bottom:calc(70px + env(safe-area-inset-bottom)); z-index:7; max-width:692px; margin:0 auto; }
+  .hidden { display:none !important; }
+  .switch { position:relative; width:46px; height:26px; flex:none; }
+  .switch input { opacity:0; width:0; height:0; }
+  .switch span { position:absolute; inset:0; background:var(--line); border-radius:13px; transition:.2s; }
+  .switch span:before { content:""; position:absolute; width:20px; height:20px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+  .switch input:checked + span { background:var(--red); }
+  .switch input:checked + span:before { transform:translateX(20px); }
+  .card { cursor:pointer; }
+  .modal { position:fixed; inset:0; z-index:20; background:rgba(5,10,15,.85); display:flex; align-items:flex-end; justify-content:center; }
+  .sheet { background:var(--bg); width:100%; max-width:720px; max-height:92vh; overflow-y:auto; border-radius:16px 16px 0 0; border-top:3px solid var(--tier,#555); padding:14px 14px calc(18px + env(safe-area-inset-bottom)); }
+  .sheet-head { display:flex; align-items:flex-start; gap:10px; }
+  .sheet-head h3 { flex:1; margin:2px 0 0; font-size:17px; line-height:1.35; }
+  .sheet-head small { display:block; color:var(--muted); font-size:12px; font-weight:400; margin-top:2px; }
+  .xbtn { border:0; background:var(--card); color:var(--text); width:36px; height:36px; border-radius:50%; font-size:18px; flex:none; }
+  .media { margin-top:12px; background:#0b131b; border:1px solid var(--line); border-radius:12px; overflow:hidden; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; }
+  .media img { max-width:92%; max-height:92%; object-fit:contain; }
+  .media video { width:100%; height:100%; background:#000; }
+  .opts { display:flex; gap:8px; overflow-x:auto; padding:10px 0 2px; scrollbar-width:none; }
+  .opt { flex:none; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:10px; padding:6px 10px; font-size:12px; display:flex; align-items:center; gap:6px; }
+  .opt img { width:22px; height:22px; border-radius:4px; }
+  .opt.on { border-color:var(--red); background:#3a1d22; }
+  .sub { font-size:13px; color:var(--muted); margin:14px 2px 0; }
+  .sheet .actions { display:flex; gap:8px; margin-top:14px; }
+  .sheet .actions button { flex:1; margin:0; }
+</style>
+</head>
+<body>
+<header>
+  <h1><b>VALO</b> 상점</h1>
+  <div class="vp" id="wallet"></div>
+</header>
+
+<main>
+  <!-- 오늘 상점 -->
+  <section id="tab-store">
+    <div id="authWarn" class="warn hidden">⚠️ 라이엇 로그인 쿠키가 만료됐어요. 가이드의 <b>'쿠키 다시 등록하기'</b>를 따라 새로 넣어 주세요.</div>
+    <p class="help" style="margin:4px 2px 0">💡 스킨을 누르면 큰 사진과 사용 영상을 볼 수 있어요.</p>
+    <div class="section-title"><h2>오늘의 상점</h2><span id="dailyTimer"></span></div>
+    <div class="grid" id="daily"></div>
+    <div id="nightWrap" class="hidden">
+      <div class="section-title"><h2>🌙 야시장</h2><span id="nightTimer"></span></div>
+      <div class="grid" id="night"></div>
+    </div>
+    <button class="primary" id="checkNow">🔄 지금 상점 다시 확인</button>
+    <p class="help" id="updated"></p>
+  </section>
+
+  <!-- 찜 목록 -->
+  <section id="tab-wish" class="hidden">
+    <div class="section-title"><h2>찜한 스킨</h2><span id="wishCount"></span></div>
+    <div class="sortbar"><select id="wishSort" aria-label="정렬"><option value="">기본 순서</option><option value="price-desc">💰 가격 높은순</option><option value="price-asc">💰 가격 낮은순</option><option value="tier-desc">💎 등급 높은순</option><option value="tier-asc">💎 등급 낮은순</option><option value="name">가나다순</option></select></div>
+    <div class="grid" id="wishGrid"></div>
+    <div class="section-title"><h2>스킨 찾아서 찜하기</h2></div>
+    <input type="search" id="search" placeholder="스킨 이름 검색 (예: 프라임, 약탈자, 리버)">
+    <div class="chips" id="weaponChips"></div>
+    <div class="sortbar"><select id="searchSort" aria-label="정렬"><option value="">기본 순서</option><option value="price-desc">💰 가격 높은순</option><option value="price-asc">💰 가격 낮은순</option><option value="tier-desc">💎 등급 높은순</option><option value="tier-asc">💎 등급 낮은순</option><option value="name">가나다순</option></select></div>
+    <div class="grid" id="results" style="margin-top:8px"></div>
+  </section>
+
+  <!-- 보유 스킨 -->
+  <section id="tab-owned" class="hidden">
+    <div class="section-title"><h2>내 보유 스킨</h2><span id="ownedCount"></span></div>
+    <div class="chips" id="ownedChips"></div>
+    <div class="sortbar"><select id="ownedSort" aria-label="정렬"><option value="">기본 순서</option><option value="price-desc">💰 가격 높은순</option><option value="price-asc">💰 가격 낮은순</option><option value="tier-desc">💎 등급 높은순</option><option value="tier-asc">💎 등급 낮은순</option><option value="name">가나다순</option></select></div>
+    <div class="grid" id="ownedGrid" style="margin-top:8px"></div>
+  </section>
+
+  <!-- 설정 -->
+  <section id="tab-settings" class="hidden">
+    <div class="section-title"><h2>설정</h2></div>
+    <div class="row">
+      <div>매일 상점 요약도 디스코드로 받기<div class="help">끄면 찜한 스킨이 떴을 때만 알림이 와요.</div></div>
+      <label class="switch" style="margin:0"><input type="checkbox" id="notifyDaily"><span></span></label>
+    </div>
+    <label>GitHub 토큰 (찜 저장, '지금 확인' 버튼에 필요)</label>
+    <input type="password" id="token" placeholder="github_pat_...">
+    <p class="help">이 폰의 브라우저에만 저장되고 다른 곳으로 보내지지 않아요. 만드는 방법은 가이드 4단계에 있어요.</p>
+    <label>저장소 (보통 자동으로 채워져요)</label>
+    <input type="text" id="repo" placeholder="내아이디/valorant-shop">
+    <button class="primary" id="saveSettings">설정 저장</button>
+  </section>
+</main>
+
+<div class="savebar hidden" id="savebar"><button class="primary" id="saveWish" style="margin:0">💾 찜 목록 저장 (<span id="dirtyCount">0</span>개 변경)</button></div>
+
+<nav>
+  <button data-tab="store" class="on"><div>🛒</div>오늘 상점</button>
+  <button data-tab="wish"><div>❤️</div>찜</button>
+  <button data-tab="owned"><div>🎒</div>보유</button>
+  <button data-tab="settings"><div>⚙️</div>설정</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const WEAPON_ORDER = ["밴달","팬텀","오퍼레이터","근접 무기","셰리프","고스트","스펙터","가디언","저지","쇼티","클래식","프렌지","스팅어","버키","마샬","아웃로","아레스","오딘","불독"];
+
+const state = {
+  store: null, owned: [], wishlist: { skins: [], notify_daily: false }, wishSha: null,
+  catalog: [], bySkin: {}, dirty: false, weapon: "전체", ownedWeapon: "전체",
+  sort: JSON.parse(localStorage.getItem("sort") || "{}"),
+};
+
+function guessRepo() {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  const path = location.pathname.split("/").filter(Boolean)[0];
+  return m && path ? `${m[1]}/${path}` : "";
+}
+const cfg = {
+  get token() { return localStorage.getItem("gh_token") || ""; },
+  get repo() { return localStorage.getItem("gh_repo") || guessRepo(); },
+};
+
+function toast(msg, ms = 2600) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms);
+}
+
+async function gh(path, opts = {}) {
+  const r = await fetch(`https://api.github.com/repos/${cfg.repo}${path}`, {
+    ...opts,
+    headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.token}`, ...(opts.headers || {}) },
+  });
+  if (!r.ok) throw new Error(`GitHub ${r.status}`);
+  return r.status === 204 ? null : r.json();
+}
+const b64decode = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
+const b64encode = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+
+// 토큰이 있으면 GitHub에서 바로(최신) 읽고, 없으면 이 사이트에 올라간 파일을 읽어요.
+async function readData(name) {
+  if (cfg.token && cfg.repo) {
+    try {
+      const f = await gh(`/contents/docs/data/${name}?t=${Date.now()}`);
+      return { json: JSON.parse(b64decode(f.content)), sha: f.sha };
+    } catch (e) { console.warn(e); }
+  }
+  const r = await fetch(`data/${name}?t=${Date.now()}`);
+  return { json: r.ok ? await r.json() : null, sha: null };
+}
+
+async function loadCatalog() {
+  const cached = JSON.parse(localStorage.getItem("catalog2") || "null");
+  if (cached && Date.now() - cached.at < 3 * 864e5) return cached.data;
+  const [skinsR, tiersR] = await Promise.all([
+    fetch("https://valorant-api.com/v1/weapons?language=ko-KR"),
+    fetch("https://valorant-api.com/v1/contenttiers?language=ko-KR"),
+  ]);
+  const weapons = (await skinsR.json()).data;
+  const tiers = Object.fromEntries((await tiersR.json()).data.map((t) => [t.uuid, {
+    color: "#" + (t.highlightColor || "ffffffff").slice(0, 6), dev: t.devName, name: t.displayName,
+  }]));
+  const data = [];
+  for (const w of weapons) for (const s of w.skins) {
+    if (!s.contentTierUuid || /표준|기본|Standard|Random/i.test(s.displayName)) continue;
+    data.push({
+      skin: s.uuid.toLowerCase(), name: s.displayName, weapon: w.displayName,
+      icon: s.levels?.[0]?.displayIcon || s.displayIcon || s.chromas?.[0]?.fullRender,
+      tier_color: tiers[s.contentTierUuid]?.color || "#555",
+      tier: tiers[s.contentTierUuid]?.dev || "", tier_name: tiers[s.contentTierUuid]?.name || "",
+    });
+  }
+  try { localStorage.removeItem("catalog"); localStorage.setItem("catalog2", JSON.stringify({ at: Date.now(), data })); } catch {}
+  return data;
+}
+
+// 사진 서버(media.valorant-api.com)가 폰에서 막히거나 실패하면 이미지 중계 서버로 한 번 더 시도해요.
+function imgFail(el) {
+  const src = el.getAttribute("src") || "";
+  if (!el.dataset.retry && /^https?:/.test(src) && !src.includes("wsrv.nl")) {
+    el.dataset.retry = "1";
+    el.src = "https://wsrv.nl/?url=" + encodeURIComponent(src.replace(/^https?:\/\//, "")) + "&output=png";
+  } else { el.onerror = null; el.style.visibility = "hidden"; }
+}
+
+function isWished(skin) { return state.wishlist.skins.map((s) => String(s).toLowerCase()).includes(skin); }
+
+// ── 정렬 (가격순 · 등급순) ──
+// 등급 순서: 셀렉트 < 디럭스 < 프리미엄 < 익스클루시브 < 얼티밋
+const TIER_RANK = { Select: 1, Deluxe: 2, Premium: 3, Exclusive: 4, Ultra: 5 };
+// 등급별 보통 가격(VP). 근접 무기는 2배 정도. 상점에 실제로 떴던 스킨은 실제 가격을 써요.
+const TIER_PRICE = { Select: 875, Deluxe: 1275, Premium: 1775, Exclusive: 2175, Ultra: 2475 };
+const MELEE_PRICE = { Select: 1750, Deluxe: 2550, Premium: 3550, Exclusive: 4350, Ultra: 4950 };
+function tierRank(it) { return TIER_RANK[it.tier] || 0; }
+function skinPrice(it) {
+  const s = state.store || {};
+  const seen = [...(s.daily || []), ...(s.night || [])].find((d) => d.skin === it.skin);
+  if (seen) return Number(seen.base_price || seen.price) || 0;
+  return ((it.weapon === "근접 무기" ? MELEE_PRICE : TIER_PRICE)[it.tier]) || 0;
+}
+function sortList(list, mode) {
+  if (!mode) return list;
+  const [key, dir] = mode.split("-"), sign = dir === "asc" ? 1 : -1;
+  return [...list].sort((a, b) => {
+    if (key === "name") return a.name.localeCompare(b.name, "ko");
+    const pa = key === "price" ? skinPrice(a) : tierRank(a), pb = key === "price" ? skinPrice(b) : tierRank(b);
+    if (!pa !== !pb) return pa ? -1 : 1; // 정보 없는 스킨은 항상 맨 뒤로
+    return (pa - pb) * sign || (tierRank(a) - tierRank(b)) * sign || a.name.localeCompare(b.name, "ko");
+  });
+}
+function setSort(which, value) {
+  state.sort[which] = value;
+  try { localStorage.setItem("sort", JSON.stringify(state.sort)); } catch {}
+}
+
+function card(it, { heart = false, price = true } = {}) {
+  const wished = isWished(it.skin) || it.wished;
+  const own = state.owned.includes(it.skin);
+  let p = "";
+  if (price && it.price) p = `<div class="price">${Number(it.price).toLocaleString()} VP${it.base_price ? `<s>${Number(it.base_price).toLocaleString()}</s> -${it.discount}%` : ""}</div>`;
+  const right = heart
+    ? `<button class="heart ${wished ? "on" : ""}" data-skin="${esc(it.skin)}" aria-label="찜">${wished ? "♥" : "♡"}</button>`
+    : wished ? `<span class="badge">찜!</span>` : own ? `<span class="badge own">보유</span>` : "";
+  return `<div class="card ${wished && !heart ? "wished" : ""}" data-open="${esc(it.skin)}" style="--tier:${esc(it.tier_color || "#555")}">
+    ${right}${it.icon ? `<img loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(it.icon)}" alt="">` : `<div style="height:84px"></div>`}
+    <div class="name">${esc(it.name)}</div>${p}${!price && it.tier ? `<div class="meta">${esc(it.tier_name || it.tier)}${skinPrice(it) ? ` · ${skinPrice(it).toLocaleString()} VP` : ""}</div>` : ""}</div>`;
+}
+
+function timer(el, iso) {
+  if (!iso) { el.textContent = ""; return; }
+  const left = new Date(iso) - Date.now();
+  if (left <= 0) { el.textContent = "초기화됨 · 새로 확인해 주세요"; return; }
+  const h = Math.floor(left / 36e5), m = Math.floor((left % 36e5) / 6e4);
+  el.textContent = h >= 24 ? `${Math.floor(h / 24)}일 ${h % 24}시간 남음` : `${h}시간 ${m}분 남음`;
+}
+
+function renderStore() {
+  const s = state.store || {};
+  $("#authWarn").classList.toggle("hidden", !s.auth_error);
+  const w = s.wallet || {};
+  $("#wallet").innerHTML = w.vp != null ? `<strong>${Number(w.vp).toLocaleString()}</strong> VP<br>${Number(w.rp || 0).toLocaleString()} RP` : "";
+  $("#daily").innerHTML = (s.daily || []).length ? s.daily.map((d) => card(d)).join("")
+    : `<div class="empty" style="grid-column:1/-1">아직 상점 데이터가 없어요.<br>설정을 마치고 아래 버튼을 눌러 보세요.</div>`;
+  $("#nightWrap").classList.toggle("hidden", !(s.night || []).length);
+  $("#night").innerHTML = (s.night || []).map((d) => card(d)).join("");
+  timer($("#dailyTimer"), s.daily_ends); timer($("#nightTimer"), s.night_ends);
+  $("#updated").textContent = s.updated_at ? `마지막 확인: ${new Date(s.updated_at).toLocaleString("ko-KR")}` : "";
+}
+
+function renderWish() {
+  const list = sortList(state.wishlist.skins.map((id) => state.bySkin[String(id).toLowerCase()] || { skin: id, name: id }), state.sort.wish);
+  $("#wishSort").value = state.sort.wish || ""; $("#searchSort").value = state.sort.search || "";
+  $("#wishCount").textContent = `${list.length}개`;
+  $("#wishGrid").innerHTML = list.length ? list.map((it) => card(it, { heart: true, price: false })).join("")
+    : `<div class="empty" style="grid-column:1/-1">아직 찜한 스킨이 없어요.<br>아래에서 검색해서 ♡를 눌러 보세요.</div>`;
+  const weapons = ["전체", ...WEAPON_ORDER.filter((w) => state.catalog.some((c) => c.weapon === w))];
+  $("#weaponChips").innerHTML = weapons.map((w) => `<button class="chip ${w === state.weapon ? "on" : ""}" data-w="${esc(w)}">${esc(w)}</button>`).join("");
+  const q = $("#search").value.trim().toLowerCase();
+  let res = state.catalog.filter((c) => (state.weapon === "전체" || c.weapon === state.weapon) && (!q || c.name.toLowerCase().includes(q)));
+  if (!q && state.weapon === "전체") res = [];
+  res = sortList(res, state.sort.search);
+  $("#results").innerHTML = res.length ? res.slice(0, 60).map((it) => card(it, { heart: true, price: false })).join("")
+    : `<div class="empty" style="grid-column:1/-1">${q || state.weapon !== "전체" ? "검색 결과가 없어요." : "스킨 이름을 검색하거나 총 종류를 골라 보세요."}</div>`;
+  $("#savebar").classList.toggle("hidden", !state.dirty);
+}
+
+function renderOwned() {
+  const list = state.owned.map((id) => state.bySkin[id]).filter(Boolean);
+  $("#ownedCount").textContent = `${list.length}개`;
+  const weapons = ["전체", ...WEAPON_ORDER.filter((w) => list.some((c) => c.weapon === w))];
+  $("#ownedChips").innerHTML = weapons.map((w) => `<button class="chip ${w === state.ownedWeapon ? "on" : ""}" data-w="${esc(w)}">${esc(w)}</button>`).join("");
+  $("#ownedSort").value = state.sort.owned || "";
+  const shown = sortList(list.filter((c) => state.ownedWeapon === "전체" || c.weapon === state.ownedWeapon), state.sort.owned);
+  $("#ownedGrid").innerHTML = shown.length ? shown.map((it) => card(it, { price: false })).join("")
+    : `<div class="empty" style="grid-column:1/-1">보유 스킨 정보가 아직 없어요.<br>상점 확인이 한 번 돌면 채워져요.</div>`;
+}
+
+function toggleWish(skin) {
+  const arr = state.wishlist.skins.map((s) => String(s).toLowerCase());
+  const i = arr.indexOf(skin);
+  if (i >= 0) state.wishlist.skins.splice(i, 1); else state.wishlist.skins.push(skin);
+  state.dirty = true; renderWish(); renderStore();
+}
+
+async function saveWishlist() {
+  if (!cfg.token) { toast("설정 탭에서 GitHub 토큰을 먼저 넣어 주세요"); showTab("settings"); return; }
+  const btn = $("#saveWish"); btn.disabled = true;
+  try {
+    const cur = await readData("wishlist.json");
+    const body = { message: "찜 목록 수정", content: b64encode(JSON.stringify(state.wishlist, null, 1) + "\n") };
+    if (cur.sha) body.sha = cur.sha;
+    await gh("/contents/docs/data/wishlist.json", { method: "PUT", body: JSON.stringify(body) });
+    state.dirty = false; renderWish(); toast("✅ 저장했어요. 다음 상점 확인부터 적용돼요");
+  } catch (e) { toast("저장 실패: 토큰 권한이나 저장소 이름을 확인해 주세요 (" + e.message + ")", 4500); }
+  btn.disabled = false;
+}
+
+async function checkNow() {
+  if (!cfg.token) { toast("설정 탭에서 GitHub 토큰을 먼저 넣어 주세요"); showTab("settings"); return; }
+  const btn = $("#checkNow"); btn.disabled = true; btn.textContent = "⏳ 확인 요청 중...";
+  try {
+    await gh("/actions/workflows/check.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main" }) });
+    toast("요청했어요. 1~2분 뒤에 자동으로 새로고침돼요", 4000);
+    const before = state.store?.updated_at;
+    for (let i = 0; i < 18; i++) {
+      await new Promise((r) => setTimeout(r, 10000));
+      const s = (await readData("store.json")).json;
+      if (s && s.updated_at !== before) { state.store = s; renderStore(); toast("✅ 최신 상점으로 갱신됐어요"); break; }
+      if (s?.auth_error && !state.store?.auth_error) { state.store = s; renderStore(); break; }
+    }
+  } catch (e) { toast("요청 실패: 토큰 권한을 확인해 주세요 (" + e.message + ")", 4500); }
+  btn.disabled = false; btn.textContent = "🔄 지금 상점 다시 확인";
+}
+
+function showTab(name) {
+  for (const s of document.querySelectorAll("main > section")) s.classList.toggle("hidden", s.id !== "tab-" + name);
+  for (const b of document.querySelectorAll("nav button")) b.classList.toggle("on", b.dataset.tab === name);
+  $("#savebar").classList.toggle("hidden", !(state.dirty && name === "wish"));
+  window.scrollTo(0, 0);
+}
+
+// ── 스킨 상세 (사진 · 업그레이드 영상 · 색상) ──
+const detailCache = {};
+const dv = { data: null, chroma: 0, level: 0, mode: "img", skin: null };
+async function fetchSkin(id) {
+  if (detailCache[id]) return detailCache[id];
+  let r = await fetch(`https://valorant-api.com/v1/weapons/skins/${id}?language=ko-KR`);
+  if (!r.ok) { // 상점 데이터에 레벨 ID만 있는 경우
+    const lv = await fetch(`https://valorant-api.com/v1/weapons/skinlevels/${id}`);
+    if (!lv.ok) throw new Error("not found");
+    const all = await (await fetch("https://valorant-api.com/v1/weapons/skins?language=ko-KR")).json();
+    const hit = all.data.find((s) => s.levels.some((l) => l.uuid.toLowerCase() === id));
+    if (!hit) throw new Error("not found");
+    return (detailCache[id] = hit);
+  }
+  return (detailCache[id] = (await r.json()).data);
+}
+function renderDetail() {
+  const d = dv.data, base = state.bySkin[dv.skin] || {};
+  const wished = isWished(dv.skin), own = state.owned.includes(dv.skin);
+  let media = `<div style="color:var(--muted);font-size:14px">불러오는 중...</div>`, opts = "";
+  if (d) {
+    const ch = d.chromas[dv.chroma] || {}, lv = d.levels[dv.level] || {};
+    const videoUrl = dv.mode === "level" ? lv.streamedVideo : dv.mode === "chroma" ? ch.streamedVideo : null;
+    const img = ch.fullRender || ch.displayIcon || lv.displayIcon || d.displayIcon || base.icon;
+    media = videoUrl ? `<video src="${esc(videoUrl)}" controls autoplay playsinline loop></video>`
+      : img ? `<img referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(img)}" alt="">` : `<div style="color:var(--muted)">사진이 없어요</div>`;
+    if (d.chromas.length > 1) opts += `<div class="sub">🎨 색상 (누르면 사진, ▶ 있으면 영상도)</div><div class="opts">` + d.chromas.map((c, i) =>
+      `<button class="opt ${dv.chroma === i && dv.mode !== "level" ? "on" : ""}" data-chroma="${i}">${c.swatch ? `<img referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(c.swatch)}" alt="">` : ""}${c.streamedVideo ? "▶ " : ""}${i === 0 ? "기본" : `색상 ${i + 1}`}</button>`).join("") + `</div>`;
+    const vids = d.levels.map((l, i) => [l, i]).filter(([l]) => l.streamedVideo);
+    if (vids.length) opts += `<div class="sub">🎬 사용 영상 (업그레이드 단계별)</div><div class="opts">` + vids.map(([l, i]) =>
+      `<button class="opt ${dv.mode === "level" && dv.level === i ? "on" : ""}" data-level="${i}">▶ ${i + 1}단계${l.levelItem ? " · " + esc(levelName(l.levelItem)) : ""}</button>`).join("") + `</div>`;
+    else if (!d.chromas.some((c) => c.streamedVideo)) opts += `<p class="help">이 스킨은 업그레이드 영상이 없는 스킨이에요 (사진만 있어요).</p>`;
+  }
+  $("#sheet").style.setProperty("--tier", base.tier_color || "#555");
+  $("#sheet").innerHTML = `<div class="sheet-head"><h3>${esc(d?.displayName || base.name || "스킨")}<small>${esc(base.weapon || "")}${own ? " · 보유 중" : ""}</small></h3><button class="xbtn" id="closeDetail" aria-label="닫기">✕</button></div>
+    <div class="media">${media}</div>${opts}
+    <div class="actions"><button class="primary" id="detailWish">${wished ? "♥ 찜 해제" : "♡ 찜하기"}</button></div>`;
+}
+function levelName(item) {
+  const k = String(item).split("::").pop();
+  return { VFX: "이펙트", Animation: "애니메이션", Finisher: "마무리 효과", SoundEffects: "사운드", Transformation: "변신", KillBanner: "처치 배너", KillCounter: "처치 카운터", InspectAndKill: "검사·처치", TopFrag: "탑 프래그", Randomizer: "랜덤", Fish: "특수" }[k] || k;
+}
+async function openDetail(skin) {
+  Object.assign(dv, { data: null, chroma: 0, level: 0, mode: "img", skin });
+  $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden";
+  if (history.state?.detail !== true) history.pushState({ detail: true }, "");
+  renderDetail();
+  try { dv.data = await fetchSkin(skin); if (dv.skin === skin) renderDetail(); }
+  catch { if (dv.skin === skin) { dv.data = null; renderDetail(); toast("자세한 정보를 불러오지 못했어요"); } }
+}
+function closeDetail(fromBack) {
+  if ($("#modal").classList.contains("hidden")) return;
+  $("#modal").classList.add("hidden"); $("#sheet").innerHTML = ""; document.body.style.overflow = "";
+  if (!fromBack && history.state?.detail) history.back();
+}
+window.addEventListener("popstate", () => closeDetail(true));
+$("#modal").addEventListener("click", (e) => {
+  if (e.target.id === "modal" || e.target.closest("#closeDetail")) return closeDetail();
+  const c = e.target.closest("[data-chroma]"); if (c) { dv.chroma = +c.dataset.chroma; dv.mode = dv.data.chromas[dv.chroma].streamedVideo ? "chroma" : "img"; renderDetail(); }
+  const l = e.target.closest("[data-level]"); if (l) { dv.level = +l.dataset.level; dv.mode = "level"; renderDetail(); }
+  if (e.target.closest("#detailWish")) { toggleWish(dv.skin); renderDetail(); toast("찜 목록 탭에서 '저장'을 눌러야 반영돼요"); }
+});
+
+document.querySelector("nav").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
+document.addEventListener("click", (e) => {
+  const h = e.target.closest(".heart"); if (h) return toggleWish(h.dataset.skin);
+  const cd = e.target.closest(".card[data-open]"); if (cd && !e.target.closest("#modal")) return openDetail(cd.dataset.open);
+  const c = e.target.closest("#weaponChips .chip"); if (c) { state.weapon = c.dataset.w; renderWish(); }
+  const o = e.target.closest("#ownedChips .chip"); if (o) { state.ownedWeapon = o.dataset.w; renderOwned(); }
+});
+$("#search").addEventListener("input", renderWish);
+$("#wishSort").addEventListener("change", (e) => { setSort("wish", e.target.value); renderWish(); });
+$("#searchSort").addEventListener("change", (e) => { setSort("search", e.target.value); renderWish(); });
+$("#ownedSort").addEventListener("change", (e) => { setSort("owned", e.target.value); renderOwned(); });
+$("#saveWish").addEventListener("click", saveWishlist);
+$("#checkNow").addEventListener("click", checkNow);
+$("#notifyDaily").addEventListener("change", (e) => { state.wishlist.notify_daily = e.target.checked; state.dirty = true; });
+$("#saveSettings").addEventListener("click", async () => {
+  localStorage.setItem("gh_token", $("#token").value.trim());
+  if ($("#repo").value.trim()) localStorage.setItem("gh_repo", $("#repo").value.trim());
+  if (state.dirty) await saveWishlist(); else toast("✅ 설정을 저장했어요");
+  init();
+});
+
+async function init() {
+  $("#token").value = cfg.token; $("#repo").value = cfg.repo;
+  const [store, owned, wish] = await Promise.all([readData("store.json"), readData("owned.json"), readData("wishlist.json")]);
+  state.store = store.json; state.owned = (owned.json?.skins || []).map((s) => s.toLowerCase());
+  if (!state.dirty && wish.json) state.wishlist = { skins: [], notify_daily: false, ...wish.json };
+  $("#notifyDaily").checked = !!state.wishlist.notify_daily;
+  renderStore();
+  try {
+    state.catalog = await loadCatalog();
+    state.bySkin = Object.fromEntries(state.catalog.map((c) => [c.skin, c]));
+  } catch (e) { toast("스킨 목록을 불러오지 못했어요"); }
+  renderWish(); renderOwned();
+}
+setInterval(() => { timer($("#dailyTimer"), state.store?.daily_ends); timer($("#nightTimer"), state.store?.night_ends); }, 30000);
+init();
+</script>
+</body>
+</html>
