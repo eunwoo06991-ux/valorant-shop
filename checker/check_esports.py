@@ -13,8 +13,9 @@ from pathlib import Path
 from vlrdevapi import VLRClient
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "esports.json"
-UPCOMING_MAX = 40
-RESULTS_MAX = 20
+UPCOMING_MAX = 80   # 예정 경기 최대 개수
+RESULTS_MAX = 40    # 이번에 새로 읽는 지난 경기 수
+KEEP_RESULTS = 120  # 예전 결과도 이만큼 모아 둬요 (대회별로 골라 보기용)
 BIG = ("champions tour", "vct", "champions", "masters", "game changers", "challengers")
 
 
@@ -35,7 +36,7 @@ def link(url, sid):
 def team(t):
     if not t:
         return {"name": "미정", "tag": ""}
-    out = {"name": t.name or "미정", "tag": t.tag or ""}
+    out = {"name": t.name or "미정", "tag": t.tag or "", "tid": getattr(t, "id", 0) or 0}
     if getattr(t, "score", None) is not None:
         out["score"] = t.score
     if getattr(t, "is_winner", None) is not None:
@@ -54,6 +55,16 @@ def start_time(m, now):
     return iso(m.datetime)
 
 
+def fix_logo(url):
+    if not url:
+        return ""
+    if url.startswith("//"):
+        return "https:" + url
+    if url.startswith("/"):
+        return "https://www.vlr.gg" + url
+    return url
+
+
 def is_big(event):
     e = (event or "").lower()
     return any(k in e for k in BIG)
@@ -70,11 +81,20 @@ def player_rows(tp):
     return {"team": tp.team_short or tp.team_name, "players": rows}
 
 
+def stream_list(v):
+    """중계 채널 목록. 한국어(kr) 중계를 맨 앞으로, 공식 중계를 그다음으로 정렬해요."""
+    out = [{"label": s.channel or s.platform, "url": s.url, "platform": s.platform,
+            "country": (s.country_code or "").lower(), "type": s.stream_type}
+           for s in v.streams if s.url]
+    out.sort(key=lambda x: (x["country"] != "kr", x["type"] != "broadcast"))
+    return out[:8]
+
+
 def result_details(client, sid):
     d = {}
     try:
         info = client.series.info(series_id=sid)
-        d["logo1"], d["logo2"] = info.team1.logo_url, info.team2.logo_url
+        d["logo1"], d["logo2"] = fix_logo(info.team1.logo_url), fix_logo(info.team2.logo_url)
         d["best_of"] = info.best_of
         d["maps"] = [{"map": g.map_name, "s1": g.team1_score, "s2": g.team2_score, "game_id": g.game_id}
                      for g in getattr(info, "games", []) or [] if getattr(g, "played", True)]
@@ -91,6 +111,7 @@ def result_details(client, sid):
         v = client.series.vods(series_id=sid)
         d["vods"] = [{"label": x.label, "url": x.url, "platform": x.platform, "map": x.map_number}
                      for x in v.vods if x.url]
+        d["streams"] = stream_list(v)
     except Exception as e:  # noqa: BLE001
         print("영상 링크 실패", sid, e)
     return d
@@ -111,8 +132,7 @@ def main():
                         "big": is_big(m.event)}
                 try:
                     v = client.series.vods(series_id=sid)
-                    item["streams"] = [{"label": s.channel or s.platform, "url": s.url, "platform": s.platform}
-                                       for s in v.streams if s.url][:6]
+                    item["streams"] = stream_list(v)
                 except Exception as e:  # noqa: BLE001
                     print("생중계 링크 실패", sid, e)
                 out["live"].append(item)
@@ -120,8 +140,12 @@ def main():
             print("생중계 목록 실패:", e)
 
         try:
-            page = client.matches.upcoming(page=1)
-            for m in page.matches[:UPCOMING_MAX]:
+            ups = client.matches.upcoming(page=1).matches
+            try:
+                ups += client.matches.upcoming(page=2).matches
+            except Exception as e:  # noqa: BLE001
+                print("예정 경기 2쪽 실패:", e)
+            for m in ups[:UPCOMING_MAX]:
                 out["upcoming"].append({
                     "id": m.match_id, "url": link(m.url, m.match_id),
                     "event": m.event, "stage": m.stage, "time": start_time(m, datetime.now(timezone.utc)), "eta": m.eta,
@@ -132,8 +156,12 @@ def main():
             out["upcoming_error"] = True
 
         try:
-            page = client.matches.completed(page=1)
-            for m in page.matches[:RESULTS_MAX]:
+            done = client.matches.completed(page=1).matches
+            try:
+                done += client.matches.completed(page=2).matches
+            except Exception as e:  # noqa: BLE001
+                print("지난 경기 2쪽 실패:", e)
+            for m in done[:RESULTS_MAX]:
                 sid = m.match_id
                 item = {"id": sid, "url": link(m.url, sid),
                         "event": m.event, "stage": m.stage, "time": iso(m.datetime),
@@ -146,10 +174,39 @@ def main():
                     # 영상은 경기 끝나고 조금 뒤에 올라와서 몇 번 더 확인해요
                     item["vods_checked"] = (old or {}).get("vods_checked", 0) + 1 if item.get("vods") is not None else 0
                 out["results"].append(item)
+            seen = {r["id"] for r in out["results"]}
+            out["results"] += [r for r in prev.get("results", []) if r["id"] not in seen]
+            out["results"] = sorted(out["results"], key=lambda r: r.get("time") or "", reverse=True)[:KEEP_RESULTS]
         except Exception as e:  # noqa: BLE001
             print("지난 경기 실패:", e)
             out["results"] = prev.get("results", [])
             out["results_error"] = True
+
+    # 팀 로고: 한 번 찾은 로고는 기억해 두고, 모르는 팀만 경기 정보를 열어서 찾아요 (그림은 vlr.gg 주소로만 연결)
+    logos = dict(prev.get("logos") or {})
+    for r in out["results"]:
+        for t, k in ((r["t1"], "logo1"), (r["t2"], "logo2")):
+            if t.get("tid") and r.get(k):
+                logos[str(t["tid"])] = r[k]
+    lookups = 0
+    with VLRClient(timeout=30) as client:
+        for m in out["live"] + out["upcoming"]:
+            need = [t for t in (m["t1"], m["t2"]) if t.get("tid") and str(t["tid"]) not in logos]
+            if not need or lookups >= 25:
+                continue
+            lookups += 1
+            try:
+                info = client.series.info(series_id=m["id"])
+                for t, st in ((m["t1"], info.team1), (m["t2"], info.team2)):
+                    if t.get("tid") and st.logo_url:
+                        logos[str(t["tid"])] = fix_logo(st.logo_url)
+            except Exception as e:  # noqa: BLE001
+                print("로고 찾기 실패", m["id"], e)
+    for m in out["live"] + out["upcoming"] + out["results"]:
+        for t in (m["t1"], m["t2"]):
+            if t.get("tid") and logos.get(str(t["tid"])):
+                t["logo"] = logos[str(t["tid"])]
+    out["logos"] = logos
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False), "utf-8")
