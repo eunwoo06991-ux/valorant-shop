@@ -26,6 +26,9 @@
   .card img { width:100%; height:70px; object-fit:contain; display:block; margin:6px 0 8px; }
   .card .name { font-size:13px; font-weight:600; line-height:1.3; min-height:34px; }
   .card .price { font-size:13px; color:var(--gold); margin-top:4px; }
+  .card .meta { font-size:12px; color:var(--muted); margin-top:4px; }
+  .sortbar { display:flex; justify-content:flex-end; margin-top:6px; }
+  .sortbar select { padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:13px; }
   .card .price s { color:var(--muted); margin-left:4px; }
   .card.wished { border-color:var(--red); box-shadow:0 0 0 1px var(--red), 0 0 18px rgba(255,70,85,.35); }
   .badge { position:absolute; top:6px; right:6px; font-size:11px; padding:2px 6px; border-radius:6px; background:var(--red); color:#fff; font-weight:700; }
@@ -75,6 +78,40 @@
   .sub { font-size:13px; color:var(--muted); margin:14px 2px 0; }
   .sheet .actions { display:flex; gap:8px; margin-top:14px; }
   .sheet .actions button { flex:1; margin:0; }
+  /* ── 가려진 상점 카드 & 공개 효과 ── */
+  .cover { position:relative; border-radius:14px; min-height:178px; padding:12px 8px 10px; cursor:pointer; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+    border:1px solid color-mix(in srgb, var(--tier) 55%, transparent);
+    background:radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--tier) 30%, transparent), transparent 62%), linear-gradient(160deg, color-mix(in srgb, var(--tier) 22%, #16202a), #121b24 70%);
+    box-shadow:inset 0 0 0 5px rgba(0,0,0,.18), inset 0 0 0 6px color-mix(in srgb, var(--tier) 25%, transparent); user-select:none; }
+  .cover:before { content:""; position:absolute; inset:-40%; background:linear-gradient(115deg, transparent 42%, rgba(255,255,255,.10) 50%, transparent 58%); animation:sheen 3.2s ease-in-out infinite; pointer-events:none; }
+  @keyframes sheen { from { transform:translateX(-45%); } to { transform:translateX(45%); } }
+  .cover .glyph { width:74px; height:74px; margin-top:8px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#111a22;
+    border:2px solid color-mix(in srgb, var(--tier) 75%, transparent); box-shadow:0 0 0 7px color-mix(in srgb, var(--tier) 12%, transparent), 0 0 22px color-mix(in srgb, var(--tier) 40%, transparent); animation:breathe 2.4s ease-in-out infinite; }
+  .cover .glyph svg { width:40px; height:40px; color:var(--tier); filter:drop-shadow(0 0 6px var(--tier)); }
+  @keyframes breathe { 50% { box-shadow:0 0 0 10px color-mix(in srgb, var(--tier) 8%, transparent), 0 0 32px color-mix(in srgb, var(--tier) 55%, transparent); } }
+  .cover .tap { font-size:12px; font-weight:700; padding:6px 12px; border-radius:16px; background:rgba(10,16,22,.75); border:1px solid color-mix(in srgb, var(--tier) 45%, transparent); }
+  .cover .tap i { color:var(--tier); font-style:normal; margin-right:4px; }
+  .cover .dia { font-size:10px; letter-spacing:3px; color:var(--tier); text-shadow:0 0 6px var(--tier); }
+  .cover.charging { animation:charge var(--charge,300ms) ease-in forwards; }
+  @keyframes charge { 0% { transform:scale(1); } 20% { transform:scale(1.02) rotate(-1.5deg); } 40% { transform:scale(1.03) rotate(1.5deg); } 60% { transform:scale(1.04) rotate(-2deg); } 80% { transform:scale(1.05) rotate(2deg); } 100% { transform:scale(1.06); filter:brightness(1.8); } }
+  .cover.flipping { animation:flipOut .18s ease-in forwards; }
+  @keyframes flipOut { to { transform:rotateY(90deg) scale(1.06); filter:brightness(2.2); } }
+  .card.flipin { animation:flipIn .32s cubic-bezier(.2,1.4,.5,1) both; }
+  @keyframes flipIn { from { transform:rotateY(-90deg) scale(1.06); filter:brightness(2.2); } to { transform:none; filter:none; } }
+  .card.shine:after { content:""; position:absolute; inset:-50%; background:linear-gradient(115deg, transparent 40%, rgba(255,255,255,.55) 50%, transparent 60%); animation:shineOnce 1s .25s ease-out both; pointer-events:none; }
+  @keyframes shineOnce { from { transform:translateX(-60%); } to { transform:translateX(60%); } }
+  .card.glowup { animation:flipIn .32s cubic-bezier(.2,1.4,.5,1) both, glowup 1.6s .3s ease-out; }
+  @keyframes glowup { 0% { box-shadow:0 0 0 2px var(--tier), 0 0 40px var(--tier); } 100% { box-shadow:none; } }
+  .burst { position:fixed; width:0; height:0; z-index:15; pointer-events:none; }
+  .burst i { position:absolute; left:0; top:0; width:var(--sz,7px); height:var(--sz,7px); border-radius:50%; background:var(--c); box-shadow:0 0 8px var(--c); animation:fly var(--d,700ms) cubic-bezier(.15,.7,.3,1) forwards; }
+  @keyframes fly { from { transform:translate(-50%,-50%) scale(1); opacity:1; } to { transform:translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) scale(.2); opacity:0; } }
+  .burst b { position:absolute; left:0; top:0; width:20px; height:20px; border-radius:50%; border:3px solid var(--c); transform:translate(-50%,-50%); animation:ring .7s ease-out forwards; }
+  @keyframes ring { to { width:260px; height:260px; opacity:0; border-width:1px; } }
+  .flash { position:fixed; inset:0; z-index:14; pointer-events:none; background:radial-gradient(circle at var(--fx) var(--fy), var(--c), transparent 70%); animation:flash .6s ease-out forwards; }
+  @keyframes flash { from { opacity:.75; } to { opacity:0; } }
+  .shake { animation:shake .45s; }
+  @keyframes shake { 20% { transform:translate(-6px,3px); } 40% { transform:translate(5px,-4px); } 60% { transform:translate(-4px,-2px); } 80% { transform:translate(3px,3px); } }
+  @media (prefers-reduced-motion: reduce) { .cover:before, .cover .glyph { animation:none; } }
 </style>
 </head>
 <body>
@@ -89,6 +126,7 @@
     <div id="authWarn" class="warn hidden">⚠️ 라이엇 로그인 쿠키가 만료됐어요. 가이드의 <b>'쿠키 다시 등록하기'</b>를 따라 새로 넣어 주세요.</div>
     <p class="help" style="margin:4px 2px 0">💡 스킨을 누르면 큰 사진과 사용 영상을 볼 수 있어요.</p>
     <div class="section-title"><h2>오늘의 상점</h2><span id="dailyTimer"></span></div>
+    <div class="help" id="revealHint" style="margin:-4px 2px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px">✨ 카드를 터치해서 하나씩 공개해 보세요! <button class="ghost" id="revealAll">모두 공개</button></div>
     <div class="grid" id="daily"></div>
     <div id="nightWrap" class="hidden">
       <div class="section-title"><h2>🌙 야시장</h2><span id="nightTimer"></span></div>
@@ -101,10 +139,12 @@
   <!-- 찜 목록 -->
   <section id="tab-wish" class="hidden">
     <div class="section-title"><h2>찜한 스킨</h2><span id="wishCount"></span></div>
+    <div class="sortbar"><select id="wishSort" aria-label="정렬"><option value="">기본 순서</option><option value="price-desc">💰 가격 높은순</option><option value="price-asc">💰 가격 낮은순</option><option value="tier-desc">💎 등급 높은순</option><option value="tier-asc">💎 등급 낮은순</option><option value="name">가나다순</option></select></div>
     <div class="grid" id="wishGrid"></div>
     <div class="section-title"><h2>스킨 찾아서 찜하기</h2></div>
     <input type="search" id="search" placeholder="스킨 이름 검색 (예: 프라임, 약탈자, 리버)">
     <div class="chips" id="weaponChips"></div>
+    <div class="sortbar"><select id="searchSort" aria-label="정렬"><option value="">기본 순서</option><option value="price-desc">💰 가격 높은순</option><option value="price-asc">💰 가격 낮은순</option><option value="tier-desc">💎 등급 높은순</option><option value="tier-asc">💎 등급 낮은순</option><option value="name">가나다순</option></select></div>
     <div class="grid" id="results" style="margin-top:8px"></div>
   </section>
 
@@ -112,6 +152,7 @@
   <section id="tab-owned" class="hidden">
     <div class="section-title"><h2>내 보유 스킨</h2><span id="ownedCount"></span></div>
     <div class="chips" id="ownedChips"></div>
+    <div class="sortbar"><select id="ownedSort" aria-label="정렬"><option value="">기본 순서</option><option value="price-desc">💰 가격 높은순</option><option value="price-asc">💰 가격 낮은순</option><option value="tier-desc">💎 등급 높은순</option><option value="tier-asc">💎 등급 낮은순</option><option value="name">가나다순</option></select></div>
     <div class="grid" id="ownedGrid" style="margin-top:8px"></div>
   </section>
 
@@ -150,6 +191,7 @@ const WEAPON_ORDER = ["밴달","팬텀","오퍼레이터","근접 무기","셰�
 const state = {
   store: null, owned: [], wishlist: { skins: [], notify_daily: false }, wishSha: null,
   catalog: [], bySkin: {}, dirty: false, weapon: "전체", ownedWeapon: "전체",
+  sort: JSON.parse(localStorage.getItem("sort") || "{}"),
 };
 
 function guessRepo() {
@@ -191,24 +233,27 @@ async function readData(name) {
 }
 
 async function loadCatalog() {
-  const cached = JSON.parse(localStorage.getItem("catalog") || "null");
+  const cached = JSON.parse(localStorage.getItem("catalog2") || "null");
   if (cached && Date.now() - cached.at < 3 * 864e5) return cached.data;
   const [skinsR, tiersR] = await Promise.all([
     fetch("https://valorant-api.com/v1/weapons?language=ko-KR"),
     fetch("https://valorant-api.com/v1/contenttiers?language=ko-KR"),
   ]);
   const weapons = (await skinsR.json()).data;
-  const tiers = Object.fromEntries((await tiersR.json()).data.map((t) => [t.uuid, "#" + (t.highlightColor || "ffffffff").slice(0, 6)]));
+  const tiers = Object.fromEntries((await tiersR.json()).data.map((t) => [t.uuid, {
+    color: "#" + (t.highlightColor || "ffffffff").slice(0, 6), dev: t.devName, name: t.displayName,
+  }]));
   const data = [];
   for (const w of weapons) for (const s of w.skins) {
     if (!s.contentTierUuid || /표준|기본|Standard|Random/i.test(s.displayName)) continue;
     data.push({
       skin: s.uuid.toLowerCase(), name: s.displayName, weapon: w.displayName,
       icon: s.levels?.[0]?.displayIcon || s.displayIcon || s.chromas?.[0]?.fullRender,
-      tier_color: tiers[s.contentTierUuid] || "#555",
+      tier_color: tiers[s.contentTierUuid]?.color || "#555",
+      tier: tiers[s.contentTierUuid]?.dev || "", tier_name: tiers[s.contentTierUuid]?.name || "",
     });
   }
-  try { localStorage.setItem("catalog", JSON.stringify({ at: Date.now(), data })); } catch {}
+  try { localStorage.removeItem("catalog"); localStorage.setItem("catalog2", JSON.stringify({ at: Date.now(), data })); } catch {}
   return data;
 }
 
@@ -223,6 +268,34 @@ function imgFail(el) {
 
 function isWished(skin) { return state.wishlist.skins.map((s) => String(s).toLowerCase()).includes(skin); }
 
+// ── 정렬 (가격순 · 등급순) ──
+// 등급 순서: 셀렉트 < 디럭스 < 프리미엄 < 익스클루시브 < 얼티밋
+const TIER_RANK = { Select: 1, Deluxe: 2, Premium: 3, Exclusive: 4, Ultra: 5 };
+// 등급별 보통 가격(VP). 근접 무기는 2배 정도. 상점에 실제로 떴던 스킨은 실제 가격을 써요.
+const TIER_PRICE = { Select: 875, Deluxe: 1275, Premium: 1775, Exclusive: 2175, Ultra: 2475 };
+const MELEE_PRICE = { Select: 1750, Deluxe: 2550, Premium: 3550, Exclusive: 4350, Ultra: 4950 };
+function tierRank(it) { return TIER_RANK[it.tier] || 0; }
+function skinPrice(it) {
+  const s = state.store || {};
+  const seen = [...(s.daily || []), ...(s.night || [])].find((d) => d.skin === it.skin);
+  if (seen) return Number(seen.base_price || seen.price) || 0;
+  return ((it.weapon === "근접 무기" ? MELEE_PRICE : TIER_PRICE)[it.tier]) || 0;
+}
+function sortList(list, mode) {
+  if (!mode) return list;
+  const [key, dir] = mode.split("-"), sign = dir === "asc" ? 1 : -1;
+  return [...list].sort((a, b) => {
+    if (key === "name") return a.name.localeCompare(b.name, "ko");
+    const pa = key === "price" ? skinPrice(a) : tierRank(a), pb = key === "price" ? skinPrice(b) : tierRank(b);
+    if (!pa !== !pb) return pa ? -1 : 1; // 정보 없는 스킨은 항상 맨 뒤로
+    return (pa - pb) * sign || (tierRank(a) - tierRank(b)) * sign || a.name.localeCompare(b.name, "ko");
+  });
+}
+function setSort(which, value) {
+  state.sort[which] = value;
+  try { localStorage.setItem("sort", JSON.stringify(state.sort)); } catch {}
+}
+
 function card(it, { heart = false, price = true } = {}) {
   const wished = isWished(it.skin) || it.wished;
   const own = state.owned.includes(it.skin);
@@ -233,7 +306,7 @@ function card(it, { heart = false, price = true } = {}) {
     : wished ? `<span class="badge">찜!</span>` : own ? `<span class="badge own">보유</span>` : "";
   return `<div class="card ${wished && !heart ? "wished" : ""}" data-open="${esc(it.skin)}" style="--tier:${esc(it.tier_color || "#555")}">
     ${right}${it.icon ? `<img loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(it.icon)}" alt="">` : `<div style="height:84px"></div>`}
-    <div class="name">${esc(it.name)}</div>${p}</div>`;
+    <div class="name">${esc(it.name)}</div>${p}${!price && it.tier ? `<div class="meta">${esc(it.tier_name || it.tier)}${skinPrice(it) ? ` · ${skinPrice(it).toLocaleString()} VP` : ""}</div>` : ""}</div>`;
 }
 
 function timer(el, iso) {
@@ -244,21 +317,97 @@ function timer(el, iso) {
   el.textContent = h >= 24 ? `${Math.floor(h / 24)}일 ${h % 24}시간 남음` : `${h}시간 ${m}분 남음`;
 }
 
+
+// ── 가려진 카드 & 등급별 공개 효과 ──
+// 한 번 공개한 카드는 그 상점이 끝날 때(초기화)까지 열린 채로 기억해요.
+const TIER_FX = {
+  Select:    { dia: 1, charge: 0,   parts: 10, spread: 70,  fx: "" },
+  Deluxe:    { dia: 2, charge: 250, parts: 18, spread: 95,  fx: "shine" },
+  Premium:   { dia: 3, charge: 450, parts: 28, spread: 120, fx: "shine" },
+  Exclusive: { dia: 4, charge: 700, parts: 40, spread: 150, fx: "glowup", flash: true },
+  Ultra:     { dia: 5, charge: 950, parts: 60, spread: 190, fx: "glowup", flash: true, shake: true },
+};
+const GLYPH = {
+  Select: '<circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="4"/>',
+  Deluxe: '<rect x="9" y="9" width="22" height="22" rx="3" transform="rotate(45 20 20)" fill="none" stroke="currentColor" stroke-width="4"/>',
+  Premium: '<path d="M20 6 L34 31 H6 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>',
+  Exclusive: '<path d="M20 5 L35 16 L29 34 H11 L5 16 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>',
+  Ultra: '<path d="M20 4 L24.5 15.5 L36 16 L27 23.5 L30 35 L20 28.5 L10 35 L13 23.5 L4 16 L15.5 15.5 Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>',
+};
+const periodOf = (iso) => iso ? new Date(Math.round(new Date(iso) / 6e4) * 6e4).toISOString().slice(0, 16) : "x";
+function revealKey(d, kind) { const s = state.store || {}; return `${kind}|${periodOf(kind === "night" ? s.night_ends : s.daily_ends)}|${d.level || d.skin}`; }
+function loadRevealed() {
+  const r = JSON.parse(localStorage.getItem("revealed") || "{}"), now = Date.now();
+  for (const k of Object.keys(r)) if (new Date(k.split("|")[1]) < now - 864e5) delete r[k]; // 지난 상점 기록 정리
+  return r;
+}
+let revealed = loadRevealed();
+const isRevealed = (d, kind) => !!revealed[revealKey(d, kind)];
+function markRevealed(d, kind) { revealed[revealKey(d, kind)] = 1; try { localStorage.setItem("revealed", JSON.stringify(revealed)); } catch {} }
+
+function coverCard(d, kind, i) {
+  const fx = TIER_FX[d.tier] || TIER_FX.Select;
+  return `<div class="cover" data-reveal="${kind}:${i}" style="--tier:${esc(d.tier_color || "#8b978f")}">
+    <div class="glyph"><svg viewBox="0 0 40 40">${GLYPH[d.tier] || GLYPH.Select}</svg></div>
+    <div class="tap"><i>✦</i>터치해 공개</div>
+    <div class="dia">${"◆".repeat(fx.dia)}</div></div>`;
+}
+function storeCard(d, kind, i) { return isRevealed(d, kind) ? card(d) : coverCard(d, kind, i); }
+
+function burst(el, color, fx) {
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const b = document.createElement("div"); b.className = "burst"; b.style.cssText = `left:${cx}px;top:${cy}px;--c:${color}`;
+  let html = "<b></b>";
+  for (let k = 0; k < fx.parts; k++) {
+    const a = Math.random() * Math.PI * 2, dist = fx.spread * (0.4 + Math.random() * 0.8);
+    const c = k % 4 === 0 ? "#fff" : color;
+    html += `<i style="--x:${Math.cos(a) * dist}px;--y:${Math.sin(a) * dist}px;--c:${c};--sz:${3 + Math.random() * 6}px;--d:${500 + Math.random() * 600}ms"></i>`;
+  }
+  b.innerHTML = html; document.body.appendChild(b); setTimeout(() => b.remove(), 1400);
+  if (fx.flash) {
+    const f = document.createElement("div"); f.className = "flash";
+    f.style.cssText = `--c:${color};--fx:${cx}px;--fy:${cy}px`; document.body.appendChild(f); setTimeout(() => f.remove(), 700);
+  }
+  if (fx.shake) { document.querySelector("main").classList.add("shake"); setTimeout(() => document.querySelector("main").classList.remove("shake"), 500); }
+  if (fx.shake && navigator.vibrate) navigator.vibrate([30, 40, 60]);
+}
+
+function reveal(el, instant = false) {
+  if (el.dataset.busy) return; el.dataset.busy = "1";
+  const [kind, i] = el.dataset.reveal.split(":"), d = (state.store?.[kind] || [])[+i];
+  if (!d) return;
+  const fx = TIER_FX[d.tier] || TIER_FX.Select, color = d.tier_color || "#ffffff";
+  markRevealed(d, kind);
+  const swap = () => {
+    const t = document.createElement("div"); t.innerHTML = card(d).trim();
+    const c = t.firstChild; if (!instant) c.classList.add("flipin"); if (!instant && fx.fx) c.classList.add(fx.fx);
+    el.replaceWith(c); if (!instant) burst(c, color, fx);
+    updateRevealHint();
+  };
+  if (instant) return swap();
+  el.style.setProperty("--charge", fx.charge + "ms");
+  if (fx.charge) el.classList.add("charging");
+  setTimeout(() => { el.classList.remove("charging"); el.classList.add("flipping"); setTimeout(swap, 180); }, fx.charge);
+}
+function updateRevealHint() { $("#revealHint").classList.toggle("hidden", !document.querySelector("#daily .cover, #night .cover")); }
+
 function renderStore() {
   const s = state.store || {};
   $("#authWarn").classList.toggle("hidden", !s.auth_error);
   const w = s.wallet || {};
   $("#wallet").innerHTML = w.vp != null ? `<strong>${Number(w.vp).toLocaleString()}</strong> VP<br>${Number(w.rp || 0).toLocaleString()} RP` : "";
-  $("#daily").innerHTML = (s.daily || []).length ? s.daily.map((d) => card(d)).join("")
+  $("#daily").innerHTML = (s.daily || []).length ? s.daily.map((d, i) => storeCard(d, "daily", i)).join("")
     : `<div class="empty" style="grid-column:1/-1">아직 상점 데이터가 없어요.<br>설정을 마치고 아래 버튼을 눌러 보세요.</div>`;
   $("#nightWrap").classList.toggle("hidden", !(s.night || []).length);
-  $("#night").innerHTML = (s.night || []).map((d) => card(d)).join("");
+  $("#night").innerHTML = (s.night || []).map((d, i) => storeCard(d, "night", i)).join("");
+  updateRevealHint();
   timer($("#dailyTimer"), s.daily_ends); timer($("#nightTimer"), s.night_ends);
   $("#updated").textContent = s.updated_at ? `마지막 확인: ${new Date(s.updated_at).toLocaleString("ko-KR")}` : "";
 }
 
 function renderWish() {
-  const list = state.wishlist.skins.map((id) => state.bySkin[String(id).toLowerCase()] || { skin: id, name: id });
+  const list = sortList(state.wishlist.skins.map((id) => state.bySkin[String(id).toLowerCase()] || { skin: id, name: id }), state.sort.wish);
+  $("#wishSort").value = state.sort.wish || ""; $("#searchSort").value = state.sort.search || "";
   $("#wishCount").textContent = `${list.length}개`;
   $("#wishGrid").innerHTML = list.length ? list.map((it) => card(it, { heart: true, price: false })).join("")
     : `<div class="empty" style="grid-column:1/-1">아직 찜한 스킨이 없어요.<br>아래에서 검색해서 ♡를 눌러 보세요.</div>`;
@@ -267,6 +416,7 @@ function renderWish() {
   const q = $("#search").value.trim().toLowerCase();
   let res = state.catalog.filter((c) => (state.weapon === "전체" || c.weapon === state.weapon) && (!q || c.name.toLowerCase().includes(q)));
   if (!q && state.weapon === "전체") res = [];
+  res = sortList(res, state.sort.search);
   $("#results").innerHTML = res.length ? res.slice(0, 60).map((it) => card(it, { heart: true, price: false })).join("")
     : `<div class="empty" style="grid-column:1/-1">${q || state.weapon !== "전체" ? "검색 결과가 없어요." : "스킨 이름을 검색하거나 총 종류를 골라 보세요."}</div>`;
   $("#savebar").classList.toggle("hidden", !state.dirty);
@@ -277,7 +427,8 @@ function renderOwned() {
   $("#ownedCount").textContent = `${list.length}개`;
   const weapons = ["전체", ...WEAPON_ORDER.filter((w) => list.some((c) => c.weapon === w))];
   $("#ownedChips").innerHTML = weapons.map((w) => `<button class="chip ${w === state.ownedWeapon ? "on" : ""}" data-w="${esc(w)}">${esc(w)}</button>`).join("");
-  const shown = list.filter((c) => state.ownedWeapon === "전체" || c.weapon === state.ownedWeapon);
+  $("#ownedSort").value = state.sort.owned || "";
+  const shown = sortList(list.filter((c) => state.ownedWeapon === "전체" || c.weapon === state.ownedWeapon), state.sort.owned);
   $("#ownedGrid").innerHTML = shown.length ? shown.map((it) => card(it, { price: false })).join("")
     : `<div class="empty" style="grid-column:1/-1">보유 스킨 정보가 아직 없어요.<br>상점 확인이 한 번 돌면 채워져요.</div>`;
 }
@@ -391,12 +542,17 @@ $("#modal").addEventListener("click", (e) => {
 
 document.querySelector("nav").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
 document.addEventListener("click", (e) => {
+  const cv = e.target.closest(".cover[data-reveal]"); if (cv) return reveal(cv);
+  if (e.target.closest("#revealAll")) return document.querySelectorAll("#daily .cover, #night .cover").forEach((c) => reveal(c, true));
   const h = e.target.closest(".heart"); if (h) return toggleWish(h.dataset.skin);
   const cd = e.target.closest(".card[data-open]"); if (cd && !e.target.closest("#modal")) return openDetail(cd.dataset.open);
   const c = e.target.closest("#weaponChips .chip"); if (c) { state.weapon = c.dataset.w; renderWish(); }
   const o = e.target.closest("#ownedChips .chip"); if (o) { state.ownedWeapon = o.dataset.w; renderOwned(); }
 });
 $("#search").addEventListener("input", renderWish);
+$("#wishSort").addEventListener("change", (e) => { setSort("wish", e.target.value); renderWish(); });
+$("#searchSort").addEventListener("change", (e) => { setSort("search", e.target.value); renderWish(); });
+$("#ownedSort").addEventListener("change", (e) => { setSort("owned", e.target.value); renderOwned(); });
 $("#saveWish").addEventListener("click", saveWishlist);
 $("#checkNow").addEventListener("click", checkNow);
 $("#notifyDaily").addEventListener("change", (e) => { state.wishlist.notify_daily = e.target.checked; state.dirty = true; });
