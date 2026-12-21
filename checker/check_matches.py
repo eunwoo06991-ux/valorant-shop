@@ -1,0 +1,281 @@
+"""발로란트 전적 가져오기 (내 전적 / 닉네임#태그로 다른 사람 전적).
+
+웹앱의 📊 전적 탭에서 GitHub Actions 로 실행됩니다. 환경 변수:
+  RIOT_COOKIES         라이엇 로그인 쿠키 (상점 확인과 같은 값)
+  DISCORD_WEBHOOK_URL  쿠키 캐시 암호화 키로만 쓰여요 (알림은 보내지 않음)
+  RIOT_ID              비우면 내 전적, "닉네임#태그" 면 그 사람 전적
+  REQ                  웹앱이 결과를 알아보려고 넣는 요청 번호
+  HENRIK_API_KEY       (선택) 닉네임 찾기가 안 될 때 쓰는 비공식 API 키
+결과: docs/data/matches/<키>.json  (키 = "me" 또는 소문자 "닉네임#태그"의 UTF-8 16진수)
+"""
+
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import quote
+
+from curl_cffi import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_store as cs  # noqa: E402
+
+OUT = cs.DATA / "matches"
+IDS_FILE = OUT / "ids.json"
+MATCH_COUNT = 10
+
+QUEUE_KO = {
+    "competitive": "경쟁전", "unrated": "일반전", "swiftplay": "신속플레이", "spikerush": "스파이크 돌격",
+    "deathmatch": "데스매치", "ggteam": "확전", "hurm": "팀 데스매치", "premier": "프리미어",
+    "onefa": "복제", "snowball": "눈싸움 대결", "newmap": "새 맵", "": "사용자 설정",
+}
+
+
+def norm_id(riot_id: str) -> str:
+    name, _, tag = riot_id.partition("#")
+    return f"{name.strip()}#{tag.strip()}".lower()
+
+
+def file_key(riot_id: str) -> str:
+    return "me" if not riot_id else norm_id(riot_id).encode("utf-8").hex()
+
+
+def write(key: str, data: dict) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / f"{key}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), "utf-8")
+
+
+def call(session, method, url, headers, **kw):
+    """라이엇 서버 호출. 너무 자주 부르면(429) 잠깐 쉬었다가 다시 시도해요."""
+    for wait in (0, 3, 8):
+        if wait:
+            time.sleep(wait)
+        r = session.request(method, url, headers=headers, timeout=30, **kw)
+        if r.status_code == 429:
+            continue
+        return r
+    return r
+
+
+def load_meta(session):
+    def get(path):
+        return cs.get_json(session, "GET", f"https://valorant-api.com/v1/{path}")["data"]
+    agents = {a["uuid"].lower(): {"name": a["displayName"], "icon": a.get("displayIcon")}
+              for a in get("agents?language=ko-KR&isPlayableCharacter=true")}
+    maps = {m["mapUrl"].lower(): {"name": m["displayName"], "img": m.get("listViewIcon") or m.get("splash")}
+            for m in get("maps?language=ko-KR") if m.get("mapUrl")}
+    tiers = {}
+    seasons = get("competitivetiers?language=ko-KR")
+    if seasons:
+        for t in seasons[-1]["tiers"]:
+            tiers[t["tier"]] = {"name": t["tierName"], "icon": t.get("smallIcon") or t.get("largeIcon"),
+                                "color": "#" + (t.get("color") or "ffffffff")[:6]}
+    return agents, maps, tiers
+
+
+def tier_info(tiers, n):
+    n = int(n or 0)
+    if n < 3:
+        return None
+    t = tiers.get(n)
+    return {"tier": n, **t} if t else {"tier": n, "name": f"{n}티어", "icon": None, "color": "#888888"}
+
+
+def find_puuid_by_alias(session, access, name, tag):
+    """라이엇 계정 서버에 닉네임#태그로 물어봐요 (친구 추가할 때 쓰는 방식)."""
+    try:
+        r = call(session, "GET", f"https://api.account.riotgames.com/aliases/v1/aliases?gameName={quote(name)}&tagLine={quote(tag)}",
+                 {"Authorization": f"Bearer {access}"})
+        if r.status_code >= 400:
+            print("닉네임 조회(라이엇) 실패:", r.status_code, r.text[:200])
+            return None
+        data = r.json()
+        for item in (data if isinstance(data, list) else [data]):
+            if isinstance(item, dict) and item.get("puuid"):
+                return item["puuid"]
+    except Exception as e:  # noqa: BLE001
+        print("닉네임 조회(라이엇) 오류:", e)
+    return None
+
+
+def find_puuid_by_henrik(session, name, tag):
+    key = os.environ.get("HENRIK_API_KEY", "").strip()
+    if not key:
+        return None
+    try:
+        r = session.get(f"https://api.henrikdev.xyz/valorant/v2/account/{quote(name)}/{quote(tag)}",
+                        headers={"Authorization": key}, timeout=30)
+        if r.ok:
+            return (r.json().get("data") or {}).get("puuid")
+        print("닉네임 조회(henrik) 실패:", r.status_code)
+    except Exception as e:  # noqa: BLE001
+        print("닉네임 조회(henrik) 오류:", e)
+    return None
+
+
+def summarize(detail, puuid, agents, maps, tiers):
+    info = detail.get("matchInfo", {})
+    players = detail.get("players", [])
+    teams = {t.get("teamId"): t for t in detail.get("teams") or []}
+    me = next((p for p in players if p.get("subject") == puuid), None)
+    if not me:
+        return None
+    my_team = teams.get(me.get("teamId"), {})
+    others = [t for tid, t in teams.items() if tid != me.get("teamId")]
+    enemy_rounds = max((t.get("roundsWon", 0) for t in others), default=0)
+    if not teams:
+        result = "-"
+    elif my_team.get("won"):
+        result = "승"
+    elif any(t.get("won") for t in others):
+        result = "패"
+    else:
+        result = "무"
+    queue = info.get("queueID") or ""
+    m = maps.get((info.get("mapId") or "").lower(), {})
+    rounds = max(1, (me.get("stats") or {}).get("roundsPlayed") or 1)
+
+    def row(p):
+        st = p.get("stats") or {}
+        ag = agents.get((p.get("characterId") or "").lower(), {})
+        return {"name": p.get("gameName", ""), "tag": p.get("tagLine", ""), "team": p.get("teamId"),
+                "agent": ag.get("name"), "agent_icon": ag.get("icon"),
+                "k": st.get("kills", 0), "d": st.get("deaths", 0), "a": st.get("assists", 0),
+                "acs": round((st.get("score") or 0) / max(1, st.get("roundsPlayed") or rounds)),
+                "rank": tier_info(tiers, p.get("competitiveTier")), "me": p.get("subject") == puuid}
+
+    me_row = row(me)
+    roster = sorted((row(p) for p in players), key=lambda x: (x["team"] != me.get("teamId"), -x["acs"]))
+    return {
+        "id": info.get("matchId"), "start": info.get("gameStartMillis"),
+        "length_min": round((info.get("gameLengthMillis") or 0) / 60000),
+        "queue": QUEUE_KO.get(queue, queue or "사용자 설정"),
+        "map": m.get("name", "알 수 없는 맵"), "map_img": m.get("img"),
+        "result": result, "score": f"{my_team.get('roundsWon', 0)}:{enemy_rounds}" if len(teams) == 2 else "",
+        **{k: me_row[k] for k in ("agent", "agent_icon", "k", "d", "a", "acs", "rank")},
+        "players": roster,
+    }
+
+
+def main():
+    riot_id = os.environ.get("RIOT_ID", "").strip()
+    req = os.environ.get("REQ", "")
+    key = file_key(riot_id)
+    now = datetime.now(timezone.utc).isoformat()
+    base = {"riot_id": riot_id, "req": req, "updated_at": now}
+
+    if riot_id and "#" not in riot_id:
+        write(key, {**base, "error": "닉네임#태그 형식으로 입력해 주세요. (예: 홍길동#KR1)"})
+        return
+
+    session = requests.Session(impersonate="chrome")
+    login = None
+    for name, cookies in [("cache", cs.load_cached_cookies()), ("secret", cs.parse_cookies(os.environ.get("RIOT_COOKIES", "")))]:
+        if not cookies:
+            continue
+        try:
+            login = cs.riot_login(session, cookies)
+            break
+        except cs.AuthExpired as e:
+            print(f"{name} 쿠키로 로그인 실패: {e}")
+    if not login:
+        write(key, {**base, "error": "라이엇 로그인 쿠키가 만료됐어요. 가이드의 '쿠키 다시 등록하기'를 해 주세요."})
+        sys.exit(1)
+    access, ent, my_puuid, shard, new_cookies = login
+    cs.save_cached_cookies(new_cookies)
+
+    version = cs.get_json(session, "GET", "https://valorant-api.com/v1/version")["data"]["riotClientVersion"]
+    h = {"Authorization": f"Bearer {access}", "X-Riot-Entitlements-JWT": ent,
+         "X-Riot-ClientPlatform": cs.CLIENT_PLATFORM, "X-Riot-ClientVersion": version}
+    pd = f"https://pd.{shard}.a.pvp.net"
+    agents, maps, tiers = load_meta(session)
+
+    ids = json.loads(IDS_FILE.read_text("utf-8")) if IDS_FILE.exists() else {}
+
+    def history(puuid, n):
+        r = call(session, "GET", f"{pd}/match-history/v1/history/{puuid}?startIndex=0&endIndex={n}", h)
+        if r.status_code >= 400:
+            print("전적 목록 실패:", r.status_code, r.text[:200])
+            return None
+        return r.json().get("History", [])
+
+    details_cache = {}
+
+    def details(match_id):
+        if match_id not in details_cache:
+            r = call(session, "GET", f"{pd}/match-details/v1/matches/{match_id}", h)
+            details_cache[match_id] = r.json() if r.ok else None
+            if not r.ok:
+                print("경기 정보 실패:", match_id, r.status_code)
+        return details_cache[match_id]
+
+    def remember(detail):
+        for p in (detail or {}).get("players", []):
+            if p.get("gameName") and p.get("tagLine") and p.get("subject"):
+                ids[norm_id(f"{p['gameName']}#{p['tagLine']}")] = p["subject"]
+
+    # 1) 누구의 전적인지 PUUID 찾기
+    if not riot_id:
+        puuid = my_puuid
+    else:
+        name, _, tag = riot_id.partition("#")
+        name, tag = name.strip(), tag.strip()
+        puuid = ids.get(norm_id(riot_id)) or find_puuid_by_alias(session, access, name, tag) \
+            or find_puuid_by_henrik(session, name, tag)
+        if not puuid:  # 내 최근 경기에서 같이 한 사람이면 찾을 수 있어요
+            for hst in (history(my_puuid, 20) or []):
+                remember(details(hst["MatchID"]))
+                puuid = ids.get(norm_id(riot_id))
+                if puuid:
+                    break
+        if not puuid:
+            write(key, {**base, "error": "이 닉네임#태그를 찾지 못했어요. 철자와 태그를 확인해 주세요. "
+                                         "(최근에 같이 게임한 사람은 찾을 확률이 높아요)"})
+            return
+
+    # 2) 최근 경기
+    hist = history(puuid, MATCH_COUNT)
+    if hist is None:
+        write(key, {**base, "puuid": puuid, "error": "전적을 불러오지 못했어요. 비공개로 해 뒀거나 라이엇이 막았을 수 있어요."})
+        return
+    matches = []
+    display = riot_id
+    for hst in hist:
+        d = details(hst["MatchID"])
+        remember(d)
+        s = summarize(d, puuid, agents, maps, tiers) if d else None
+        if s:
+            matches.append(s)
+            me = next((p for p in d.get("players", []) if p.get("subject") == puuid), {})
+            if me.get("gameName"):
+                display = f"{me['gameName']}#{me.get('tagLine', '')}"
+
+    # 3) 현재 랭크
+    rank = None
+    r = call(session, "GET", f"{pd}/mmr/v1/players/{puuid}", h)
+    if r.ok:
+        lu = r.json().get("LatestCompetitiveUpdate") or {}
+        rank = tier_info(tiers, lu.get("TierAfterUpdate"))
+        if rank:
+            rank["rr"] = lu.get("RankedRatingAfterUpdate")
+    else:
+        print("랭크 조회 실패:", r.status_code)
+
+    if not riot_id and display == riot_id:
+        try:
+            names = cs.get_json(session, "PUT", f"{pd}/name-service/v2/players", headers=h, json=[puuid])
+            display = f"{names[0]['GameName']}#{names[0]['TagLine']}"
+        except Exception as e:  # noqa: BLE001
+            print("내 닉네임 조회 실패:", e)
+
+    write(key, {**base, "puuid": puuid, "display": display or riot_id, "rank": rank, "matches": matches,
+                "error": None if matches or hist == [] else "경기 정보를 불러오지 못했어요."})
+    OUT.mkdir(parents=True, exist_ok=True)
+    IDS_FILE.write_text(json.dumps(ids, ensure_ascii=False, indent=0), "utf-8")
+    print(f"{display}: 경기 {len(matches)}개 저장")
+
+
+if __name__ == "__main__":
+    main()
