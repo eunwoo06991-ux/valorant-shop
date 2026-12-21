@@ -76,6 +76,7 @@
   .opt img { width:22px; height:22px; border-radius:4px; }
   .opt.on { border-color:var(--red); background:#3a1d22; }
   .sub { font-size:13px; color:var(--muted); margin:14px 2px 0; }
+  .media iframe { width:100%; height:100%; border:0; background:#000; }
   .sheet .actions { display:flex; gap:8px; margin-top:14px; }
   .sheet .actions button { flex:1; margin:0; }
   /* ── 가려진 상점 카드 & 공개 효과 ── */
@@ -564,7 +565,34 @@ function showTab(name) {
 
 // ── 스킨 상세 (사진 · 업그레이드 영상 · 색상) ──
 const detailCache = {};
-const dv = { data: null, chroma: 0, level: 0, mode: "img", skin: null };
+const dv = { data: null, chroma: 0, level: 0, mode: "img", skin: null, bundle: null };
+// ── 번들 시네마틱: 스킨이 속한 번들을 찾아서, 있을 때만 영상 버튼을 보여줘요 ──
+async function loadBundles() {
+  const c = JSON.parse(localStorage.getItem("bundles1") || "null");
+  if (c && Date.now() - c.at < 7 * 864e5) return c.data;
+  const [en, ko] = await Promise.all(["en-US", "ko-KR"].map((l) => fetch(`https://valorant-api.com/v1/bundles?language=${l}`).then((r) => r.json())));
+  const koBy = Object.fromEntries(ko.data.map((b) => [b.uuid, b.displayName]));
+  const data = en.data.map((b) => ({ en: b.displayName, ko: koBy[b.uuid] || b.displayName, icon: b.displayIcon }));
+  try { localStorage.setItem("bundles1", JSON.stringify({ at: Date.now(), data })); } catch {}
+  return data;
+}
+let cinematics = null;
+async function loadCinematics() {
+  if (!cinematics) { const r = await fetch(`data/cinematics.json?t=${Math.floor(Date.now() / 36e5)}`); cinematics = r.ok ? (await r.json()).bundles || {} : {}; }
+  return cinematics;
+}
+const normName = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+async function findBundle(skinUuid) {
+  const [bundles, skin] = await Promise.all([loadBundles(), fetch(`https://valorant-api.com/v1/weapons/skins/${skinUuid}`).then((r) => r.json())]);
+  const name = normName(skin.data?.displayName);
+  if (!name || name.startsWith("standard") || name.startsWith("random")) return null;
+  let best = null;
+  for (const b of bundles) {
+    const bn = normName(b.en);
+    if (bn && (name === bn || name.startsWith(bn + " ")) && (!best || bn.length > normName(best.en).length)) best = b;
+  }
+  return best;
+}
 async function fetchSkin(id) {
   if (detailCache[id]) return detailCache[id];
   let r = await fetch(`https://valorant-api.com/v1/weapons/skins/${id}?language=ko-KR`);
@@ -586,7 +614,8 @@ function renderDetail() {
     const ch = d.chromas[dv.chroma] || {}, lv = d.levels[dv.level] || {};
     const videoUrl = dv.mode === "level" ? lv.streamedVideo : dv.mode === "chroma" ? ch.streamedVideo : null;
     const img = ch.fullRender || ch.displayIcon || lv.displayIcon || d.displayIcon || base.icon;
-    media = videoUrl ? `<video src="${esc(videoUrl)}" controls autoplay playsinline loop></video>`
+    media = dv.mode === "cine" && dv.cine ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(dv.cine.id)}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+      : videoUrl ? `<video src="${esc(videoUrl)}" controls autoplay playsinline loop></video>`
       : img ? `<img referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(img)}" alt="">` : `<div style="color:var(--muted)">사진이 없어요</div>`;
     if (d.chromas.length > 1) opts += `<div class="sub">🎨 색상 (누르면 사진, ▶ 있으면 영상도)</div><div class="opts">` + d.chromas.map((c, i) =>
       `<button class="opt ${dv.chroma === i && dv.mode !== "level" ? "on" : ""}" data-chroma="${i}">${c.swatch ? `<img referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(c.swatch)}" alt="">` : ""}${c.streamedVideo ? "▶ " : ""}${i === 0 ? "기본" : `색상 ${i + 1}`}</button>`).join("") + `</div>`;
@@ -594,6 +623,8 @@ function renderDetail() {
     if (vids.length) opts += `<div class="sub">🎬 사용 영상 (업그레이드 단계별)</div><div class="opts">` + vids.map(([l, i]) =>
       `<button class="opt ${dv.mode === "level" && dv.level === i ? "on" : ""}" data-level="${i}">▶ ${i + 1}단계${l.levelItem ? " · " + esc(levelName(l.levelItem)) : ""}</button>`).join("") + `</div>`;
     else if (!d.chromas.some((c) => c.streamedVideo)) opts += `<p class="help">이 스킨은 업그레이드 영상이 없는 스킨이에요 (사진만 있어요).</p>`;
+    if (dv.cine) opts += `<div class="sub">🎞️ 시네마틱 (공식 트레일러)</div><div class="opts"><button class="opt ${dv.mode === "cine" ? "on" : ""}" data-cine="1">▶ ${esc(dv.bundle?.ko || "번들")} 시네마틱</button></div>`
+      + (dv.mode === "cine" ? `<p class="help">영상이 안 나오면 <a href="https://www.youtube.com/watch?v=${encodeURIComponent(dv.cine.id)}" target="_blank" rel="noopener" style="color:var(--gold)">유튜브 앱에서 보기</a></p>` : "");
   }
   $("#sheet").style.setProperty("--tier", base.tier_color || "#555");
   $("#sheet").innerHTML = `<div class="sheet-head"><h3>${esc(d?.displayName || base.name || "스킨")}<small>${esc(base.weapon || "")}${own ? " · 보유 중" : ""}</small></h3><button class="xbtn" id="closeDetail" aria-label="닫기">✕</button></div>
@@ -609,7 +640,15 @@ async function openDetail(skin) {
   $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden";
   if (history.state?.detail !== true) history.pushState({ detail: true }, "");
   renderDetail();
-  try { dv.data = await fetchSkin(skin); if (dv.skin === skin) renderDetail(); }
+  dv.bundle = null; dv.cine = null;
+  try {
+    dv.data = await fetchSkin(skin); if (dv.skin === skin) renderDetail();
+    findBundle(dv.data.uuid).then(async (b) => {
+      if (!b) return;
+      const cine = (await loadCinematics())[b.en];
+      if (cine && dv.skin === skin) { dv.bundle = b; dv.cine = cine; renderDetail(); }
+    }).catch(() => {});
+  }
   catch { if (dv.skin === skin) { dv.data = null; renderDetail(); toast("자세한 정보를 불러오지 못했어요"); } }
 }
 function closeDetail(fromBack) {
@@ -623,6 +662,7 @@ $("#modal").addEventListener("click", (e) => {
   const pl = e.target.closest("[data-player]"); if (pl) { closeDetail(); showTab("match"); $("#riotId").value = pl.dataset.player; return showMatches(pl.dataset.player); }
   const em = e.target.closest("[data-esmap]"); if (em) { const [k, id, i] = em.dataset.esmap.split(":"); return openEsMatch(k, id, +i); }
   const c = e.target.closest("[data-chroma]"); if (c && dv.data) { dv.chroma = +c.dataset.chroma; dv.mode = dv.data.chromas[dv.chroma].streamedVideo ? "chroma" : "img"; renderDetail(); }
+  if (e.target.closest("[data-cine]") && dv.cine) { dv.mode = "cine"; renderDetail(); return; }
   const l = e.target.closest("[data-level]"); if (l && dv.data) { dv.level = +l.dataset.level; dv.mode = "level"; renderDetail(); }
   if (e.target.closest("#detailWish")) { toggleWish(dv.skin); renderDetail(); toast("찜 목록 탭에서 '저장'을 눌러야 반영돼요"); }
 });
