@@ -51,7 +51,7 @@ jobs:
         run: |
           git config user.name "valorant-shop-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/store.json docs/data/owned.json 2>/dev/null || true
+          for f in docs/data/store.json docs/data/owned.json docs/data/prices.json; do [ -f "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -m "상점 데이터 갱신 $(TZ=Asia/Seoul date +%F)"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
