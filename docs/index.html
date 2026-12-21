@@ -152,6 +152,7 @@
   .em .vs .sc .w { color:var(--gold); }
   .em .when { font-size:12px; color:var(--gold); margin-top:4px; }
   .em .tagrow { font-size:11px; color:var(--muted); margin-top:4px; }
+  .em .vs img.tl, .sheet-head img.tl { width:22px; height:22px; object-fit:contain; vertical-align:-5px; margin:0 5px; }
   .live-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--red); margin-right:4px; animation:breathe 1.2s infinite; }
   .vodbtns { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .vodbtns a { flex:1 1 45%; text-align:center; padding:11px 6px; border-radius:10px; background:#0b131b; border:1px solid var(--line); color:var(--text); text-decoration:none; font-size:13px; }
@@ -744,14 +745,35 @@ function openMatch(i) {
 }
 
 // ── 🏆 대회 ──
-const ES = { data: null, filter: localStorage.getItem("esFilter") || "big", busy: false, loadedAt: 0 };
+const ES = { data: null, filter: localStorage.getItem("esFilter") || "all", busy: false, loadedAt: 0 };
 async function loadEsports(force) {
   if (!force && ES.data && Date.now() - ES.loadedAt < 5 * 60000) return renderEsports();
   const r = await readData("esports.json");
   ES.data = r.json; ES.loadedAt = Date.now(); renderEsports();
 }
-const koEta = (s) => esc(s).replace(/(\d+)d/g, "$1일").replace(/(\d+)h/g, "$1시간").replace(/(\d+)m/g, "$1분");
-const tName = (t) => esc(t?.name || "미정");
+const koEta = (s) => esc(s).replace(/(\d+)w/g, "$1주").replace(/(\d+)d/g, "$1일").replace(/(\d+)h/g, "$1시간").replace(/(\d+)m/g, "$1분");
+const teamKo = (t) => (t?.tag || t?.name || "미정").trim();  // 팀 이름은 약자로 (GEN, SEN, FNC…)
+const tName = (t) => esc(teamKo(t));
+const tLogo = (t) => t?.logo ? `<img class="tl" referrerpolicy="no-referrer" onerror="this.remove()" src="${esc(t.logo)}" alt="">` : "";
+// 대회 종류 나누기 (대회 이름으로 판단해요)
+const ES_CATS = [
+  ["all", "전체"], ["vct", "⭐ VCT 전체"], ["pacific", "퍼시픽"], ["americas", "아메리카"], ["emea", "EMEA"], ["china", "중국"],
+  ["masters", "마스터스"], ["champions", "챔피언스"], ["challengers", "챌린저스"], ["gc", "게임 체인저스"], ["etc", "기타 대회"],
+];
+function esCat(ev) {
+  const e = String(ev || "").toLowerCase();
+  if (e.includes("game changers")) return "gc";
+  if (e.includes("challengers") || e.includes("ascension")) return "challengers";
+  if (e.includes("masters")) return "masters";
+  if (/champions(?!\s*tour)/.test(e)) return "champions";
+  if (e.includes("china")) return "china";
+  if (!/(vct|champions tour)/.test(e)) return "etc";
+  if (e.includes("pacific")) return "pacific";
+  if (e.includes("america")) return "americas";
+  if (e.includes("emea")) return "emea";
+  return "vct-other";
+}
+const esIn = (m, f) => f === "all" || (f === "vct" ? !["etc", "challengers", "gc"].includes(esCat(m.event)) || /\bvct\b/i.test(m.event || "") : esCat(m.event) === f);
 function esCard(m, kind) {
   const w1 = m.t1?.win, w2 = m.t2?.win;
   const mid = kind === "result" ? `<span class="sc"><span class="${w1 ? "w" : ""}">${m.t1?.score ?? "-"}</span> : <span class="${w2 ? "w" : ""}">${m.t2?.score ?? "-"}</span></span>`
@@ -760,55 +782,65 @@ function esCard(m, kind) {
     : kind === "up" ? `<div class="when">🕒 ${m.time ? new Date(m.time).toLocaleString("ko-KR", { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }) : "시간 미정"}${m.eta ? ` · ${koEta(m.eta)} 뒤` : ""}</div>`
     : `<div class="tagrow">${m.time ? new Date(m.time).toLocaleDateString("ko-KR") + " · " : ""}${(m.vods || []).length ? "▶ 경기 영상 있음 · " : ""}눌러서 킬뎃 보기</div>`;
   return `<div class="em" data-es="${kind}:${m.id}"><div class="ev">${esc(m.event)}${m.stage ? " · " + esc(m.stage) : ""}</div>
-    <div class="vs"><span class="t ${w1 ? "w" : ""}">${tName(m.t1)}</span>${mid}<span class="t ${w2 ? "w" : ""}">${tName(m.t2)}</span></div>${when}</div>`;
+    <div class="vs"><span class="t ${w1 ? "w" : ""}">${tLogo(m.t1)}${tName(m.t1)}</span>${mid}<span class="t ${w2 ? "w" : ""}">${tName(m.t2)}${tLogo(m.t2)}</span></div>${when}</div>`;
 }
 function renderEsports() {
+  const all = [...(ES.data?.live || []), ...(ES.data?.upcoming || []), ...(ES.data?.results || [])];
+  if (!ES_CATS.some(([k]) => k === ES.filter)) ES.filter = "all";
   const f = ES.filter;
-  $("#esFilter").innerHTML = [["big", "⭐ VCT·주요 대회"], ["all", "전체 대회"]].map(([k, l]) => `<button class="chip ${f === k ? "on" : ""}" data-esf="${k}">${l}</button>`).join("");
+  $("#esFilter").innerHTML = ES_CATS.map(([k, l]) => {
+    const n = all.filter((m) => esIn(m, k)).length;
+    return (n || k === f || k === "all") ? `<button class="chip ${f === k ? "on" : ""}" data-esf="${k}">${l}${k === "all" ? "" : ` ${n}`}</button>` : "";
+  }).join("");
   const d = ES.data;
   $("#esRefresh").disabled = ES.busy; $("#esRefresh").textContent = ES.busy ? "⏳ 가져오는 중… (1~3분)" : "🔄 지금 새로 가져오기";
   $("#esUpdated").textContent = d?.updated_at ? `마지막 확인: ${new Date(d.updated_at).toLocaleString("ko-KR")} · 출처 vlr.gg (2시간마다 자동 갱신)` : "";
   if (!d) { $("#esView").innerHTML = `<div class="empty">아직 대회 정보가 없어요.<br>아래 버튼을 눌러 처음 한 번 가져와 주세요.</div>`; return; }
-  const pick = (list) => (list || []).filter((m) => f === "all" || m.big);
+  const pick = (list) => (list || []).filter((m) => esIn(m, f));
   const sec = (title, list, kind, emptyMsg) => `<div class="section-title"><h2>${title}</h2><span>${list.length}경기</span></div>` + (list.length ? list.map((m) => esCard(m, kind)).join("") : `<div class="empty">${emptyMsg}</div>`);
   const live = pick(d.live), up = pick(d.upcoming), res = pick(d.results);
-  const hint = f === "big" ? "<br>'전체 대회'를 누르면 작은 대회까지 보여요." : "";
+  const hint = f !== "all" ? "<br>위에서 '전체'를 누르면 다른 대회까지 보여요." : "";
   $("#esView").innerHTML = (live.length ? sec("🔴 생중계", live, "live", "") : "")
     + sec("📅 경기 일정", up, "up", "예정된 경기가 없어요." + hint)
     + sec("✅ 지난 경기 결과", res, "result", "최근 결과가 없어요." + hint);
 }
+const flag = (c) => /^[a-z]{2}$/.test(c || "") ? String.fromCodePoint(...[...c.toUpperCase()].map((x) => 0x1f1a5 + x.charCodeAt(0))) + " " : "▶ ";
 function vodLabel(v) {
   const p = (v.platform || "").toLowerCase().includes("youtube") ? "유튜브" : (v.platform || "").toLowerCase().includes("twitch") ? "트위치" : (v.platform || "영상");
-  return v.map ? `▶ ${v.map}세트 (${p})` : `▶ ${esc(v.label || "전체 경기")} (${p})`;
+  return v.map ? `▶ ${v.map}세트${v.label ? " " + esc(v.label) : ""} (${p})` : `▶ ${esc(v.label || "전체 경기")} (${p})`;
 }
-function statTable(team) {
-  return `<div class="sub">${esc(team.team)}</div><table class="st"><tr><th>선수</th><th>K</th><th>D</th><th>A</th><th>ACS</th></tr>` +
+function statTable(team, label) {
+  return `<div class="sub">${esc(label || team.team)}</div><table class="st"><tr><th>선수</th><th>K</th><th>D</th><th>A</th><th>ACS</th></tr>` +
     team.players.map((p) => `<tr><td>${esc(p.name)}<br><small>${esc((p.agents || []).join(", "))}</small></td><td>${p.k ?? "-"}</td><td>${p.d ?? "-"}</td><td>${p.a ?? "-"}</td><td>${p.acs ?? "-"}</td></tr>`).join("") + `</table>`;
 }
 function openEsMatch(kind, id, mapIdx = -1) {
   const d = ES.data; if (!d) return;
   const list = kind === "live" ? d.live : kind === "up" ? d.upcoming : d.results;
   const m = (list || []).find((x) => String(x.id) === String(id)); if (!m) return;
-  const title = `${tName(m.t1)} vs ${tName(m.t2)}`;
+  const title = `${tLogo(m.t1)}${tName(m.t1)} vs ${tName(m.t2)}${tLogo(m.t2)}`;
   const yt = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${m.t1?.name || ""} vs ${m.t2?.name || ""} ${m.event || ""}`)}`;
-  let h = sheetHead(title, `${esc(m.event)}${m.stage ? " · " + esc(m.stage) : ""}`);
+  const ytKo = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${m.t1?.name || ""} vs ${m.t2?.name || ""} 발로란트 한국어 중계`)}`;
+  const orig = [m.t1, m.t2].some((t) => t?.name && teamKo(t) !== t.name) ? `${esc(m.t1?.name || "미정")} vs ${esc(m.t2?.name || "미정")}<br>` : "";
+  let h = sheetHead(title, `${orig}${esc(m.event)}${m.stage ? " · " + esc(m.stage) : ""}`);
   if (kind === "result") {
     h += `<div class="vs" style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;font-size:28px;font-weight:800">
       <span style="color:${m.t1?.win ? "var(--gold)" : "inherit"}">${m.t1?.score ?? "-"}</span>:<span style="color:${m.t2?.win ? "var(--gold)" : "inherit"}">${m.t2?.score ?? "-"}</span></div>`;
     if ((m.maps || []).length) h += `<div class="mapsc">${m.maps.map((x, i) => `<span>${i + 1}세트 ${esc(x.map)} ${x.s1 ?? "-"}:${x.s2 ?? "-"}</span>`).join("")}</div>`;
-    const vods = m.vods || [];
-    h += `<div class="sub">🎬 경기 영상</div><div class="vodbtns">` + (vods.length
-      ? vods.map((v, i) => `<a href="${esc(v.url)}" target="_blank" rel="noopener" class="${i === 0 ? "big" : ""}">${vodLabel(v)}</a>`).join("")
-      : `<a class="big" href="${esc(yt)}" target="_blank" rel="noopener">▶ 유튜브에서 이 경기 찾기</a>`) + `</div>`;
-    if (!vods.length) h += `<p class="help">아직 공식 다시보기 링크가 안 올라왔어요. 보통 경기 후 몇 시간 안에 생겨요.</p>`;
+    const vods = m.vods || [], kr = (m.streams || []).filter((x) => x.country === "kr");
+    h += `<div class="sub">🎬 경기 영상</div><div class="vodbtns">`
+      + kr.map((x) => `<a class="big" href="${esc(x.url)}" target="_blank" rel="noopener">🇰🇷 한국어 중계 채널 (${esc(x.label)})</a>`).join("")
+      + (vods.length ? vods.map((v, i) => `<a href="${esc(v.url)}" target="_blank" rel="noopener" class="${i === 0 && !kr.length ? "big" : ""}">${vodLabel(v)}</a>`).join("")
+        : `<a class="${kr.length ? "" : "big"}" href="${esc(yt)}" target="_blank" rel="noopener">▶ 유튜브에서 이 경기 찾기</a>`)
+      + `<a href="${esc(ytKo)}" target="_blank" rel="noopener">🔎 유튜브에서 한국어 중계 찾기</a></div>`;
+    h += `<p class="help">${vods.length ? "▶ 세트 버튼은 그 세트 시작 장면으로 바로 가요. 영상 언어는 대회마다 달라요 (VCT 국제 대회는 보통 영어)." : "아직 다시보기 링크가 안 올라왔어요. 보통 경기 후 몇 시간 안에 생겨요."}${kr.length ? " 🇰🇷 버튼은 한국어 중계 채널이라, 채널의 '라이브' 목록에서 이 경기를 고르면 돼요." : ""}</p>`;
     const ms = m.map_stats || [];
     if (ms.length > 1) h += `<div class="opts">` + [`<button class="opt ${mapIdx < 0 ? "on" : ""}" data-esmap="${kind}:${m.id}:-1">전체</button>`]
       .concat(ms.map((x, i) => `<button class="opt ${mapIdx === i ? "on" : ""}" data-esmap="${kind}:${m.id}:${i}">${i + 1}세트 ${esc(x.map)}</button>`)).join("") + `</div>`;
     const stats = mapIdx >= 0 ? ms[mapIdx]?.stats : m.stats;
-    h += stats ? stats.map(statTable).join("") : `<p class="help">선수 기록을 아직 못 가져왔어요. 다음 자동 갱신 때 다시 시도해요.</p>`;
+    h += stats ? stats.map((t, i) => statTable(t, teamKo(i ? m.t2 : m.t1))).join("") : `<p class="help">선수 기록을 아직 못 가져왔어요. 다음 자동 갱신 때 다시 시도해요.</p>`;
   } else if (kind === "live") {
     const st = m.streams || [];
-    h += `<div class="sub">📺 생중계</div><div class="vodbtns">` + (st.length ? st.map((s, i) => `<a class="${i === 0 ? "big" : ""}" href="${esc(s.url)}" target="_blank" rel="noopener">▶ ${esc(s.label || s.platform)}</a>`).join("")
+    h += `<div class="sub">📺 생중계</div><div class="vodbtns">` + (st.length ? st.map((s, i) => `<a class="${i === 0 ? "big" : ""}" href="${esc(s.url)}" target="_blank" rel="noopener">${s.country === "kr" ? "🇰🇷 한국어 · " : flag(s.country)}${esc(s.label || s.platform)}</a>`).join("")
       : `<a class="big" href="${esc(yt)}" target="_blank" rel="noopener">▶ 유튜브에서 찾기</a>`) + `</div>`;
   } else {
     h += `<p style="font-size:15px;margin-top:14px">🕒 ${m.time ? new Date(m.time).toLocaleString("ko-KR", { dateStyle: "full", timeStyle: "short" }) : "시간 미정"}${m.eta ? ` (${koEta(m.eta)} 뒤)` : ""}</p><p class="help">경기가 시작되면 '생중계'에, 끝나면 '지난 경기 결과'에 영상 링크와 킬뎃이 나와요.</p>`;
