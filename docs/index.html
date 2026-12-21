@@ -262,7 +262,7 @@ const WEAPON_ORDER = ["밴달","팬텀","오퍼레이터","근접 무기","셰�
 const state = {
   store: null, owned: [], wishlist: { skins: [], notify_daily: false }, wishSha: null,
   catalog: [], bySkin: {}, dirty: false, weapon: "전체", ownedWeapon: "전체",
-  sort: JSON.parse(localStorage.getItem("sort") || "{}"),
+  sort: JSON.parse(localStorage.getItem("sort") || "{}"), prices: {},
 };
 
 function guessRepo() {
@@ -346,12 +346,17 @@ const TIER_RANK = { Select: 1, Deluxe: 2, Premium: 3, Exclusive: 4, Ultra: 5 };
 const TIER_PRICE = { Select: 875, Deluxe: 1275, Premium: 1775, Exclusive: 2175, Ultra: 2475 };
 const MELEE_PRICE = { Select: 1750, Deluxe: 2550, Premium: 3550, Exclusive: 4350, Ultra: 4950 };
 function tierRank(it) { return TIER_RANK[it.tier] || 0; }
-function skinPrice(it) {
+// 진짜 가격: 라이엇 상점 판매 목록(prices.json) → 오늘 상점 → 없으면 등급으로 어림잡은 값
+function priceInfo(it) {
+  const real = state.prices[it.skin];
+  if (real) return { vp: Number(real), exact: true };
   const s = state.store || {};
   const seen = [...(s.daily || []), ...(s.night || [])].find((d) => d.skin === it.skin);
-  if (seen) return Number(seen.base_price || seen.price) || 0;
-  return ((it.weapon === "근접 무기" ? MELEE_PRICE : TIER_PRICE)[it.tier]) || 0;
+  if (seen) return { vp: Number(seen.base_price || seen.price) || 0, exact: true };
+  return { vp: ((it.weapon === "근접 무기" ? MELEE_PRICE : TIER_PRICE)[it.tier]) || 0, exact: false };
 }
+function skinPrice(it) { return priceInfo(it).vp; }
+function priceText(it) { const p = priceInfo(it); return p.vp ? `${p.exact ? "" : "약 "}${p.vp.toLocaleString()} VP` : ""; }
 function sortList(list, mode) {
   if (!mode) return list;
   const [key, dir] = mode.split("-"), sign = dir === "asc" ? 1 : -1;
@@ -377,7 +382,7 @@ function card(it, { heart = false, price = true } = {}) {
     : wished ? `<span class="badge">찜!</span>` : own ? `<span class="badge own">보유</span>` : "";
   return `<div class="card ${wished && !heart ? "wished" : ""}" data-open="${esc(it.skin)}" style="--tier:${esc(it.tier_color || "#555")}">
     ${right}${it.icon ? `<img loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(it.icon)}" alt="">` : `<div style="height:84px"></div>`}
-    <div class="name">${esc(it.name)}</div>${p}${!price && it.tier ? `<div class="meta">${esc(it.tier_name || it.tier)}${skinPrice(it) ? ` · ${skinPrice(it).toLocaleString()} VP` : ""}</div>` : ""}</div>`;
+    <div class="name">${esc(it.name)}</div>${p}${!price && it.tier ? `<div class="meta">${esc(it.tier_name || it.tier)}${priceText(it) ? ` · ${priceText(it)}` : ""}</div>` : ""}</div>`;
 }
 
 function timer(el, iso) {
@@ -565,33 +570,21 @@ function showTab(name) {
 
 // ── 스킨 상세 (사진 · 업그레이드 영상 · 색상) ──
 const detailCache = {};
-const dv = { data: null, chroma: 0, level: 0, mode: "img", skin: null, bundle: null };
-// ── 번들 시네마틱: 스킨이 속한 번들을 찾아서, 있을 때만 영상 버튼을 보여줘요 ──
-async function loadBundles() {
-  const c = JSON.parse(localStorage.getItem("bundles1") || "null");
-  if (c && Date.now() - c.at < 7 * 864e5) return c.data;
-  const [en, ko] = await Promise.all(["en-US", "ko-KR"].map((l) => fetch(`https://valorant-api.com/v1/bundles?language=${l}`).then((r) => r.json())));
-  const koBy = Object.fromEntries(ko.data.map((b) => [b.uuid, b.displayName]));
-  const data = en.data.map((b) => ({ en: b.displayName, ko: koBy[b.uuid] || b.displayName, icon: b.displayIcon }));
-  try { localStorage.setItem("bundles1", JSON.stringify({ at: Date.now(), data })); } catch {}
-  return data;
-}
+const dv = { data: null, chroma: 0, level: 0, mode: "img", skin: null, cine: null };
+// ── 번들 시네마틱: 미리 찾아 둔 공식 트레일러가 있는 스킨에만 버튼을 보여줘요 (data/cinematics.json) ──
 let cinematics = null;
 async function loadCinematics() {
-  if (!cinematics) { const r = await fetch(`data/cinematics.json?t=${Math.floor(Date.now() / 36e5)}`); cinematics = r.ok ? (await r.json()).bundles || {} : {}; }
+  if (!cinematics) {
+    const r = await fetch(`data/cinematics.json?t=${Math.floor(Date.now() / 36e5)}`).catch(() => null);
+    const j = r && r.ok ? await r.json() : {};
+    cinematics = j.format === 2 ? j : { skins: {}, bundles: {} };
+  }
   return cinematics;
 }
-const normName = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-async function findBundle(skinUuid) {
-  const [bundles, skin] = await Promise.all([loadBundles(), fetch(`https://valorant-api.com/v1/weapons/skins/${skinUuid}`).then((r) => r.json())]);
-  const name = normName(skin.data?.displayName);
-  if (!name || name.startsWith("standard") || name.startsWith("random")) return null;
-  let best = null;
-  for (const b of bundles) {
-    const bn = normName(b.en);
-    if (bn && (name === bn || name.startsWith(bn + " ")) && (!best || bn.length > normName(best.en).length)) best = b;
-  }
-  return best;
+async function findCinematic(skinUuid) {
+  const c = await loadCinematics();
+  const b = c.skins[String(skinUuid).toLowerCase()];
+  return b ? c.bundles[b] : null;
 }
 async function fetchSkin(id) {
   if (detailCache[id]) return detailCache[id];
@@ -623,7 +616,7 @@ function renderDetail() {
     if (vids.length) opts += `<div class="sub">🎬 사용 영상 (업그레이드 단계별)</div><div class="opts">` + vids.map(([l, i]) =>
       `<button class="opt ${dv.mode === "level" && dv.level === i ? "on" : ""}" data-level="${i}">▶ ${i + 1}단계${l.levelItem ? " · " + esc(levelName(l.levelItem)) : ""}</button>`).join("") + `</div>`;
     else if (!d.chromas.some((c) => c.streamedVideo)) opts += `<p class="help">이 스킨은 업그레이드 영상이 없는 스킨이에요 (사진만 있어요).</p>`;
-    if (dv.cine) opts += `<div class="sub">🎞️ 시네마틱 (공식 트레일러)</div><div class="opts"><button class="opt ${dv.mode === "cine" ? "on" : ""}" data-cine="1">▶ ${esc(dv.bundle?.ko || "번들")} 시네마틱</button></div>`
+    if (dv.cine) opts += `<div class="sub">🎞️ 시네마틱 (공식 트레일러)</div><div class="opts"><button class="opt ${dv.mode === "cine" ? "on" : ""}" data-cine="1">▶ ${esc(dv.cine.ko || dv.cine.en || "번들")}${dv.cine.ver > 1 ? ` ${dv.cine.ver}.0` : ""} 시네마틱</button></div>`
       + (dv.mode === "cine" ? `<p class="help">영상이 안 나오면 <a href="https://www.youtube.com/watch?v=${encodeURIComponent(dv.cine.id)}" target="_blank" rel="noopener" style="color:var(--gold)">유튜브 앱에서 보기</a></p>` : "");
   }
   $("#sheet").style.setProperty("--tier", base.tier_color || "#555");
@@ -640,14 +633,10 @@ async function openDetail(skin) {
   $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden";
   if (history.state?.detail !== true) history.pushState({ detail: true }, "");
   renderDetail();
-  dv.bundle = null; dv.cine = null;
+  dv.cine = null;
   try {
     dv.data = await fetchSkin(skin); if (dv.skin === skin) renderDetail();
-    findBundle(dv.data.uuid).then(async (b) => {
-      if (!b) return;
-      const cine = (await loadCinematics())[b.en];
-      if (cine && dv.skin === skin) { dv.bundle = b; dv.cine = cine; renderDetail(); }
-    }).catch(() => {});
+    findCinematic(dv.data.uuid).then((cine) => { if (cine && dv.skin === skin) { dv.cine = cine; renderDetail(); } }).catch(() => {});
   }
   catch { if (dv.skin === skin) { dv.data = null; renderDetail(); toast("자세한 정보를 불러오지 못했어요"); } }
 }
@@ -939,7 +928,8 @@ $("#saveSettings").addEventListener("click", async () => {
 
 async function init() {
   $("#token").value = cfg.token; $("#repo").value = cfg.repo;
-  const [store, owned, wish] = await Promise.all([readData("store.json"), readData("owned.json"), readData("wishlist.json")]);
+  const [store, owned, wish, prices] = await Promise.all([readData("store.json"), readData("owned.json"), readData("wishlist.json"), readData("prices.json")]);
+  state.prices = Object.fromEntries(Object.entries(prices.json?.skins || {}).map(([k, v]) => [k.toLowerCase(), v]));
   state.store = store.json; state.owned = (owned.json?.skins || []).map((s) => s.toLowerCase());
   if (!state.dirty && wish.json) state.wishlist = { skins: [], notify_daily: false, ...wish.json };
   $("#notifyDaily").checked = !!state.wishlist.notify_daily;
