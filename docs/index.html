@@ -126,7 +126,7 @@
     <div id="authWarn" class="warn hidden">⚠️ 라이엇 로그인 쿠키가 만료됐어요. 가이드의 <b>'쿠키 다시 등록하기'</b>를 따라 새로 넣어 주세요.</div>
     <p class="help" style="margin:4px 2px 0">💡 스킨을 누르면 큰 사진과 사용 영상을 볼 수 있어요.</p>
     <div class="section-title"><h2>오늘의 상점</h2><span id="dailyTimer"></span></div>
-    <div class="help" id="revealHint" style="margin:-4px 2px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px">✨ 카드를 터치해서 하나씩 공개해 보세요! <button class="ghost" id="revealAll">모두 공개</button></div>
+    <div class="help" id="revealHint" style="margin:-4px 2px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="revealText">✨ 카드를 터치해서 하나씩 공개해 보세요!</span><span style="display:flex;gap:6px;flex:none"><button class="ghost" id="hideAll">🙈 다시 가리기</button><button class="ghost" id="revealAll">모두 공개</button></span></div>
     <div class="grid" id="daily"></div>
     <div id="nightWrap" class="hidden">
       <div class="section-title"><h2>🌙 야시장</h2><span id="nightTimer"></span></div>
@@ -389,7 +389,20 @@ function reveal(el, instant = false) {
   if (fx.charge) el.classList.add("charging");
   setTimeout(() => { el.classList.remove("charging"); el.classList.add("flipping"); setTimeout(swap, 180); }, fx.charge);
 }
-function updateRevealHint() { $("#revealHint").classList.toggle("hidden", !document.querySelector("#daily .cover, #night .cover")); }
+function updateRevealHint() {
+  const covered = !!document.querySelector("#daily .cover, #night .cover"), opened = !!document.querySelector("#daily .card, #night .card");
+  $("#revealHint").classList.toggle("hidden", !covered && !opened);
+  $("#revealAll").classList.toggle("hidden", !covered);
+  $("#hideAll").classList.toggle("hidden", !opened);
+  $("#revealText").textContent = covered ? "✨ 카드를 터치해서 하나씩 공개해 보세요!" : "다시 가리면 처음부터 또 깔 수 있어요";
+}
+// 지금 상점(오늘 상점 + 야시장)에서 연 카드를 전부 다시 가려요.
+function hideAll() {
+  const s = state.store || {};
+  for (const [kind, list] of [["daily", s.daily || []], ["night", s.night || []]]) for (const d of list) delete revealed[revealKey(d, kind)];
+  try { localStorage.setItem("revealed", JSON.stringify(revealed)); } catch {}
+  renderStore(); toast("🙈 다시 가렸어요. 터치해서 또 열어 보세요");
+}
 
 function renderStore() {
   const s = state.store || {};
@@ -543,6 +556,7 @@ $("#modal").addEventListener("click", (e) => {
 document.querySelector("nav").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
 document.addEventListener("click", (e) => {
   const cv = e.target.closest(".cover[data-reveal]"); if (cv) return reveal(cv);
+  if (e.target.closest("#hideAll")) return hideAll();
   if (e.target.closest("#revealAll")) return document.querySelectorAll("#daily .cover, #night .cover").forEach((c) => reveal(c, true));
   const h = e.target.closest(".heart"); if (h) return toggleWish(h.dataset.skin);
   const cd = e.target.closest(".card[data-open]"); if (cd && !e.target.closest("#modal")) return openDetail(cd.dataset.open);
