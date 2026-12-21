@@ -1,1 +1,130 @@
-{"updated_at": null, "daily": [], "night": [], "wallet": {}}
+{
+ "updated_at": "2026-12-21T00:53:20.203652+00:00",
+ "daily": [
+  {
+   "level": "cf87cdde-4c47-2663-dd74-e7b2f3c95506",
+   "skin": "c97cd8a3-44ef-8425-5bf6-11bf72128606",
+   "name": "알티튜드 밴달",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/cf87cdde-4c47-2663-dd74-e7b2f3c95506/displayicon.png",
+   "tier": "Deluxe",
+   "tier_color": "#009587",
+   "price": 1275,
+   "wished": false
+  },
+  {
+   "level": "ec1a40cb-436c-ab71-dbf5-ce99479e5cef",
+   "skin": "e902ec2b-4491-c455-ab88-3799dd7c8f93",
+   "name": "팝몬즈 오딘",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/ec1a40cb-436c-ab71-dbf5-ce99479e5cef/displayicon.png",
+   "tier": "Exclusive",
+   "tier_color": "#f5955b",
+   "price": 2175,
+   "wished": false
+  },
+  {
+   "level": "59e65120-4806-491a-9e88-13a26c80ee3f",
+   "skin": "edb386a1-4d02-4fd0-2f84-f8bf6434e5c4",
+   "name": "크라이오스테이시스 클래식",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/59e65120-4806-491a-9e88-13a26c80ee3f/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1775,
+   "wished": false
+  },
+  {
+   "level": "59733cf9-490b-e25b-2c6f-eca947628079",
+   "skin": "6460edbf-458d-bf61-7519-519305ba5da2",
+   "name": "메이지펑크 셰리프",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/59733cf9-490b-e25b-2c6f-eca947628079/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1775,
+   "wished": false
+  }
+ ],
+ "daily_ends": "2026-12-22T00:00:00.203652+00:00",
+ "night": [
+  {
+   "level": "c5dd6298-4928-5d64-5cd0-7fa41ea89d81",
+   "skin": "5211efa8-4efd-09bb-6cee-72b86a8a5972",
+   "name": "소버린 마샬",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/c5dd6298-4928-5d64-5cd0-7fa41ea89d81/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1367,
+   "base_price": 1775,
+   "discount": 23,
+   "wished": false
+  },
+  {
+   "level": "186d9fbb-400e-665b-e5f3-c08b24b6974f",
+   "skin": "2e3538f1-450f-cfe6-f93e-73862cd39314",
+   "name": "미니마 팬텀",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/186d9fbb-400e-665b-e5f3-c08b24b6974f/displayicon.png",
+   "tier": "Deluxe",
+   "tier_color": "#009587",
+   "price": 791,
+   "base_price": 1275,
+   "discount": 38,
+   "wished": false
+  },
+  {
+   "level": "65ed014b-4279-8ba5-01d3-f48d4e7f115c",
+   "skin": "8e27a0b3-4dc9-e2a7-e33a-29a616efc244",
+   "name": "센세이션 저지",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/65ed014b-4279-8ba5-01d3-f48d4e7f115c/displayicon.png",
+   "tier": "Select",
+   "tier_color": "#5a9fe2",
+   "price": 587,
+   "base_price": 875,
+   "discount": 33,
+   "wished": false
+  },
+  {
+   "level": "12dce8f5-42fe-87c6-ef37-8aa4e55f1f64",
+   "skin": "f4e40444-43f3-e6f7-3271-bdb7d1492b05",
+   "name": "번영검",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/12dce8f5-42fe-87c6-ef37-8aa4e55f1f64/displayicon.png",
+   "tier": "Exclusive",
+   "tier_color": "#f5955b",
+   "price": 1811,
+   "base_price": 3550,
+   "discount": 49,
+   "wished": false
+  },
+  {
+   "level": "003e0991-4370-8837-f8fc-6ab3acec2dbf",
+   "skin": "33824a13-453b-0636-4ec4-e19708aa934e",
+   "name": "메이지펑크 고스트",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/003e0991-4370-8837-f8fc-6ab3acec2dbf/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1207,
+   "base_price": 1775,
+   "discount": 32,
+   "wished": false
+  },
+  {
+   "level": "24c73c29-443c-2440-d6db-838086f2451a",
+   "skin": "bbf8ffb9-49c0-75c0-cc7d-8f8f03a4bd36",
+   "name": "아이온 오퍼레이터",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/24c73c29-443c-2440-d6db-838086f2451a/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1136,
+   "base_price": 1775,
+   "discount": 36,
+   "wished": false
+  }
+ ],
+ "night_ends": "2026-12-29T00:00:00.203652+00:00",
+ "wallet": {
+  "vp": 403,
+  "rp": 130,
+  "kc": 3140
+ },
+ "hits": [],
+ "notified": {},
+ "daily_summary_date": null,
+ "auth_error": false
+}
