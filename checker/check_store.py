@@ -238,6 +238,23 @@ def main():
 
     by_level = load_catalog(session)
 
+    # 1-1) 모든 스킨의 진짜 가격 (상점 판매 목록에서). 배틀패스·이벤트 스킨처럼 상점에서 안 파는 건 없어요.
+    try:
+        offers = get_json(session, "GET", f"{pd}/store/v1/offers/", headers=h).get("Offers", [])
+        prices = {}
+        for o in offers:
+            vp = (o.get("Cost") or {}).get(VP)
+            for rw in o.get("Rewards") or []:
+                info = by_level.get(str(rw.get("ItemID", "")).lower())
+                if vp and info and info.get("base_level"):
+                    prices[info["skin"]] = vp
+        if prices:
+            (DATA / "prices.json").write_text(json.dumps({"updated_at": datetime.now(timezone.utc).isoformat(),
+                                                         "skins": prices}, ensure_ascii=False), "utf-8")
+            print(f"스킨 가격 {len(prices)}개 저장")
+    except Exception as e:  # noqa: BLE001
+        print("가격 목록 조회 실패:", e)
+
     # 2) 일일 상점
     panel = store.get("SkinsPanelLayout", {})
     prices = {o["OfferID"].lower(): o.get("Cost", {}).get(VP) for o in panel.get("SingleItemStoreOffers", [])}
