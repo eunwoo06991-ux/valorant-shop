@@ -239,21 +239,43 @@ def main():
     by_level = load_catalog(session)
 
     # 1-1) 모든 스킨의 진짜 가격 (상점 판매 목록에서). 배틀패스·이벤트 스킨처럼 상점에서 안 파는 건 없어요.
+    #      실패해도 이유를 prices.json 에 적어 둬서 웹앱/점검 때 볼 수 있게 해요.
+    price_info = {"updated_at": datetime.now(timezone.utc).isoformat(), "skins": {}, "tried": []}
+    old_prices = {}
     try:
-        offers = get_json(session, "GET", f"{pd}/store/v1/offers/", headers=h).get("Offers", [])
-        prices = {}
-        for o in offers:
-            vp = (o.get("Cost") or {}).get(VP)
-            for rw in o.get("Rewards") or []:
-                info = by_level.get(str(rw.get("ItemID", "")).lower())
-                if vp and info and info.get("base_level"):
-                    prices[info["skin"]] = vp
-        if prices:
-            (DATA / "prices.json").write_text(json.dumps({"updated_at": datetime.now(timezone.utc).isoformat(),
-                                                         "skins": prices}, ensure_ascii=False), "utf-8")
-            print(f"스킨 가격 {len(prices)}개 저장")
-    except Exception as e:  # noqa: BLE001
-        print("가격 목록 조회 실패:", e)
+        old_prices = json.loads((DATA / "prices.json").read_text("utf-8")).get("skins", {})
+    except Exception:  # noqa: BLE001
+        pass
+    for url in (f"{pd}/store/v1/offers/", f"{pd}/store/v1/offers"):
+        try:
+            r = session.get(url, headers=h, timeout=30)
+            note = {"url": url.replace(pd, "pd"), "status": r.status_code}
+            if r.status_code >= 400:
+                note["body"] = r.text[:200]
+                price_info["tried"].append(note)
+                continue
+            offers = r.json().get("Offers") or []
+            prices = {}
+            for o in offers:
+                cost = {k.lower(): v for k, v in (o.get("Cost") or {}).items()}
+                vp = cost.get(VP)
+                for rw in o.get("Rewards") or []:
+                    info = by_level.get(str(rw.get("ItemID", "")).lower())
+                    if vp and info:
+                        # 레벨 1(기본) 가격을 우선, 없으면 아무 레벨이나
+                        if info.get("base_level") or info["skin"] not in prices:
+                            prices[info["skin"]] = vp
+            note.update({"offers": len(offers), "matched": len(prices)})
+            price_info["tried"].append(note)
+            if prices:
+                price_info["skins"] = prices
+                break
+        except Exception as e:  # noqa: BLE001
+            price_info["tried"].append({"url": url.replace(pd, "pd"), "error": str(e)[:200]})
+    if not price_info["skins"] and old_prices:
+        price_info["skins"] = old_prices  # 이번에 실패하면 지난번 가격을 그대로 써요
+    print("스킨 가격:", len(price_info["skins"]), "개 /", price_info["tried"])
+    (DATA / "prices.json").write_text(json.dumps(price_info, ensure_ascii=False), "utf-8")
 
     # 2) 일일 상점
     panel = store.get("SkinsPanelLayout", {})
