@@ -1,0 +1,40 @@
+name: 스킨 번들 시네마틱 찾기
+
+on:
+  schedule:
+    - cron: "40 1 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cinematics
+  cancel-in-progress: false
+
+jobs:
+  cinematics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: checker/requirements.txt
+
+      - run: pip install -r checker/requirements.txt
+
+      - name: 번들 트레일러 찾기 (VALORANT 공식 유튜브)
+        run: python checker/check_cinematics.py
+
+      - name: 결과 저장
+        run: |
+          git config user.name "valorant-shop-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/cinematics.json
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "번들 시네마틱 갱신"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep $((i * 3)); done
