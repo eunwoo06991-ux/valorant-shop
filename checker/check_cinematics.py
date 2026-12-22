@@ -30,7 +30,7 @@ def norm(x: str) -> str:
 
 
 def bundle_code(path):
-    m = re.search(r"StorefrontItem_(.+?)_DataAsset", path or "")
+    m = re.search(r"StorefrontItem_(.+?)_DataAsset", path or "", re.I)  # Storefrontitem_ 처럼 소문자인 것도 있어요
     if not m:
         return None
     c = re.sub(r"_?(theme)?_?(mega)?_?bundle.*$", "", m.group(1).lower()).replace("_", "")
@@ -117,6 +117,49 @@ def channel_search(session, query):
     return out
 
 
+SKINS_PLAYLIST = "PLTFsoy_DWCOMWzK4f6ICbroM1FzHW4S7j"  # 공식 "SKINS // VALORANT" 재생목록
+
+
+def playlist_videos(session):
+    """공식 스킨 재생목록의 영상들. 채널 검색에서 가끔 빠지는 트레일러(예: XERØFANG)도 여기서 찾아요."""
+    try:
+        r = session.get(f"https://www.youtube.com/playlist?list={SKINS_PLAYLIST}&hl=en&gl=US",
+                        headers={"Accept-Language": "en-US,en;q=0.9"}, cookies={"CONSENT": "YES+1"}, timeout=30)
+        out, seen = [], set()
+
+        def rec(o):
+            if isinstance(o, dict):
+                v = o.get("playlistVideoRenderer")
+                if v and v.get("videoId") and v["videoId"] not in seen:
+                    seen.add(v["videoId"])
+                    info = text(v.get("videoInfo")).split("•")[-1]
+                    out.append({"id": v["videoId"], "title": text(v.get("title")), "age": age_days(info), "pl": True})
+                lv = o.get("lockupViewModel")  # 유튜브가 가끔 이 새 형식으로 줘요
+                if lv and lv.get("contentType") == "LOCKUP_CONTENT_TYPE_VIDEO" and lv.get("contentId") not in seen:
+                    md = lv.get("metadata", {}).get("lockupMetadataViewModel", {})
+                    parts = re.findall(r'"content": "([^"]*ago)"', json.dumps(md))
+                    seen.add(lv["contentId"])
+                    out.append({"id": lv["contentId"], "title": md.get("title", {}).get("content", ""),
+                                "age": age_days(parts[0]) if parts else 99999, "pl": True})
+                for x in o.values():
+                    rec(x)
+            elif isinstance(o, list):
+                for x in o:
+                    rec(x)
+        for _ in range(3):
+            rec(initial_data(r.text))
+            if out:
+                break
+            time.sleep(5)
+            r = session.get(f"https://www.youtube.com/playlist?list={SKINS_PLAYLIST}&hl=en&gl=US",
+                            headers={"Accept-Language": "en-US,en;q=0.9"}, cookies={"CONSENT": "YES+1"}, timeout=30)
+        print(f"공식 스킨 재생목록 영상 {len(out)}개")
+        return out
+    except Exception as e:  # noqa: BLE001
+        print("재생목록을 못 읽었어요:", e)
+        return []
+
+
 def has_tokens(text_norm: str, name_norm: str) -> bool:
     return bool(name_norm) and f" {name_norm} " in f" {text_norm} "
 
@@ -129,6 +172,13 @@ def candidates(videos, name, other_names=()):
     for v in videos:
         t = norm(v["title"])
         trailer = any(k in t for k in ("trailer", "reveal", "cinematic"))
+        # 공식 스킨 재생목록의 가로 영상은 제목에 trailer가 없어도 정식 영상으로 쳐요 (예: "Enter the Tigris")
+        # 쇼츠(#해시태그), 질문, 제작 뒷이야기, 배틀패스 영상은 빼요
+        if not trailer and v.get("pl") and "#" not in v["title"] and "?" not in v["title"] and not any(
+                has_tokens(t, w) for w in ("how", "what", "why", "secret", "battlepass", "we", "need", "pay")):
+            trailer = True
+        if not trailer:  # 짧은 소개 영상(쇼츠 등)은 쓰지 않아요
+            continue
         # 트레일러가 아닌 공식 짧은 소개 영상(예: "Reaver in your shop soon.")도 후보로 두되,
         # 개발 뒷이야기·패치·질문 같은 영상은 빼요
         if not trailer and (v["title"].strip().endswith("?") or any(
@@ -148,17 +198,37 @@ def candidates(videos, name, other_names=()):
     return out
 
 
+# 제목만으로는 자동으로 짝지을 수 없는 공식 트레일러 (영상ID, 제목, 스킨 코드명 앞부분)
+FIXED_VIDEOS = [
+    # 제목에 다른 번들 이름(Event Horizon)이 같이 있어서 자동으로는 빠져요. 2024년 싱귤래리티 2편(밴달·고스트·나비칼)
+    ("Kwh4FtFgTCI", "EVENT HORIZON : SINGULARITY REVEAL TRAILER", "edge2"),
+    ("V7qg9twawZo", "VCT LOCK//IN Skin Reveal Trailer", "esportsinvitational"),
+    ("z3AOg7mUP_Y", "Introducing the 2024 VCT Team Capsules // Skin Reveal Trailer", "vctcaps24"),
+]
+
+# 제목에 번호가 없어서 직접 확인한 영상 → 버전 (공개 시기·기사로 확인)
+VERSION_HINTS = {
+    "WLWZP6eRkiA": 2,  # RITUAL COMPLETE // Reaver Skinline Trailer (2022) → 약탈자 2.0
+    "dhNyPZj-nQk": 1,  # Glitchpop! Glitchpop! Glitchpop! (2020) → 글리치팝 1편
+    "WwVgA5X4lP4": 2,  # Mischief and Corruption // Oni (2023) → 도깨비 2.0
+    "O3InzdUOhxs": 2,  # Ready. Set. GLOW. // RGX 11z Pro (2022) → RGX 11z Pro 2편
+}
+
+
 def assign(group, all_cands):
     """이름이 같은 번들들(group)에 영상을 짝지어요. 돌려주는 값: {번들UUID: 영상}
-    공식 트레일러를 먼저 쓰고, 트레일러가 없을 때만 공식 짧은 소개 영상을 써요."""
+    공식 트레일러만 써요. 몇 편 영상인지 확실할 때만 그 버전에 붙여요."""
     cands = [c for c in all_cands if c["kind"] == "trailer"]
-    promos = [c for c in all_cands if c["kind"] == "promo" and (c["num"] is None or c["num"] > 9)]
     if len(group) == 1:
         plain = [c for c in cands if c["num"] is None or c["num"] > 9]  # '2.0' 같은 번호 붙은 건 다른 번들
-        plain = plain or promos
         return {group[0]["uuid"]: plain[0]} if plain else {}
     res, used = {}, set()
     by_ver = {t["ver"]: t for t in group}
+    for c in cands:  # 제목만으로는 몇 편인지 알 수 없는 영상은 직접 확인한 버전으로 (VERSION_HINTS)
+        v = VERSION_HINTS.get(c["id"])
+        if v in by_ver and by_ver[v]["uuid"] not in res:
+            res[by_ver[v]["uuid"]] = c
+            used.add(c["id"])
     for c in cands:  # 제목에 번호가 있으면 그 버전 (예: "Prime 2.0")
         if c["num"] in by_ver and by_ver[c["num"]]["uuid"] not in res:
             res[by_ver[c["num"]]["uuid"]] = c
@@ -170,18 +240,7 @@ def assign(group, all_cands):
             res[by_ver[v]["uuid"]] = c
     elif len(left_c) == 1 and left_v and left_v[-1] == max(by_ver) and left_c[0]["age"] < RECENT_DAYS:
         res[by_ver[left_v[-1]]["uuid"]] = left_c[0]  # 최근 영상 하나뿐 → 가장 최신 버전
-    # 가장 최신 버전에 아직 영상이 없으면, 최근 공식 소개 영상을 붙여요 (예: 약탈자 3편 "Reaver in your shop soon.")
-    newest = by_ver[max(by_ver)]
-    recent = sorted([c for c in promos if c["age"] < RECENT_DAYS], key=lambda c: c["age"])
-    if newest["uuid"] not in res and recent:
-        res[newest["uuid"]] = recent[0]
-    # 그래도 영상이 없는 버전은, 같은 시리즈의 공식 트레일러를 '시리즈 영상'이라고 표시해서 붙여요
-    # (몇 편 영상인지 확실하지 않으니 웹앱에서 "○○ 시리즈 트레일러 (20XX년 영상)"으로 보여줘요)
-    series = sorted([c for c in cands if c["num"] is None], key=lambda c: c["age"])
-    if series:
-        for v, t in by_ver.items():
-            if t["uuid"] not in res:
-                res[t["uuid"]] = {**series[0], "family": True}
+    # 확실하지 않은 버전에는 버튼을 띄우지 않아요 (다른 버전 영상을 돌려 쓰지 않음)
     return res
 
 
@@ -256,6 +315,7 @@ def main():
     cutoff = max((norm(v["en"]) for v in prev_found.values()), default="") if not checked else ""
     order = sorted(groups.items(), key=lambda kv: (
         checked.get(kv[0]) or ("1" if cutoff and kv[0] <= cutoff else ""), kv[0]))
+    pl_vids = playlist_videos(session)
     print(f"번들 이름 {len(groups)}개 중 이번에 최대 {PER_RUN}개를 공식 채널에서 찾아요")
     for key, group in order:
         if done >= PER_RUN:
@@ -273,6 +333,9 @@ def main():
                     session = requests.Session(impersonate="chrome")
                 try:
                     vids = channel_search(session, group[0]["en"])
+                    pl_ids = {p["id"] for p in pl_vids}
+                    vids = [{**v, "pl": v["id"] in pl_ids} for v in vids]
+                    vids += [p for p in pl_vids if p["id"] not in {v["id"] for v in vids}]
                     # 결과가 비면, 정말 영상이 없는 건지 확실히 있는 검색어로 확인해요
                     ok = bool(vids) or bool(channel_search(session, "Skin Reveal Trailer"))
                 except RuntimeError as e:
@@ -306,6 +369,25 @@ def main():
         if done % 5 == 0:
             save()  # 중간에 끊겨도 여기까지 찾은 건 남게 자주 저장해요
         time.sleep(4)
+
+    # 자동으로 못 찾는 공식 트레일러를 정해진 스킨에 붙여요
+    code_bundle = {}
+    for b in bundles:
+        c = bundle_code(b.get("assetPath"))
+        if c:
+            code_bundle.setdefault(c, b)
+    for vid, title, prefix in FIXED_VIDEOS:
+        mine = sorted({sk for c, lst in skins_by_code.items() if c.startswith(prefix) for sk in lst})
+        b = code_bundle.get(prefix) or next((x for c, x in code_bundle.items() if c.startswith(prefix)), None)
+        if not mine or not b:
+            continue
+        for uid in [u for u, v in found.items() if v["code"] == prefix]:
+            found.pop(uid)
+        skins_by_code["fixed:" + prefix] = mine
+        name = b.get("displayName") or prefix
+        found[b["uuid"]] = {"id": vid, "title": title, "en": name, "ko": ko.get(b["uuid"], name),
+                            "ver": code_version(prefix) if prefix[-1].isdigit() and prefix != "vctcaps24" else None,
+                            "code": "fixed:" + prefix, "family": False, "kind": "trailer", "year": None}
 
     save(final=True)
 
