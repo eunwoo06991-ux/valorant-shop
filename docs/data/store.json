@@ -1,48 +1,48 @@
 {
- "updated_at": "2026-12-21T23:58:31.150355+00:00",
+ "updated_at": "2026-12-22T00:48:40.243297+00:00",
  "daily": [
   {
-   "level": "cf87cdde-4c47-2663-dd74-e7b2f3c95506",
-   "skin": "c97cd8a3-44ef-8425-5bf6-11bf72128606",
-   "name": "알티튜드 밴달",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/cf87cdde-4c47-2663-dd74-e7b2f3c95506/displayicon.png",
-   "tier": "Deluxe",
-   "tier_color": "#009587",
-   "price": 1275,
-   "wished": false
-  },
-  {
-   "level": "ec1a40cb-436c-ab71-dbf5-ce99479e5cef",
-   "skin": "e902ec2b-4491-c455-ab88-3799dd7c8f93",
-   "name": "팝몬즈 오딘",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/ec1a40cb-436c-ab71-dbf5-ce99479e5cef/displayicon.png",
+   "level": "f353f65b-4764-cfc5-df01-8db85ab28199",
+   "skin": "f91a1dd8-4f5f-bce4-f01d-4da95322c485",
+   "name": "가이아의 분노",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/f353f65b-4764-cfc5-df01-8db85ab28199/displayicon.png",
    "tier": "Exclusive",
    "tier_color": "#f5955b",
-   "price": 2175,
+   "price": 3550,
    "wished": false
   },
   {
-   "level": "59e65120-4806-491a-9e88-13a26c80ee3f",
-   "skin": "edb386a1-4d02-4fd0-2f84-f8bf6434e5c4",
-   "name": "크라이오스테이시스 클래식",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/59e65120-4806-491a-9e88-13a26c80ee3f/displayicon.png",
-   "tier": "Premium",
-   "tier_color": "#d1548d",
-   "price": 1775,
+   "level": "b0c41f3b-4fa8-3768-4436-a29fbef94a68",
+   "skin": "9ad4308f-4ffb-03a8-25c3-7a80b60579de",
+   "name": "레디언트 엔터테인먼트 시스템 고스트",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/b0c41f3b-4fa8-3768-4436-a29fbef94a68/displayicon.png",
+   "tier": "Ultra",
+   "tier_color": "#fad663",
+   "price": 2975,
    "wished": false
   },
   {
-   "level": "59733cf9-490b-e25b-2c6f-eca947628079",
-   "skin": "6460edbf-458d-bf61-7519-519305ba5da2",
-   "name": "메이지펑크 셰리프",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/59733cf9-490b-e25b-2c6f-eca947628079/displayicon.png",
-   "tier": "Premium",
-   "tier_color": "#d1548d",
-   "price": 1775,
+   "level": "155ba654-4afa-1029-9e71-e0b6962d5410",
+   "skin": "52a1647c-42d9-b40e-16cf-a7821566ad81",
+   "name": "스노우폴 지팡이",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/155ba654-4afa-1029-9e71-e0b6962d5410/displayicon.png",
+   "tier": "Exclusive",
+   "tier_color": "#f5955b",
+   "price": 2550,
+   "wished": false
+  },
+  {
+   "level": "f2090053-4392-37bf-18bc-e7a03c1ebd82",
+   "skin": "f0ba8044-4964-ba1f-7f0f-e68dc2118d42",
+   "name": "파워 피스트",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/f2090053-4392-37bf-18bc-e7a03c1ebd82/displayicon.png",
+   "tier": "Exclusive",
+   "tier_color": "#f5955b",
+   "price": 5950,
    "wished": false
   }
  ],
- "daily_ends": "2026-12-22T00:00:01.150355+00:00",
+ "daily_ends": "2026-12-23T00:00:01.243297+00:00",
  "night": [
   {
    "level": "c5dd6298-4928-5d64-5cd0-7fa41ea89d81",
@@ -117,7 +117,7 @@
    "wished": false
   }
  ],
- "night_ends": "2026-12-29T00:00:01.150355+00:00",
+ "night_ends": "2026-12-29T00:00:01.243297+00:00",
  "wallet": {
   "vp": 403,
   "rp": 130,
