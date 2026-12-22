@@ -103,8 +103,15 @@ def initial_data(html: str):
     raise RuntimeError("검색 결과를 읽지 못했어요")
 
 
-def channel_search(session, query):
-    r = session.get(f"https://www.youtube.com/@VALORANT/search?query={quote_plus(query)}&hl=en&gl=US",
+def seconds(s: str) -> int:
+    n = 0
+    for part in (s or "").split(":"):
+        n = n * 60 + int(part) if part.isdigit() else n
+    return n
+
+
+def channel_search(session, query, handle="@VALORANT"):
+    r = session.get(f"https://www.youtube.com/{handle}/search?query={quote_plus(query)}&hl=en&gl=US",
                     headers={"Accept-Language": "en-US,en;q=0.9"}, cookies={"CONSENT": "YES+1"}, timeout=30)
     if r.status_code != 200:
         raise RuntimeError(f"HTTP {r.status_code}")
@@ -113,17 +120,22 @@ def channel_search(session, query):
         vid = v.get("videoId")
         if vid and vid not in seen:
             seen.add(vid)
-            out.append({"id": vid, "title": text(v.get("title")), "age": age_days(text(v.get("publishedTimeText")))})
+            url = v.get("navigationEndpoint", {}).get("commandMetadata", {}).get("webCommandMetadata", {}).get("url", "")
+            out.append({"id": vid, "title": text(v.get("title")), "age": age_days(text(v.get("publishedTimeText"))),
+                        "len": seconds(text(v.get("lengthText"))), "short": url.startswith("/shorts/")})
     return out
 
 
 SKINS_PLAYLIST = "PLTFsoy_DWCOMWzK4f6ICbroM1FzHW4S7j"  # 공식 "SKINS // VALORANT" 재생목록
 
 
-def playlist_videos(session):
+KR_PLAYLIST = "PL-nFmwFqKirVvuGWgYfFcC4LebYmAgH_J"  # 발로란트 한국 공식 채널 "스킨 트레일러" 재생목록
+
+
+def playlist_videos(session, list_id=SKINS_PLAYLIST):
     """공식 스킨 재생목록의 영상들. 채널 검색에서 가끔 빠지는 트레일러(예: XERØFANG)도 여기서 찾아요."""
     try:
-        r = session.get(f"https://www.youtube.com/playlist?list={SKINS_PLAYLIST}&hl=en&gl=US",
+        r = session.get(f"https://www.youtube.com/playlist?list={list_id}&hl=en&gl=US",
                         headers={"Accept-Language": "en-US,en;q=0.9"}, cookies={"CONSENT": "YES+1"}, timeout=30)
         out, seen = [], set()
 
@@ -133,14 +145,16 @@ def playlist_videos(session):
                 if v and v.get("videoId") and v["videoId"] not in seen:
                     seen.add(v["videoId"])
                     info = text(v.get("videoInfo")).split("•")[-1]
-                    out.append({"id": v["videoId"], "title": text(v.get("title")), "age": age_days(info), "pl": True})
+                    out.append({"id": v["videoId"], "title": text(v.get("title")), "age": age_days(info), "pl": True,
+                                "len": seconds(text(v.get("lengthText")))})
                 lv = o.get("lockupViewModel")  # 유튜브가 가끔 이 새 형식으로 줘요
                 if lv and lv.get("contentType") == "LOCKUP_CONTENT_TYPE_VIDEO" and lv.get("contentId") not in seen:
                     md = lv.get("metadata", {}).get("lockupMetadataViewModel", {})
                     parts = re.findall(r'"content": "([^"]*ago)"', json.dumps(md))
                     seen.add(lv["contentId"])
                     out.append({"id": lv["contentId"], "title": md.get("title", {}).get("content", ""),
-                                "age": age_days(parts[0]) if parts else 99999, "pl": True})
+                                "age": age_days(parts[0]) if parts else 99999, "pl": True,
+                                "len": seconds((re.findall(r'"text": "(\d+:\d\d(?::\d\d)?)"', json.dumps(lv.get("contentImage", {}))) or [""])[0])})
                 for x in o.values():
                     rec(x)
             elif isinstance(o, list):
@@ -151,7 +165,7 @@ def playlist_videos(session):
             if out:
                 break
             time.sleep(5)
-            r = session.get(f"https://www.youtube.com/playlist?list={SKINS_PLAYLIST}&hl=en&gl=US",
+            r = session.get(f"https://www.youtube.com/playlist?list={list_id}&hl=en&gl=US",
                             headers={"Accept-Language": "en-US,en;q=0.9"}, cookies={"CONSENT": "YES+1"}, timeout=30)
         print(f"공식 스킨 재생목록 영상 {len(out)}개")
         return out
@@ -170,6 +184,8 @@ def candidates(videos, name, other_names=()):
     out, n = [], norm(name)
     others = [o for o in other_names if o and o != n and o not in n and n not in o]
     for v in videos:
+        if v.get("short"):  # 쇼츠(세로 영상)는 빼요
+            continue
         t = norm(v["title"])
         trailer = any(k in t for k in ("trailer", "reveal", "cinematic"))
         # 공식 스킨 재생목록의 가로 영상은 제목에 trailer가 없어도 정식 영상으로 쳐요 (예: "Enter the Tigris")
@@ -198,12 +214,12 @@ def candidates(videos, name, other_names=()):
     return out
 
 
-# 제목만으로는 자동으로 짝지을 수 없는 공식 트레일러 (영상ID, 제목, 스킨 코드명 앞부분)
+# 제목만으로는 자동으로 짝지을 수 없는 공식 트레일러 (영상ID, 제목, 스킨 코드명 앞부분, 한국 채널 영상ID)
 FIXED_VIDEOS = [
     # 제목에 다른 번들 이름(Event Horizon)이 같이 있어서 자동으로는 빠져요. 2024년 싱귤래리티 2편(밴달·고스트·나비칼)
-    ("Kwh4FtFgTCI", "EVENT HORIZON : SINGULARITY REVEAL TRAILER", "edge2"),
-    ("V7qg9twawZo", "VCT LOCK//IN Skin Reveal Trailer", "esportsinvitational"),
-    ("z3AOg7mUP_Y", "Introducing the 2024 VCT Team Capsules // Skin Reveal Trailer", "vctcaps24"),
+    ("Kwh4FtFgTCI", "EVENT HORIZON : SINGULARITY REVEAL TRAILER", "edge2", "UyagMycDjcM"),
+    ("V7qg9twawZo", "VCT LOCK//IN Skin Reveal Trailer", "esportsinvitational", "lX5kIPiPETs"),
+    ("z3AOg7mUP_Y", "Introducing the 2024 VCT Team Capsules // Skin Reveal Trailer", "vctcaps24", "-S4sSK83XxU"),
 ]
 
 # 제목에 번호가 없어서 직접 확인한 영상 → 버전 (공개 시기·기사로 확인)
@@ -212,7 +228,50 @@ VERSION_HINTS = {
     "dhNyPZj-nQk": 1,  # Glitchpop! Glitchpop! Glitchpop! (2020) → 글리치팝 1편
     "WwVgA5X4lP4": 2,  # Mischief and Corruption // Oni (2023) → 도깨비 2.0
     "O3InzdUOhxs": 2,  # Ready. Set. GLOW. // RGX 11z Pro (2022) → RGX 11z Pro 2편
+    "GCI_-nDNd-g": 1,  # 가이아의 복수 // 발로란트 스킨 공개 트레일러 (한국 채널, 2022) → 가이아의 복수 1편
 }
+
+
+def knorm(x: str) -> str:
+    return re.sub(r"[^0-9a-z가-힣]+", " ", (x or "").lower()).strip()
+
+
+def kr_match(en, kr_vids, t):
+    """영어 트레일러와 같은 영상을 한국 공식 채널에서 찾아요.
+    쇼츠 제외, 제목에 스킨 이름(한국어나 영어)이 있고, 길이가 3초 안쪽으로 같은 영상."""
+    if not en.get("len"):
+        return None
+    best = None
+    ko, enn = knorm(t["ko"]), norm(t["en"])
+    for k in kr_vids:
+        if k.get("short") or not k.get("len") or abs(k["len"] - en["len"]) > 3:
+            continue
+        if not ((ko and f" {ko} " in f" {knorm(k['title'])} ") or has_tokens(norm(k["title"]), enn)
+                or (" " in enn and enn.replace(" ", "") in norm(k["title"]).replace(" ", ""))):
+            continue
+        if en.get("age", 99999) < 99999 and k.get("age", 99999) < 99999 and abs(k["age"] - en["age"]) > 400:
+            continue
+        trailerish = any(w in k["title"] for w in ("트레일러", "공개", "Trailer", "TRAILER"))
+        score = (not trailerish, abs(k["len"] - en["len"]))
+        if best is None or score < best[0]:
+            best = (score, k)
+    return best[1] if best else None
+
+
+def kr_only(t, single, kr_vids, kr_pl_ids):
+    """영어 채널엔 없고 한국 채널에만 있는 정식 트레일러 (예: 가이아의 복수, 눈까 올비다도스). 쇼츠는 빼요."""
+    name = knorm(t["ko"])
+    for k in kr_vids:
+        title = knorm(k["title"])
+        if k.get("short") is not False or not name or f" {name} " not in f" {title} ":  # 쇼츠인지 확실히 아는 영상만
+            continue
+        if not (any(w in k["title"] for w in ("트레일러", "공개")) or k["id"] in kr_pl_ids):
+            continue
+        num = re.search(rf"{re.escape(name)} (\d) 0", title)
+        ver = VERSION_HINTS.get(k["id"]) or (int(num.group(1)) if num else None)
+        if (single and ver in (None, 1)) or (not single and ver == t["ver"]):
+            return {**k, "kind": "trailer"}
+    return None
 
 
 def assign(group, all_cands):
@@ -316,6 +375,8 @@ def main():
     order = sorted(groups.items(), key=lambda kv: (
         checked.get(kv[0]) or ("1" if cutoff and kv[0] <= cutoff else ""), kv[0]))
     pl_vids = playlist_videos(session)
+    kr_pl = [{**v, "pl": True, "short": None} for v in playlist_videos(session, KR_PLAYLIST)]
+    kr_pl_ids = {v["id"] for v in kr_pl}
     print(f"번들 이름 {len(groups)}개 중 이번에 최대 {PER_RUN}개를 공식 채널에서 찾아요")
     for key, group in order:
         if done >= PER_RUN:
@@ -355,13 +416,29 @@ def main():
                 stopped = True
             continue
         got = assign(group, candidates(vids, group[0]["en"], all_names))
+        kr_vids = []
+        try:  # 한국 공식 채널에 같은 트레일러가 있으면 그 영상을 먼저 써요 (한국어 이름 → 영어 이름 순서로 검색)
+            for q in dict.fromkeys([group[0]["ko"], group[0]["en"]]):
+                time.sleep(2)
+                kr_vids += channel_search(session, q, "@VALORANTkr")
+        except Exception as e:  # noqa: BLE001
+            print("  한국 채널 검색 실패:", e)
+        seen_kr = {k["id"] for k in kr_vids}
+        kr_vids += [p for p in kr_pl if p["id"] not in seen_kr]  # 한국 스킨 트레일러 재생목록도 같이 봐요
         for t in group:
             found.pop(t["uuid"], None)
             c = got.get(t["uuid"])
+            if c:
+                k = kr_match(c, kr_vids, t)
+                c = {**c, "id_en": c["id"], "id": k["id"], "lang": "ko"} if k else {**c, "id_en": c["id"], "lang": "en"}
+            else:
+                k = kr_only(t, len(group) == 1, kr_vids, kr_pl_ids)
+                if k:
+                    c = {**k, "id_en": None, "lang": "ko"}
             label = t["en"] + (f" v{t['ver']}" if len(group) > 1 else "")
             print(("✓ " if c else "· ") + label, ("→ " + c["title"]) if c else "")
             if c:
-                found[t["uuid"]] = {"id": c["id"], "title": c["title"], "en": t["en"], "ko": t["ko"],
+                found[t["uuid"]] = {"id": c["id"], "id_en": c.get("id_en"), "lang": c.get("lang", "en"), "title": c["title"], "en": t["en"], "ko": t["ko"],
                                     "ver": t["ver"] if len(group) > 1 else None, "code": t["code"],
                                     "family": bool(c.get("family")), "kind": c.get("kind", "trailer"),
                                     "year": (datetime.now(timezone.utc) - timedelta(days=c["age"])).year
@@ -376,7 +453,8 @@ def main():
         c = bundle_code(b.get("assetPath"))
         if c:
             code_bundle.setdefault(c, b)
-    for vid, title, prefix in FIXED_VIDEOS:
+    for en_id, title, prefix, kr_id in FIXED_VIDEOS:
+        vid = kr_id or en_id
         mine = sorted({sk for c, lst in skins_by_code.items() if c.startswith(prefix) for sk in lst})
         b = code_bundle.get(prefix) or next((x for c, x in code_bundle.items() if c.startswith(prefix)), None)
         if not mine or not b:
@@ -385,7 +463,7 @@ def main():
             found.pop(uid)
         skins_by_code["fixed:" + prefix] = mine
         name = b.get("displayName") or prefix
-        found[b["uuid"]] = {"id": vid, "title": title, "en": name, "ko": ko.get(b["uuid"], name),
+        found[b["uuid"]] = {"id": vid, "id_en": en_id, "lang": "ko" if kr_id else "en", "title": title, "en": name, "ko": ko.get(b["uuid"], name),
                             "ver": code_version(prefix) if prefix[-1].isdigit() and prefix != "vctcaps24" else None,
                             "code": "fixed:" + prefix, "family": False, "kind": "trailer", "year": None}
 
