@@ -262,7 +262,7 @@ const WEAPON_ORDER = ["밴달","팬텀","오퍼레이터","근접 무기","셰�
 const state = {
   store: null, owned: [], wishlist: { skins: [], notify_daily: false }, wishSha: null,
   catalog: [], bySkin: {}, dirty: false, weapon: "전체", ownedWeapon: "전체",
-  sort: JSON.parse(localStorage.getItem("sort") || "{}"), prices: {},
+  sort: JSON.parse(localStorage.getItem("sort") || "{}"), prices: {}, priceTable: {},
 };
 
 function guessRepo() {
@@ -344,16 +344,24 @@ function isWished(skin) { return state.wishlist.skins.map((s) => String(s).toLow
 const TIER_RANK = { Select: 1, Deluxe: 2, Premium: 3, Exclusive: 4, Ultra: 5 };
 // 등급별 보통 가격(VP). 근접 무기는 2배 정도. 상점에 실제로 떴던 스킨은 실제 가격을 써요.
 const TIER_PRICE = { Select: 875, Deluxe: 1275, Premium: 1775, Exclusive: 2175, Ultra: 2475 };
+const FIXED_TIERS = ["Select", "Deluxe", "Premium"];
 const MELEE_PRICE = { Select: 1750, Deluxe: 2550, Premium: 3550, Exclusive: 4350, Ultra: 4950 };
 function tierRank(it) { return TIER_RANK[it.tier] || 0; }
-// 진짜 가격: 라이엇 상점 판매 목록(prices.json) → 오늘 상점 → 없으면 등급으로 어림잡은 값
+// 진짜 가격: 상점에서 본 가격(prices.json) → 오늘 상점 → 공개 가격표 → 공식 고정 가격(총 셀렉트·디럭스·프리미엄) → 등급으로 어림잡은 값
 function priceInfo(it) {
   const real = state.prices[it.skin];
   if (real) return { vp: Number(real), exact: true };
   const s = state.store || {};
   const seen = [...(s.daily || []), ...(s.night || [])].find((d) => d.skin === it.skin);
   if (seen) return { vp: Number(seen.base_price || seen.price) || 0, exact: true };
-  return { vp: ((it.weapon === "근접 무기" ? MELEE_PRICE : TIER_PRICE)[it.tier]) || 0, exact: false };
+  // 공개 가격표(data/price_table.json): 두 출처가 같거나 공식 고정가와 같으면 정확, 아니면 '약'
+  const pub = state.priceTable[it.skin];
+  if (pub && pub.vp) return { vp: Number(pub.vp), exact: !!pub.exact };
+  const melee = it.weapon === "근접 무기";
+  // 총 스킨의 셀렉트·디럭스·프리미엄 가격은 라이엇 고객지원 공식 안내에 고정값으로 나와 있어요 (875/1275/1775)
+  // 울트라·익스클루시브와 근접 무기는 스킨마다 달라서 '약'으로 보여줘요
+  if (!melee && FIXED_TIERS.includes(it.tier)) return { vp: TIER_PRICE[it.tier], exact: true };
+  return { vp: ((melee ? MELEE_PRICE : TIER_PRICE)[it.tier]) || 0, exact: false };
 }
 function skinPrice(it) { return priceInfo(it).vp; }
 function priceText(it) { const p = priceInfo(it); return p.vp ? `${p.exact ? "" : "약 "}${p.vp.toLocaleString()} VP` : ""; }
@@ -930,7 +938,9 @@ $("#saveSettings").addEventListener("click", async () => {
 
 async function init() {
   $("#token").value = cfg.token; $("#repo").value = cfg.repo;
-  const [store, owned, wish, prices] = await Promise.all([readData("store.json"), readData("owned.json"), readData("wishlist.json"), readData("prices.json")]);
+  const [store, owned, wish, prices, table] = await Promise.all([readData("store.json"), readData("owned.json"), readData("wishlist.json"), readData("prices.json"),
+    fetch(`data/price_table.json?t=${Math.floor(Date.now() / 3600000)}`).then((r) => r.ok ? r.json() : {}).catch(() => ({}))]);
+  state.priceTable = table.skins || {};
   state.prices = Object.fromEntries(Object.entries(prices.json?.skins || {}).map(([k, v]) => [k.toLowerCase(), v]));
   state.store = store.json; state.owned = (owned.json?.skins || []).map((s) => s.toLowerCase());
   if (!state.dirty && wish.json) state.wishlist = { skins: [], notify_daily: false, ...wish.json };
