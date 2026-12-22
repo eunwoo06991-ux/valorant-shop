@@ -21,6 +21,7 @@ from curl_cffi import requests
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "cinematics.json"
 FORMAT = 2
+PER_RUN = 120       # 한 번에 찾을 최대 수. 유튜브가 막으면 멈추고 다음 실행 때 이어서 찾아요
 RECENT_DAYS = 450   # 이름 같은 번들 중 영상이 하나뿐이면, 최근 영상일 때만 '가장 최신 버전' 것으로 봐요
 
 
@@ -83,16 +84,31 @@ def name_hits(title: str, name: str):
     return hits
 
 
+def initial_data(html: str):
+    """유튜브 페이지 안의 ytInitialData(JSON)를 꺼내요. 페이지 모양이 조금씩 달라도 읽히게 했어요."""
+    dec = json.JSONDecoder()
+    for m in re.finditer(r'ytInitialData"?\]?\s*=\s*', html):
+        rest = html[m.end():m.end() + 3_000_000].lstrip()
+        try:
+            if rest[:1] in "'\"":  # 문자열로 감싸진 경우
+                q = rest[0]
+                end = rest.index(q + ";", 1)
+                raw = rest[1:end].encode().decode("unicode_escape").encode("latin-1").decode("utf-8")
+                return json.loads(raw)
+            if rest[:1] == "{":
+                return dec.raw_decode(rest)[0]
+        except Exception:  # noqa: BLE001
+            continue
+    raise RuntimeError("검색 결과를 읽지 못했어요")
+
+
 def channel_search(session, query):
     r = session.get(f"https://www.youtube.com/@VALORANT/search?query={quote_plus(query)}&hl=en&gl=US",
                     headers={"Accept-Language": "en-US,en;q=0.9"}, cookies={"CONSENT": "YES+1"}, timeout=30)
     if r.status_code != 200:
         raise RuntimeError(f"HTTP {r.status_code}")
-    m = re.search(r"var ytInitialData = (\{.*?\});</script>", r.text, re.S)
-    if not m:
-        raise RuntimeError("검색 결과를 읽지 못했어요")
     out, seen = [], set()
-    for v in walk(json.loads(m.group(1))):
+    for v in walk(initial_data(r.text)):
         vid = v.get("videoId")
         if vid and vid not in seen:
             seen.add(vid)
@@ -100,12 +116,20 @@ def channel_search(session, query):
     return out
 
 
-def candidates(videos, name):
-    """트레일러 영상 중 제목에 번들 이름이 들어간 것. 각 영상에 제목 속 버전 번호(있으면)를 붙여요."""
-    out = []
+def has_tokens(text_norm: str, name_norm: str) -> bool:
+    return bool(name_norm) and f" {name_norm} " in f" {text_norm} "
+
+
+def candidates(videos, name, other_names=()):
+    """트레일러 영상 중 제목에 번들 이름이 들어간 것. 각 영상에 제목 속 버전 번호(있으면)를 붙여요.
+    제목에 다른 번들 이름도 들어 있으면(예: 'EVENT HORIZON : SINGULARITY' → Horizon? Singularity?) 헷갈리니 빼요."""
+    out, n = [], norm(name)
+    others = [o for o in other_names if o and o != n and o not in n and n not in o]
     for v in videos:
         t = norm(v["title"])
         if not any(k in t for k in ("trailer", "reveal", "cinematic")):
+            continue
+        if any(has_tokens(t, o) for o in others):
             continue
         hits = name_hits(v["title"], name)
         if hits:
@@ -142,80 +166,118 @@ def main():
 
     ko = {b["uuid"]: b["displayName"] for b in get("bundles?language=ko-KR")}
     skins_by_code = defaultdict(list)
-    for s in get("weapons/skins"):
+    all_skins = get("weapons/skins")
+    for s in all_skins:
         c = skin_code(s.get("assetPath"))
         if c:
             skins_by_code[c].append(s["uuid"].lower())
 
     groups = defaultdict(list)
-    for b in get("bundles"):
+    bundles = get("bundles")
+    name_count = defaultdict(int)
+    for b in bundles:
+        name_count[norm(b.get("displayName"))] += 1
+    all_names = {norm(b.get("displayName")) for b in bundles if b.get("displayName")}
+    for b in bundles:
         c, name = bundle_code(b.get("assetPath")), (b.get("displayName") or "").strip()
+        n = norm(name)
+        if name and (not c or c not in skins_by_code) and name_count[n] == 1 and len(n) >= 3:
+            # 코드명으로 못 찾는 번들(예: CYRAX, 챔피언스 2021)은 '번들이름 + 총이름' 스킨으로 짝지어요.
+            # 이름이 겹치는 번들은 헷갈리니까 이 방법을 안 써요.
+            mine = [sk["uuid"].lower() for sk in all_skins if norm(sk.get("displayName")).startswith(n + " ")
+                    and not any(o != n and o.startswith(n + " ") and norm(sk.get("displayName")).startswith(o + " ")
+                                for o in all_names)]
+            if mine:
+                c = "name:" + n
+                skins_by_code[c] = mine
         # 스킨이 실제로 들어 있는 번들만 (VCT 팀 캡슐 등은 트레일러가 없어서 제외)
         if c and name and c in skins_by_code and not name.upper().startswith("VCT"):
             groups[norm(name)].append({"uuid": b["uuid"], "code": c, "en": name, "ko": ko.get(b["uuid"], name),
                                        "ver": code_version(c)})
 
     prev = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {}
-    prev_found = prev.get("bundles", {}) if prev.get("format") == FORMAT else {}
-    found, fails, stopped = {}, 0, False
-    print(f"번들 이름 {len(groups)}개를 공식 채널에서 찾아요")
-    for key, group in sorted(groups.items()):
-        if stopped:  # 유튜브가 막으면 남은 번들은 지난번 결과를 그대로 써요
-            for t in group:
-                if t["uuid"] in prev_found:
-                    found[t["uuid"]] = {**prev_found[t["uuid"]], "code": t["code"]}
+    ok_prev = prev.get("format") == FORMAT
+    prev_found = prev.get("bundles", {}) if ok_prev else {}
+    checked = prev.get("checked", {}) if ok_prev else {}
+    found, fails, stopped, done = {}, 0, False, 0
+    for key, group in groups.items():  # 지난번 결과를 먼저 깔아 두고, 새로 찾은 번들만 바꿔요
+        for t in group:
+            if t["uuid"] in prev_found:
+                found[t["uuid"]] = {**prev_found[t["uuid"]], "code": t["code"]}
+
+    def save(final=False):
+        clean = {k: dict(v) for k, v in found.items()}
+        uses = defaultdict(list)
+        for uid, v in clean.items():
+            uses[v["id"]].append(uid)
+        for ids in uses.values():  # 같은 영상이 이름이 다른 번들 두 개 이상에 걸리면 확실하지 않으니 모두 빼요
+            if len(ids) > 1:
+                if final:
+                    print("· 같은 영상이 여러 번들에 걸려서 뺌:", ", ".join(clean[i]["en"] for i in ids))
+                for i in ids:
+                    clean.pop(i, None)
+        skin_map = {sk: uid for uid, v in clean.items() for sk in skins_by_code[v.pop("code")]}
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_text(json.dumps({"format": FORMAT, "updated_at": datetime.now(timezone.utc).isoformat(),
+                                   "bundles": clean, "skins": skin_map, "checked": checked,
+                                   "progress": f"{sum(1 for k in groups if k in checked)}/{len(groups)}"},
+                                  ensure_ascii=False, sort_keys=True), "utf-8")
+        if final:
+            print(f"트레일러 찾은 번들 {len(clean)}개 · 버튼 생기는 스킨 {len(skin_map)}개")
+    # 아직 한 번도 안 찾은 번들 → 가장 오래전에 찾은 번들 순서로 (막혀도 다음번엔 이어서 찾아요)
+    # 예전 파일에 찾은 기록(checked)이 없으면, 지난번에 찾은 번들 이름(가나다…ABC 순) 까지는 이미 찾아본 걸로 쳐요
+    cutoff = max((norm(v["en"]) for v in prev_found.values()), default="") if not checked else ""
+    order = sorted(groups.items(), key=lambda kv: (
+        checked.get(kv[0]) or ("1" if cutoff and kv[0] <= cutoff else ""), kv[0]))
+    print(f"번들 이름 {len(groups)}개 중 이번에 최대 {PER_RUN}개를 공식 채널에서 찾아요")
+    for key, group in order:
+        if done >= PER_RUN:
+            stopped = True
+        if stopped:  # 이번에 못 찾은 번들은 지난번 결과를 그대로 둬요
             continue
         if len(group) > 1 and len({t["ver"] for t in group}) != len(group):
             print("· 구분 불가, 건너뜀:", group[0]["en"])
             continue
         try:
-            vids = []
-            for wait in (0, 3, 8, 15):  # 유튜브가 가끔 빈 결과를 줘서 새 연결로 몇 번 다시 시도해요
+            vids, ok = [], False
+            for wait in (0, 15, 45):  # 막히면 새 연결로 잠깐 쉬었다가 다시 시도해요
                 time.sleep(wait)
                 if wait:
                     session = requests.Session(impersonate="chrome")
-                vids = channel_search(session, group[0]["en"])
-                if vids:
+                try:
+                    vids = channel_search(session, group[0]["en"])
+                    # 결과가 비면, 정말 영상이 없는 건지 확실히 있는 검색어로 확인해요
+                    ok = bool(vids) or bool(channel_search(session, "Skin Reveal Trailer"))
+                except RuntimeError as e:
+                    print("  다시 시도:", e)
+                if ok:
                     break
-            if not vids:
-                raise RuntimeError("검색 결과가 비어 있어요")
+            if not ok:
+                raise RuntimeError("유튜브가 잠깐 막은 듯")
             fails = 0
+            done += 1
+            checked[key] = datetime.now(timezone.utc).isoformat()
         except Exception as e:  # noqa: BLE001
             print("✗", group[0]["en"], e)
-            for t in group:
-                if t["uuid"] in prev_found:
-                    found[t["uuid"]] = {**prev_found[t["uuid"]], "code": t["code"]}
             fails += 1
-            if fails >= 8:
-                print("유튜브가 계속 막아서 나머지는 지난번 결과를 쓸게요")
+            if fails >= 4:
+                print("유튜브가 계속 막아서 나머지는 지난번 결과를 쓰고, 다음 실행 때 이어서 찾을게요")
                 stopped = True
             continue
-        got = assign(group, candidates(vids, group[0]["en"]))
+        got = assign(group, candidates(vids, group[0]["en"], all_names))
         for t in group:
+            found.pop(t["uuid"], None)
             c = got.get(t["uuid"])
             label = t["en"] + (f" v{t['ver']}" if len(group) > 1 else "")
             print(("✓ " if c else "· ") + label, ("→ " + c["title"]) if c else "")
             if c:
                 found[t["uuid"]] = {"id": c["id"], "title": c["title"], "en": t["en"], "ko": t["ko"],
                                     "ver": t["ver"] if len(group) > 1 else None, "code": t["code"]}
-        time.sleep(2.5)
+        if done % 5 == 0:
+            save()  # 중간에 끊겨도 여기까지 찾은 건 남게 자주 저장해요
+        time.sleep(4)
 
-    # 같은 영상이 이름이 다른 번들 두 개 이상에 걸리면 확실하지 않으니 모두 빼요
-    uses = defaultdict(list)
-    for uid, v in found.items():
-        uses[v["id"]].append(uid)
-    for ids in uses.values():
-        if len(ids) > 1:
-            print("· 같은 영상이 여러 번들에 걸려서 뺌:", ", ".join(found[i]["en"] for i in ids))
-            for i in ids:
-                found.pop(i, None)
-
-    skin_map = {s: uid for uid, v in found.items() for s in skins_by_code[v.pop("code")]}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"format": FORMAT, "updated_at": datetime.now(timezone.utc).isoformat(),
-                               "bundles": found, "skins": skin_map}, ensure_ascii=False, sort_keys=True), "utf-8")
-    print(f"트레일러 찾은 번들 {len(found)}개 · 버튼 생기는 스킨 {len(skin_map)}개")
-
+    save(final=True)
 
 if __name__ == "__main__":
     main()

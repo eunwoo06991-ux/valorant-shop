@@ -238,44 +238,38 @@ def main():
 
     by_level = load_catalog(session)
 
-    # 1-1) 모든 스킨의 진짜 가격 (상점 판매 목록에서). 배틀패스·이벤트 스킨처럼 상점에서 안 파는 건 없어요.
-    #      실패해도 이유를 prices.json 에 적어 둬서 웹앱/점검 때 볼 수 있게 해요.
-    price_info = {"updated_at": datetime.now(timezone.utc).isoformat(), "skins": {}, "tried": []}
-    old_prices = {}
+    # 1-1) 진짜 가격 모으기. 라이엇이 전체 가격표(store/v1/offers)를 없애서,
+    #      상점에 실제로 나온 스킨(오늘 상점 · 야시장 원가 · 번들 구성품)의 가격을 매일 모아 둬요.
+    prices = {}
     try:
-        old_prices = json.loads((DATA / "prices.json").read_text("utf-8")).get("skins", {})
+        prices = json.loads((DATA / "prices.json").read_text("utf-8")).get("skins", {})
     except Exception:  # noqa: BLE001
         pass
-    for url in (f"{pd}/store/v1/offers/", f"{pd}/store/v1/offers"):
-        try:
-            r = session.get(url, headers=h, timeout=30)
-            note = {"url": url.replace(pd, "pd"), "status": r.status_code}
-            if r.status_code >= 400:
-                note["body"] = r.text[:200]
-                price_info["tried"].append(note)
-                continue
-            offers = r.json().get("Offers") or []
-            prices = {}
-            for o in offers:
-                cost = {k.lower(): v for k, v in (o.get("Cost") or {}).items()}
-                vp = cost.get(VP)
-                for rw in o.get("Rewards") or []:
-                    info = by_level.get(str(rw.get("ItemID", "")).lower())
-                    if vp and info:
-                        # 레벨 1(기본) 가격을 우선, 없으면 아무 레벨이나
-                        if info.get("base_level") or info["skin"] not in prices:
-                            prices[info["skin"]] = vp
-            note.update({"offers": len(offers), "matched": len(prices)})
-            price_info["tried"].append(note)
-            if prices:
-                price_info["skins"] = prices
-                break
-        except Exception as e:  # noqa: BLE001
-            price_info["tried"].append({"url": url.replace(pd, "pd"), "error": str(e)[:200]})
-    if not price_info["skins"] and old_prices:
-        price_info["skins"] = old_prices  # 이번에 실패하면 지난번 가격을 그대로 써요
-    print("스킨 가격:", len(price_info["skins"]), "개 /", price_info["tried"])
-    (DATA / "prices.json").write_text(json.dumps(price_info, ensure_ascii=False), "utf-8")
+    before = len(prices)
+
+    def remember(item_id, vp):
+        info = by_level.get(str(item_id or "").lower())
+        if info and vp:
+            prices[info["skin"]] = int(vp)
+
+    def vp_of(cost):
+        return {k.lower(): v for k, v in (cost or {}).items()}.get(VP)
+
+    for o in (store.get("SkinsPanelLayout") or {}).get("SingleItemStoreOffers") or []:
+        for rw in o.get("Rewards") or [{"ItemID": o.get("OfferID")}]:
+            remember(rw.get("ItemID"), vp_of(o.get("Cost")))
+    for b in (store.get("BonusStore") or {}).get("BonusStoreOffers") or []:
+        offer = b.get("Offer") or {}
+        for rw in offer.get("Rewards") or []:
+            remember(rw.get("ItemID"), vp_of(offer.get("Cost")))  # 야시장은 할인 전 원가
+    fb = store.get("FeaturedBundle") or {}
+    for bundle in (fb.get("Bundles") or ([fb["Bundle"]] if fb.get("Bundle") else [])):
+        for it in bundle.get("Items") or []:
+            if str(it.get("CurrencyID", VP)).lower() == VP:
+                remember((it.get("Item") or {}).get("ItemID"), it.get("BasePrice"))
+    print(f"스킨 가격 {len(prices)}개 (이번에 새로 {len(prices) - before}개)")
+    (DATA / "prices.json").write_text(json.dumps({"updated_at": datetime.now(timezone.utc).isoformat(),
+                                                 "skins": prices}, ensure_ascii=False), "utf-8")
 
     # 2) 일일 상점
     panel = store.get("SkinsPanelLayout", {})
