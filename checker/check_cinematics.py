@@ -128,20 +128,34 @@ def candidates(videos, name, other_names=()):
     others = [o for o in other_names if o and o != n and o not in n and n not in o]
     for v in videos:
         t = norm(v["title"])
-        if not any(k in t for k in ("trailer", "reveal", "cinematic")):
+        trailer = any(k in t for k in ("trailer", "reveal", "cinematic"))
+        # 트레일러가 아닌 공식 짧은 소개 영상(예: "Reaver in your shop soon.")도 후보로 두되,
+        # 개발 뒷이야기·패치·질문 같은 영상은 빼요
+        if not trailer and (v["title"].strip().endswith("?") or any(
+                has_tokens(t, w) for w in ("what", "how", "why", "patch", "demo", "tries", "tried", "behind",
+                                           "didn t", "comparison", "agent", "map", "episode", "act"))):
             continue
         if any(has_tokens(t, o) for o in others):
             continue
+        # 소개 영상은 스킨 이름이 고유명사로(대문자로) 나올 때만 써요 ("a storm on the horizon" 같은 문장 제외)
+        first = norm(name.split()[0])
+        if not trailer and not any(w.strip("[]()#.,!?…\"'")[:1].isupper() and norm(w) == first
+                                   for w in v["title"].split()):
+            continue
         hits = name_hits(v["title"], name)
         if hits:
-            out.append({**v, "num": next((int(h) for h in hits if h), None)})
+            out.append({**v, "num": next((int(h) for h in hits if h), None), "kind": "trailer" if trailer else "promo"})
     return out
 
 
-def assign(group, cands):
-    """이름이 같은 번들들(group)에 영상을 짝지어요. 돌려주는 값: {번들UUID: 영상}"""
+def assign(group, all_cands):
+    """이름이 같은 번들들(group)에 영상을 짝지어요. 돌려주는 값: {번들UUID: 영상}
+    공식 트레일러를 먼저 쓰고, 트레일러가 없을 때만 공식 짧은 소개 영상을 써요."""
+    cands = [c for c in all_cands if c["kind"] == "trailer"]
+    promos = [c for c in all_cands if c["kind"] == "promo" and (c["num"] is None or c["num"] > 9)]
     if len(group) == 1:
         plain = [c for c in cands if c["num"] is None or c["num"] > 9]  # '2.0' 같은 번호 붙은 건 다른 번들
+        plain = plain or promos
         return {group[0]["uuid"]: plain[0]} if plain else {}
     res, used = {}, set()
     by_ver = {t["ver"]: t for t in group}
@@ -156,6 +170,11 @@ def assign(group, cands):
             res[by_ver[v]["uuid"]] = c
     elif len(left_c) == 1 and left_v and left_v[-1] == max(by_ver) and left_c[0]["age"] < RECENT_DAYS:
         res[by_ver[left_v[-1]]["uuid"]] = left_c[0]  # 최근 영상 하나뿐 → 가장 최신 버전
+    # 가장 최신 버전에 아직 영상이 없으면, 최근 공식 소개 영상을 붙여요 (예: 약탈자 3편 "Reaver in your shop soon.")
+    newest = by_ver[max(by_ver)]
+    recent = sorted([c for c in promos if c["age"] < RECENT_DAYS], key=lambda c: c["age"])
+    if newest["uuid"] not in res and recent:
+        res[newest["uuid"]] = recent[0]
     # 그래도 영상이 없는 버전은, 같은 시리즈의 공식 트레일러를 '시리즈 영상'이라고 표시해서 붙여요
     # (몇 편 영상인지 확실하지 않으니 웹앱에서 "○○ 시리즈 트레일러 (20XX년 영상)"으로 보여줘요)
     series = sorted([c for c in cands if c["num"] is None], key=lambda c: c["age"])
@@ -281,7 +300,7 @@ def main():
             if c:
                 found[t["uuid"]] = {"id": c["id"], "title": c["title"], "en": t["en"], "ko": t["ko"],
                                     "ver": t["ver"] if len(group) > 1 else None, "code": t["code"],
-                                    "family": bool(c.get("family")),
+                                    "family": bool(c.get("family")), "kind": c.get("kind", "trailer"),
                                     "year": (datetime.now(timezone.utc) - timedelta(days=c["age"])).year
                                     if c.get("age", 99999) < 99999 else None}
         if done % 5 == 0:
