@@ -304,12 +304,21 @@ async function readData(name) {
 }
 
 async function loadCatalog() {
-  const cached = JSON.parse(localStorage.getItem("catalog2") || "null");
+  const cached = JSON.parse(localStorage.getItem("catalog3") || "null");
   if (cached && Date.now() - cached.at < 3 * 864e5) return cached.data;
-  const [skinsR, tiersR] = await Promise.all([
+  const [skinsR, tiersR, contracts] = await Promise.all([
     fetch("https://valorant-api.com/v1/weapons?language=ko-KR"),
     fetch("https://valorant-api.com/v1/contenttiers?language=ko-KR"),
+    fetch("https://valorant-api.com/v1/contracts").then((r) => r.ok ? r.json() : null).catch(() => null),
   ]);
+  // 배틀패스·에이전트 계약 보상은 상점에서 안 파는 스킨이라 VP 가격 대신 얻는 방법을 보여줘요
+  const reward = {};
+  for (const c of contracts?.data || []) {
+    const label = { Season: "배틀패스", Agent: "에이전트 장비" }[c.content?.relationType];
+    if (!label) continue;
+    for (const ch of c.content.chapters || [])
+      for (const x of [...(ch.levels || []).map((l) => l.reward), ...(ch.freeRewards || [])]) if (x?.uuid) reward[x.uuid.toLowerCase()] = label;
+  }
   const weapons = (await skinsR.json()).data;
   const tiers = Object.fromEntries((await tiersR.json()).data.map((t) => [t.uuid, {
     color: "#" + (t.highlightColor || "ffffffff").slice(0, 6), dev: t.devName, name: t.displayName,
@@ -322,9 +331,13 @@ async function loadCatalog() {
       icon: s.levels?.[0]?.displayIcon || s.displayIcon || s.chromas?.[0]?.fullRender,
       tier_color: tiers[s.contentTierUuid]?.color || "#555",
       tier: tiers[s.contentTierUuid]?.dev || "", tier_name: tiers[s.contentTierUuid]?.name || "",
+      only: (s.levels || []).map((l) => reward[l.uuid.toLowerCase()]).find(Boolean) || "",
     });
   }
-  try { localStorage.removeItem("catalog"); localStorage.setItem("catalog2", JSON.stringify({ at: Date.now(), data })); } catch {}
+  try {
+    localStorage.removeItem("catalog"); localStorage.removeItem("catalog2");
+    if (contracts) localStorage.setItem("catalog3", JSON.stringify({ at: Date.now(), data }));
+  } catch {}
   return data;
 }
 
@@ -354,8 +367,9 @@ function priceInfo(it) {
   const s = state.store || {};
   const seen = [...(s.daily || []), ...(s.night || [])].find((d) => d.skin === it.skin);
   if (seen) return { vp: Number(seen.base_price || seen.price) || 0, exact: true };
-  // 공개 가격표(data/price_table.json): 두 출처가 같거나 공식 고정가와 같으면 정확, 아니면 '약'
+  // 공개 가격표(data/price_table.json): 확인된 가격이면 정확, 아니면 '약'. only 는 낱개로 안 파는 스킨
   const pub = state.priceTable[it.skin];
+  if (it.only || pub?.only) return { vp: 0, exact: true, only: it.only || pub.only };
   if (pub && pub.vp) return { vp: Number(pub.vp), exact: !!pub.exact };
   const melee = it.weapon === "근접 무기";
   // 총 스킨의 셀렉트·디럭스·프리미엄 가격은 라이엇 고객지원 공식 안내에 고정값으로 나와 있어요 (875/1275/1775)
@@ -364,7 +378,7 @@ function priceInfo(it) {
   return { vp: ((melee ? MELEE_PRICE : TIER_PRICE)[it.tier]) || 0, exact: false };
 }
 function skinPrice(it) { return priceInfo(it).vp; }
-function priceText(it) { const p = priceInfo(it); return p.vp ? `${p.exact ? "" : "약 "}${p.vp.toLocaleString()} VP` : ""; }
+function priceText(it) { const p = priceInfo(it); if (p.only) return p.only; return p.vp ? `${p.exact ? "" : "약 "}${p.vp.toLocaleString()} VP` : ""; }
 function sortList(list, mode) {
   if (!mode) return list;
   const [key, dir] = mode.split("-"), sign = dir === "asc" ? 1 : -1;
