@@ -2,7 +2,7 @@ name: 스킨 번들 시네마틱 찾기
 
 on:
   schedule:
-    - cron: "40 1 * * 1"
+    - cron: "40 1 * * *"
   workflow_dispatch: {}
 
 permissions:
