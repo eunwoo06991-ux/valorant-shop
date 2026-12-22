@@ -572,10 +572,11 @@ function showTab(name) {
 const detailCache = {};
 const dv = { data: null, chroma: 0, level: 0, mode: "img", skin: null, cine: null };
 // ── 번들 시네마틱: 미리 찾아 둔 공식 트레일러가 있는 스킨에만 버튼을 보여줘요 (data/cinematics.json) ──
-let cinematics = null;
+let cinematics = null, cinematicsAt = 0;
 async function loadCinematics() {
-  if (!cinematics) {
-    const r = await fetch(`data/cinematics.json?t=${Math.floor(Date.now() / 36e5)}`).catch(() => null);
+  if (!cinematics || Date.now() - cinematicsAt > 10 * 60000) {
+    cinematicsAt = Date.now();
+    const r = await fetch(`data/cinematics.json?t=${Date.now()}`, { cache: "no-store" }).catch(() => null);
     const j = r && r.ok ? await r.json() : {};
     cinematics = j.format === 2 ? j : { skins: {}, bundles: {} };
   }
@@ -616,8 +617,8 @@ function renderDetail() {
     if (vids.length) opts += `<div class="sub">🎬 사용 영상 (업그레이드 단계별)</div><div class="opts">` + vids.map(([l, i]) =>
       `<button class="opt ${dv.mode === "level" && dv.level === i ? "on" : ""}" data-level="${i}">▶ ${i + 1}단계${l.levelItem ? " · " + esc(levelName(l.levelItem)) : ""}</button>`).join("") + `</div>`;
     else if (!d.chromas.some((c) => c.streamedVideo)) opts += `<p class="help">이 스킨은 업그레이드 영상이 없는 스킨이에요 (사진만 있어요).</p>`;
-    if (dv.cine) opts += `<div class="sub">🎞️ 시네마틱 (공식 트레일러)</div><div class="opts"><button class="opt ${dv.mode === "cine" ? "on" : ""}" data-cine="1">▶ ${esc(dv.cine.ko || dv.cine.en || "번들")}${dv.cine.family ? ` 시리즈 트레일러${dv.cine.year ? ` (${dv.cine.year}년 영상)` : ""}` : `${dv.cine.ver > 1 ? ` ${dv.cine.ver}.0` : ""} 시네마틱`}</button></div>`
-      + (dv.cine.family ? `<p class="help">이 스킨 버전만의 영상은 없어서, 같은 시리즈의 공식 트레일러를 보여줘요.</p>` : "")
+    if (dv.cine) opts += `<div class="sub">🎞️ 시네마틱 (공식 트레일러)</div><div class="opts"><button class="opt ${dv.mode === "cine" ? "on" : ""}" data-cine="1">▶ ${esc(dv.cine.ko || dv.cine.en || "번들")}${dv.cine.family ? ` 시리즈 트레일러${dv.cine.year ? ` (${dv.cine.year}년 영상)` : ""}` : dv.cine.kind === "promo" ? " 공식 소개 영상" : `${dv.cine.ver > 1 ? ` ${dv.cine.ver}.0` : ""} 시네마틱`}</button></div>`
+      + (dv.cine.family ? `<p class="help">이 스킨 버전만의 영상은 없어서, 같은 시리즈의 공식 트레일러를 보여줘요.</p>` : dv.cine.kind === "promo" ? `<p class="help">공식 트레일러는 없어서, 발로란트 공식 채널의 짧은 소개 영상을 보여줘요.</p>` : "")
       + (dv.mode === "cine" ? `<p class="help">영상이 안 나오면 <a href="https://www.youtube.com/watch?v=${encodeURIComponent(dv.cine.id)}" target="_blank" rel="noopener" style="color:var(--gold)">유튜브 앱에서 보기</a></p>` : "");
   }
   $("#sheet").style.setProperty("--tier", base.tier_color || "#555");
@@ -941,6 +942,11 @@ async function init() {
   } catch (e) { toast("스킨 목록을 불러오지 못했어요"); }
   renderWish(); renderOwned();
 }
+// 앱을 오래 켜 둔 채 다시 열면(백그라운드 → 앞으로) 새 화면·새 데이터로 한 번 새로고침해요
+const pageLoadedAt = Date.now();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && Date.now() - pageLoadedAt > 20 * 60000 && $("#modal").classList.contains("hidden")) location.reload();
+});
 setInterval(() => { timer($("#dailyTimer"), state.store?.daily_ends); timer($("#nightTimer"), state.store?.night_ends); }, 30000);
 init();
 </script>
