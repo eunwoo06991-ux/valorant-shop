@@ -13,7 +13,7 @@ import json
 import re
 import time
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote_plus
 
@@ -33,8 +33,9 @@ def bundle_code(path):
     m = re.search(r"StorefrontItem_(.+?)_DataAsset", path or "")
     if not m:
         return None
-    c = re.sub(r"_?(theme)?_?(mega)?_?bundle.*$", "", m.group(1).lower())
-    return c.replace("_", "") or None
+    c = re.sub(r"_?(theme)?_?(mega)?_?bundle.*$", "", m.group(1).lower()).replace("_", "")
+    c = re.sub(r"(mega|mini|premium)$", "", c)  # gunslinger2mega → gunslinger2 (스킨 폴더 이름과 맞춰요)
+    return c or None
 
 
 def skin_code(path):
@@ -155,6 +156,13 @@ def assign(group, cands):
             res[by_ver[v]["uuid"]] = c
     elif len(left_c) == 1 and left_v and left_v[-1] == max(by_ver) and left_c[0]["age"] < RECENT_DAYS:
         res[by_ver[left_v[-1]]["uuid"]] = left_c[0]  # 최근 영상 하나뿐 → 가장 최신 버전
+    # 그래도 영상이 없는 버전은, 같은 시리즈의 공식 트레일러를 '시리즈 영상'이라고 표시해서 붙여요
+    # (몇 편 영상인지 확실하지 않으니 웹앱에서 "○○ 시리즈 트레일러 (20XX년 영상)"으로 보여줘요)
+    series = sorted([c for c in cands if c["num"] is None], key=lambda c: c["age"])
+    if series:
+        for v, t in by_ver.items():
+            if t["uuid"] not in res:
+                res[t["uuid"]] = {**series[0], "family": True}
     return res
 
 
@@ -211,7 +219,7 @@ def main():
         for uid, v in clean.items():
             uses[v["id"]].append(uid)
         for ids in uses.values():  # 같은 영상이 이름이 다른 번들 두 개 이상에 걸리면 확실하지 않으니 모두 빼요
-            if len(ids) > 1:
+            if len({norm(clean[i]["en"]) for i in ids}) > 1:
                 if final:
                     print("· 같은 영상이 여러 번들에 걸려서 뺌:", ", ".join(clean[i]["en"] for i in ids))
                 for i in ids:
@@ -272,7 +280,10 @@ def main():
             print(("✓ " if c else "· ") + label, ("→ " + c["title"]) if c else "")
             if c:
                 found[t["uuid"]] = {"id": c["id"], "title": c["title"], "en": t["en"], "ko": t["ko"],
-                                    "ver": t["ver"] if len(group) > 1 else None, "code": t["code"]}
+                                    "ver": t["ver"] if len(group) > 1 else None, "code": t["code"],
+                                    "family": bool(c.get("family")),
+                                    "year": (datetime.now(timezone.utc) - timedelta(days=c["age"])).year
+                                    if c.get("age", 99999) < 99999 else None}
         if done % 5 == 0:
             save()  # 중간에 끊겨도 여기까지 찾은 건 남게 자주 저장해요
         time.sleep(4)
