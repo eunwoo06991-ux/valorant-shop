@@ -165,6 +165,7 @@
   .mrow .res b { display:block; font-size:16px; }
   .mrow.win .res b { color:#3ec28f; } .mrow.lose .res b { color:var(--red); }
   .rk { width:18px; height:18px; vertical-align:-4px; }
+  .tierchip { font-size:12px; font-weight:600; margin-top:2px; }
   .pl { display:flex; align-items:center; gap:8px; padding:8px 4px; border-bottom:1px solid var(--line); font-size:13px; }
   .pl img.ag { width:30px; height:30px; border-radius:6px; }
   .pl .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -958,13 +959,14 @@ function openMatch(i) {
   const teams = [...new Set(m.players.map((p) => p.team))];
   // 이름이 없는 예전 파일이면 요원 이름을 대신 보여주고, 눌러서 전적 보기는 막아요 (새로고침하면 이름이 채워져요)
   const rows = (ps) => ps.map((p) => `<div class="pl ${p.me ? "me" : ""} ${p.team === myTeam ? "blue" : "red"}" ${p.me || !p.name ? "" : `data-player="${esc(p.name + "#" + p.tag)}"`}>${img(p.agent_icon, "ag", p.agent)}
-      <div class="nm">${p.name ? `<b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>` : `<b>${esc(p.agent || "")}</b> <small>${p.me ? "나" : "이름 없음"}</small>`}${p.rank ? ` ${img(p.rank.icon, "rk", p.rank.name)}` : ""}</div><div class="kda">${p.k}/${p.d}/${p.a}<br>ACS ${p.acs}</div></div>`).join("");
+      <div class="nm">${p.name ? `<b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>` : `<b>${esc(p.agent || "")}</b> <small>${p.me ? "나" : "이름 없음"}</small>`}${p.rank ? `<div class="tierchip" style="color:${esc(p.rank.color || "#ccc")}">${img(p.rank.icon, "rk", p.rank.name)} ${esc(p.rank.name)}</div>` : ""}</div><div class="kda">${p.k}/${p.d}/${p.a}<br>ACS ${p.acs}</div></div>`).join("");
+  // 티어는 그 경기 당시 티어예요 (경쟁전은 경기 정보, 다른 모드는 그 사람의 그 전 경쟁전 결과). 모르면 안 보여요.
   let body = teams.length === 2
     ? teams.map((t) => `<div class="sub">${t === myTeam ? "🔵 우리 팀" : "🔴 상대 팀"}</div>${rows(m.players.filter((p) => p.team === t))}`).join("")
     : rows(m.players);
   openSheet(sheetHead(`${esc(m.map)} · ${esc(m.result)} ${esc(m.score)}`, `${esc(m.queue)} · ${m.length_min}분 · ${m.start ? new Date(m.start).toLocaleString("ko-KR") : ""}`)
     + (m.map_img ? `<div class="media" style="aspect-ratio:auto;height:90px">${img(m.map_img)}</div>` : "")
-    + body + `<p class="help">💡 다른 사람 이름을 누르면 그 사람 전적을 볼 수 있어요.</p>`,
+    + body + `<p class="help">💡 이름 아래 티어는 이 경기 당시 티어예요. 경쟁전 기록이 없어서 모르면 안 보여요. 다른 사람 이름을 누르면 그 사람 전적을 볼 수 있어요.</p>`,
     m.result === "승" ? "#3ec28f" : m.result === "패" ? "#ff4655" : "#555");
 }
 
