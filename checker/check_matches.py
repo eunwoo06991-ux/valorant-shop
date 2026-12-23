@@ -115,7 +115,8 @@ def find_puuid_by_henrik(session, name, tag):
     return None
 
 
-def summarize(detail, puuid, agents, maps, tiers):
+def summarize(detail, puuid, agents, maps, tiers, names=None):
+    names = names or {}
     info = detail.get("matchInfo", {})
     players = detail.get("players", [])
     teams = {t.get("teamId"): t for t in detail.get("teams") or []}
@@ -140,7 +141,9 @@ def summarize(detail, puuid, agents, maps, tiers):
     def row(p):
         st = p.get("stats") or {}
         ag = agents.get((p.get("characterId") or "").lower(), {})
-        return {"name": p.get("gameName", ""), "tag": p.get("tagLine", ""), "team": p.get("teamId"),
+        nm = names.get(p.get("subject"), {})
+        return {"name": p.get("gameName") or nm.get("name", ""), "tag": p.get("tagLine") or nm.get("tag", ""),
+                "team": p.get("teamId"),
                 "agent": ag.get("name"), "agent_icon": ag.get("icon"),
                 "k": st.get("kills", 0), "d": st.get("deaths", 0), "a": st.get("assists", 0),
                 "acs": round((st.get("score") or 0) / max(1, st.get("roundsPlayed") or rounds)),
@@ -211,10 +214,30 @@ def main():
                 print("경기 정보 실패:", match_id, r.status_code)
         return details_cache[match_id]
 
+    name_cache = {}
+
+    def lookup_names(detail):
+        """라이엇이 경기 정보에서 닉네임을 빼고 줘서, 이름 서비스로 한 번에 물어봐요."""
+        subs = [p.get("subject") for p in (detail or {}).get("players", [])
+                if p.get("subject") and not p.get("gameName") and p.get("subject") not in name_cache]
+        if subs:
+            try:
+                r = call(session, "PUT", f"{pd}/name-service/v2/players", h, json=subs)
+                for x in (r.json() if r.ok else []):
+                    name_cache[x.get("Subject")] = {"name": x.get("GameName", ""), "tag": x.get("TagLine", "")}
+                if not r.ok:
+                    print("닉네임 조회 실패:", r.status_code, r.text[:200])
+            except Exception as e:  # noqa: BLE001
+                print("닉네임 조회 오류:", e)
+        return name_cache
+
     def remember(detail):
+        nm = lookup_names(detail)
         for p in (detail or {}).get("players", []):
-            if p.get("gameName") and p.get("tagLine") and p.get("subject"):
-                ids[norm_id(f"{p['gameName']}#{p['tagLine']}")] = p["subject"]
+            name = p.get("gameName") or nm.get(p.get("subject"), {}).get("name")
+            tag = p.get("tagLine") or nm.get(p.get("subject"), {}).get("tag")
+            if name and tag and p.get("subject"):
+                ids[norm_id(f"{name}#{tag}")] = p["subject"]
 
     # 1) 누구의 전적인지 PUUID 찾기
     if not riot_id:
@@ -245,12 +268,12 @@ def main():
     for hst in hist:
         d = details(hst["MatchID"])
         remember(d)
-        s = summarize(d, puuid, agents, maps, tiers) if d else None
+        s = summarize(d, puuid, agents, maps, tiers, name_cache) if d else None
         if s:
             matches.append(s)
-            me = next((p for p in d.get("players", []) if p.get("subject") == puuid), {})
-            if me.get("gameName"):
-                display = f"{me['gameName']}#{me.get('tagLine', '')}"
+            me = next((p for p in s["players"] if p.get("me")), {})
+            if me.get("name"):
+                display = f"{me['name']}#{me.get('tag', '')}"
 
     # 3) 현재 랭크
     rank = None
