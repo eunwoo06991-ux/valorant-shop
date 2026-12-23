@@ -956,8 +956,9 @@ function openMatch(i) {
   if (!m) return;
   const myTeam = (m.players.find((p) => p.me) || {}).team;
   const teams = [...new Set(m.players.map((p) => p.team))];
-  const rows = (ps) => ps.map((p) => `<div class="pl ${p.me ? "me" : ""} ${p.team === myTeam ? "blue" : "red"}" ${p.me ? "" : `data-player="${esc(p.name + "#" + p.tag)}"`}>${img(p.agent_icon, "ag", p.agent)}
-      <div class="nm"><b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>${p.rank ? ` ${img(p.rank.icon, "rk", p.rank.name)}` : ""}</div><div class="kda">${p.k}/${p.d}/${p.a}<br>ACS ${p.acs}</div></div>`).join("");
+  // 이름이 없는 예전 파일이면 요원 이름을 대신 보여주고, 눌러서 전적 보기는 막아요 (새로고침하면 이름이 채워져요)
+  const rows = (ps) => ps.map((p) => `<div class="pl ${p.me ? "me" : ""} ${p.team === myTeam ? "blue" : "red"}" ${p.me || !p.name ? "" : `data-player="${esc(p.name + "#" + p.tag)}"`}>${img(p.agent_icon, "ag", p.agent)}
+      <div class="nm">${p.name ? `<b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>` : `<b>${esc(p.agent || "")}</b> <small>${p.me ? "나" : "이름 없음"}</small>`}${p.rank ? ` ${img(p.rank.icon, "rk", p.rank.name)}` : ""}</div><div class="kda">${p.k}/${p.d}/${p.a}<br>ACS ${p.acs}</div></div>`).join("");
   let body = teams.length === 2
     ? teams.map((t) => `<div class="sub">${t === myTeam ? "🔵 우리 팀" : "🔴 상대 팀"}</div>${rows(m.players.filter((p) => p.team === t))}`).join("")
     : rows(m.players);
