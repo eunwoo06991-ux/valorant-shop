@@ -1,0 +1,2087 @@
+{
+ "riot_id": "윤건이따까리빵셔틀#윤건아미안",
+ "req": "40v9hz6p",
+ "updated_at": "2026-12-23T09:34:29.413671+00:00",
+ "puuid": "f58ece5f-1071-573b-85e5-f0e87dfbc1b2",
+ "display": "윤건이따까리빵셔틀#윤건아미안",
+ "rank": {
+  "tier": 19,
+  "name": "다이아몬드 2",
+  "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+  "color": "#b489c4",
+  "rr": 19
+ },
+ "matches": [
+  {
+   "id": "57dfeb24-4684-4264-bd47-38ef8ce443bd",
+   "start": 1797170220632,
+   "length_min": 37,
+   "queue": "경쟁전",
+   "map": "코로드",
+   "map_img": "https://media.valorant-api.com/maps/1c18ab1f-420d-0d8b-71d0-77ad3c439115/listviewicon.png",
+   "result": "승",
+   "score": "13:9",
+   "agent": "피닉스",
+   "agent_icon": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png",
+   "k": 21,
+   "d": 18,
+   "a": 3,
+   "acs": 266,
+   "rank": {
+    "tier": 19,
+    "name": "다이아몬드 2",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+    "color": "#b489c4",
+    "src": "match"
+   },
+   "players": [
+    {
+     "name": "ddongggumeong",
+     "tag": "0508",
+     "team": "Red",
+     "agent": "네온",
+     "agent_icon": "https://media.valorant-api.com/agents/bb2a4828-46eb-8cd1-e765-15848195d751/displayicon.png",
+     "k": 25,
+     "d": 15,
+     "a": 5,
+     "acs": 322,
+     "rank": {
+      "tier": 18,
+      "name": "다이아몬드 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/18/smallicon.png",
+      "color": "#b489c4",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "Secret Cube",
+     "tag": "KR1",
+     "team": "Red",
+     "agent": "클로브",
+     "agent_icon": "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/displayicon.png",
+     "k": 20,
+     "d": 18,
+     "a": 12,
+     "acs": 285,
+     "rank": {
+      "tier": 16,
+      "name": "플래티넘 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/16/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "윤건이따까리빵셔틀",
+     "tag": "윤건아미안",
+     "team": "Red",
+     "agent": "피닉스",
+     "agent_icon": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png",
+     "k": 21,
+     "d": 18,
+     "a": 3,
+     "acs": 266,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "match"
+     },
+     "me": true
+    },
+    {
+     "name": "kotggumeong",
+     "tag": "0508",
+     "team": "Red",
+     "agent": "체임버",
+     "agent_icon": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png",
+     "k": 22,
+     "d": 14,
+     "a": 0,
+     "acs": 264,
+     "rank": {
+      "tier": 16,
+      "name": "플래티넘 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/16/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "둥근물방울",
+     "tag": "KR1",
+     "team": "Red",
+     "agent": "페이드",
+     "agent_icon": "https://media.valorant-api.com/agents/dade69b4-4f5a-8528-247b-219e5a1facd6/displayicon.png",
+     "k": 10,
+     "d": 14,
+     "a": 2,
+     "acs": 126,
+     "rank": {
+      "tier": 16,
+      "name": "플래티넘 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/16/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "총쏘는 도치",
+     "tag": "9064",
+     "team": "Blue",
+     "agent": "페이드",
+     "agent_icon": "https://media.valorant-api.com/agents/dade69b4-4f5a-8528-247b-219e5a1facd6/displayicon.png",
+     "k": 22,
+     "d": 17,
+     "a": 4,
+     "acs": 289,
+     "rank": {
+      "tier": 15,
+      "name": "플래티넘 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "김 가 영",
+     "tag": "0607",
+     "team": "Blue",
+     "agent": "클로브",
+     "agent_icon": "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/displayicon.png",
+     "k": 23,
+     "d": 23,
+     "a": 7,
+     "acs": 275,
+     "rank": {
+      "tier": 16,
+      "name": "플래티넘 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/16/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "태우였던것",
+     "tag": "0106",
+     "team": "Blue",
+     "agent": "사이퍼",
+     "agent_icon": "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/displayicon.png",
+     "k": 13,
+     "d": 19,
+     "a": 5,
+     "acs": 195,
+     "rank": {
+      "tier": 16,
+      "name": "플래티넘 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/16/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "랑이었던것",
+     "tag": "뚀랑이",
+     "team": "Blue",
+     "agent": "제트",
+     "agent_icon": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png",
+     "k": 12,
+     "d": 19,
+     "a": 7,
+     "acs": 170,
+     "rank": {
+      "tier": 17,
+      "name": "플래티넘 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/17/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "20ejne",
+     "tag": "0417",
+     "team": "Blue",
+     "agent": "레이나",
+     "agent_icon": "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png",
+     "k": 9,
+     "d": 20,
+     "a": 4,
+     "acs": 140,
+     "rank": {
+      "tier": 15,
+      "name": "플래티넘 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    }
+   ]
+  },
+  {
+   "id": "4cfcff34-9911-420b-a293-a4627b4946b1",
+   "start": 1797167103677,
+   "length_min": 47,
+   "queue": "경쟁전",
+   "map": "선셋",
+   "map_img": "https://media.valorant-api.com/maps/92584fbe-486a-b1b2-9faa-39b0f486b498/listviewicon.png",
+   "result": "패",
+   "score": "13:15",
+   "agent": "스카이",
+   "agent_icon": "https://media.valorant-api.com/agents/6f2a04ca-43e0-be17-7f36-b3908627744d/displayicon.png",
+   "k": 30,
+   "d": 21,
+   "a": 6,
+   "acs": 306,
+   "rank": {
+    "tier": 19,
+    "name": "다이아몬드 2",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+    "color": "#b489c4",
+    "src": "match"
+   },
+   "players": [
+    {
+     "name": "윤건이따까리빵셔틀",
+     "tag": "윤건아미안",
+     "team": "Blue",
+     "agent": "스카이",
+     "agent_icon": "https://media.valorant-api.com/agents/6f2a04ca-43e0-be17-7f36-b3908627744d/displayicon.png",
+     "k": 30,
+     "d": 21,
+     "a": 6,
+     "acs": 306,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "match"
+     },
+     "me": true
+    },
+    {
+     "name": "ZAA",
+     "tag": "7334",
+     "team": "Blue",
+     "agent": "제트",
+     "agent_icon": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png",
+     "k": 29,
+     "d": 18,
+     "a": 3,
+     "acs": 291,
+     "rank": {
+      "tier": 18,
+      "name": "다이아몬드 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/18/smallicon.png",
+      "color": "#b489c4",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "GEN METEOR",
+     "tag": "109",
+     "team": "Blue",
+     "agent": "피닉스",
+     "agent_icon": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png",
+     "k": 21,
+     "d": 21,
+     "a": 8,
+     "acs": 232,
+     "rank": {
+      "tier": 16,
+      "name": "플래티넘 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/16/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "여친생기면접음",
+     "tag": "모태솔로",
+     "team": "Blue",
+     "agent": "체임버",
+     "agent_icon": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png",
+     "k": 15,
+     "d": 23,
+     "a": 5,
+     "acs": 176,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "둥근물방울",
+     "tag": "KR1",
+     "team": "Blue",
+     "agent": "오멘",
+     "agent_icon": "https://media.valorant-api.com/agents/8e253930-4c05-31dd-1b6c-968525494517/displayicon.png",
+     "k": 11,
+     "d": 22,
+     "a": 10,
+     "acs": 129,
+     "rank": {
+      "tier": 16,
+      "name": "플래티넘 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/16/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "신선한곰치",
+     "tag": "냠냠잡식",
+     "team": "Red",
+     "agent": "사이퍼",
+     "agent_icon": "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/displayicon.png",
+     "k": 26,
+     "d": 18,
+     "a": 6,
+     "acs": 273,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "소붕이",
+     "tag": "0331",
+     "team": "Red",
+     "agent": "클로브",
+     "agent_icon": "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/displayicon.png",
+     "k": 25,
+     "d": 23,
+     "a": 13,
+     "acs": 269,
+     "rank": {
+      "tier": 17,
+      "name": "플래티넘 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/17/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "키보드와 모니터",
+     "tag": "마우스",
+     "team": "Red",
+     "agent": "스카이",
+     "agent_icon": "https://media.valorant-api.com/agents/6f2a04ca-43e0-be17-7f36-b3908627744d/displayicon.png",
+     "k": 21,
+     "d": 20,
+     "a": 7,
+     "acs": 212,
+     "rank": {
+      "tier": 15,
+      "name": "플래티넘 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "ywoo0204",
+     "tag": "7314",
+     "team": "Red",
+     "agent": "네온",
+     "agent_icon": "https://media.valorant-api.com/agents/bb2a4828-46eb-8cd1-e765-15848195d751/displayicon.png",
+     "k": 18,
+     "d": 22,
+     "a": 4,
+     "acs": 181,
+     "rank": {
+      "tier": 16,
+      "name": "플래티넘 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/16/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    },
+    {
+     "name": "게코 원챔",
+     "tag": "나이스",
+     "team": "Red",
+     "agent": "피닉스",
+     "agent_icon": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png",
+     "k": 15,
+     "d": 24,
+     "a": 6,
+     "acs": 169,
+     "rank": {
+      "tier": 17,
+      "name": "플래티넘 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/17/smallicon.png",
+      "color": "#59a9b6",
+      "src": "match"
+     },
+     "me": false
+    }
+   ]
+  },
+  {
+   "id": "c34aee79-c4ff-48af-8861-63ae367e52c1",
+   "start": 1797166637206,
+   "length_min": 6,
+   "queue": "데스매치",
+   "map": "헤이븐",
+   "map_img": "https://media.valorant-api.com/maps/2bee0dc9-4ffe-519b-1cbd-7fbe763a6047/listviewicon.png",
+   "result": "승",
+   "score": "",
+   "agent": "아스트라",
+   "agent_icon": "https://media.valorant-api.com/agents/41fb69c1-4189-7b37-f117-bcaf1e96f1bf/displayicon.png",
+   "k": 40,
+   "d": 18,
+   "a": 3,
+   "acs": 11839,
+   "rank": {
+    "tier": 19,
+    "name": "다이아몬드 2",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+    "color": "#b489c4",
+    "src": "history"
+   },
+   "players": [
+    {
+     "name": "윤건이따까리빵셔틀",
+     "tag": "윤건아미안",
+     "team": "f58ece5f-1071-573b-85e5-f0e87dfbc1b2",
+     "agent": "아스트라",
+     "agent_icon": "https://media.valorant-api.com/agents/41fb69c1-4189-7b37-f117-bcaf1e96f1bf/displayicon.png",
+     "k": 40,
+     "d": 18,
+     "a": 3,
+     "acs": 11839,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": true
+    },
+    {
+     "name": "く ろ",
+     "tag": "1920",
+     "team": "6d5d688c-7daf-5495-a007-c4ff7b457589",
+     "agent": "체임버",
+     "agent_icon": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png",
+     "k": 31,
+     "d": 20,
+     "a": 3,
+     "acs": 9598,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "카자흐스탄의수도는아스타나",
+     "tag": "중앙아시아",
+     "team": "aead87fa-226f-585b-aba6-20bfadac1d47",
+     "agent": "허시",
+     "agent_icon": "https://media.valorant-api.com/agents/ddd5a15c-4fbe-42fa-3789-11a55ca5ee04/displayicon.png",
+     "k": 22,
+     "d": 18,
+     "a": 2,
+     "acs": 6762,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "CR YeNo",
+     "tag": "CHZZK",
+     "team": "1a0b2fb2-72c9-561a-bda7-874b3641be99",
+     "agent": "케이/오",
+     "agent_icon": "https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/displayicon.png",
+     "k": 23,
+     "d": 22,
+     "a": 0,
+     "acs": 6560,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "투르크메니스탄의수도는아시가바트",
+     "tag": "중앙아시아",
+     "team": "27b82d63-ce6e-50f0-be6f-4489814a44a0",
+     "agent": "피닉스",
+     "agent_icon": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png",
+     "k": 20,
+     "d": 18,
+     "a": 5,
+     "acs": 6439,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "둥근물방울",
+     "tag": "KR1",
+     "team": "cb6f465d-607c-5a24-9a5f-0fd425924a51",
+     "agent": "게코",
+     "agent_icon": "https://media.valorant-api.com/agents/e370fa57-4757-3604-3648-499e1f642d3f/displayicon.png",
+     "k": 16,
+     "d": 27,
+     "a": 5,
+     "acs": 5439,
+     "rank": {
+      "tier": 16,
+      "name": "플래티넘 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/16/smallicon.png",
+      "color": "#59a9b6",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "던지지말아줘",
+     "tag": "1665",
+     "team": "7572203e-1225-55ac-8f7e-9f1fe2964370",
+     "agent": "스카이",
+     "agent_icon": "https://media.valorant-api.com/agents/6f2a04ca-43e0-be17-7f36-b3908627744d/displayicon.png",
+     "k": 19,
+     "d": 12,
+     "a": 1,
+     "acs": 5387,
+     "rank": {
+      "tier": 13,
+      "name": "골드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/13/smallicon.png",
+      "color": "#eccf56",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "양숙의 후예",
+     "tag": "1947",
+     "team": "4ebbba62-c3d1-5458-8936-fd1fee357820",
+     "agent": "소바",
+     "agent_icon": "https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/displayicon.png",
+     "k": 16,
+     "d": 25,
+     "a": 4,
+     "acs": 5204,
+     "rank": {
+      "tier": 11,
+      "name": "실버 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/11/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "고진상",
+     "tag": "7073",
+     "team": "0c34c60d-c680-59dd-af10-65bbb7463d7a",
+     "agent": "네온",
+     "agent_icon": "https://media.valorant-api.com/agents/bb2a4828-46eb-8cd1-e765-15848195d751/displayicon.png",
+     "k": 13,
+     "d": 24,
+     "a": 2,
+     "acs": 4200,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "안경잡이",
+     "tag": "12302",
+     "team": "d551b17a-e4fb-5c10-9797-94f29383e109",
+     "agent": "클로브",
+     "agent_icon": "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/displayicon.png",
+     "k": 4,
+     "d": 8,
+     "a": 1,
+     "acs": 1143,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "FunnyFunny",
+     "tag": "0000",
+     "team": "97fa97f1-c068-598a-be1c-14e11c9432cb",
+     "agent": "데드록",
+     "agent_icon": "https://media.valorant-api.com/agents/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235/displayicon.png",
+     "k": 2,
+     "d": 8,
+     "a": 2,
+     "acs": 795,
+     "rank": {
+      "tier": 15,
+      "name": "플래티넘 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/smallicon.png",
+      "color": "#59a9b6",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "제트 원챔 윤우",
+     "tag": "12345",
+     "team": "31a3a5f5-be81-5bfc-834b-b9fac16c1b4e",
+     "agent": "테호",
+     "agent_icon": "https://media.valorant-api.com/agents/b444168c-4e35-8076-db47-ef9bf368f384/displayicon.png",
+     "k": 0,
+     "d": 6,
+     "a": 1,
+     "acs": 40,
+     "rank": {
+      "tier": 8,
+      "name": "브론즈 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/8/smallicon.png",
+      "color": "#a5855d",
+      "src": "history"
+     },
+     "me": false
+    }
+   ]
+  },
+  {
+   "id": "5f901502-17fd-44d0-b130-cac8ae527b72",
+   "start": 1797166155424,
+   "length_min": 7,
+   "queue": "데스매치",
+   "map": "어비스",
+   "map_img": "https://media.valorant-api.com/maps/224b0a95-48b9-f703-1bd8-67aca101a61f/listviewicon.png",
+   "result": "승",
+   "score": "",
+   "agent": "킬조이",
+   "agent_icon": "https://media.valorant-api.com/agents/1e58de9c-4950-5125-93e9-a0aee9f98746/displayicon.png",
+   "k": 40,
+   "d": 31,
+   "a": 4,
+   "acs": 12202,
+   "rank": {
+    "tier": 19,
+    "name": "다이아몬드 2",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+    "color": "#b489c4",
+    "src": "history"
+   },
+   "players": [
+    {
+     "name": "윤건이따까리빵셔틀",
+     "tag": "윤건아미안",
+     "team": "f58ece5f-1071-573b-85e5-f0e87dfbc1b2",
+     "agent": "킬조이",
+     "agent_icon": "https://media.valorant-api.com/agents/1e58de9c-4950-5125-93e9-a0aee9f98746/displayicon.png",
+     "k": 40,
+     "d": 31,
+     "a": 4,
+     "acs": 12202,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": true
+    },
+    {
+     "name": "기회는 그립감이 좋다",
+     "tag": "1127",
+     "team": "314d59f2-491a-5592-82d8-2bab4526591c",
+     "agent": "케이/오",
+     "agent_icon": "https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/displayicon.png",
+     "k": 38,
+     "d": 24,
+     "a": 7,
+     "acs": 12147,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "작은자연산유기농오이",
+     "tag": "맛있다",
+     "team": "50dbcc76-bd11-51a9-ba3c-21b845bcf4fe",
+     "agent": "클로브",
+     "agent_icon": "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/displayicon.png",
+     "k": 35,
+     "d": 29,
+     "a": 8,
+     "acs": 11146,
+     "rank": {
+      "tier": 24,
+      "name": "불멸 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/smallicon.png",
+      "color": "#bb3d65",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "우리맘마2",
+     "tag": "0626",
+     "team": "1b1f6d48-586e-54b9-a67c-4f8efe97b253",
+     "agent": "하버",
+     "agent_icon": "https://media.valorant-api.com/agents/95b78ed7-4637-86d9-7e41-71ba8c293152/displayicon.png",
+     "k": 34,
+     "d": 31,
+     "a": 8,
+     "acs": 10262,
+     "rank": {
+      "tier": 17,
+      "name": "플래티넘 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/17/smallicon.png",
+      "color": "#59a9b6",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "댕원섭",
+     "tag": "0220",
+     "team": "051b98db-1cfc-5b1b-8957-865df992d742",
+     "agent": "브리치",
+     "agent_icon": "https://media.valorant-api.com/agents/5f8d3a7f-467b-97f3-062c-13acf203c006/displayicon.png",
+     "k": 32,
+     "d": 31,
+     "a": 7,
+     "acs": 9279,
+     "rank": {
+      "tier": 24,
+      "name": "불멸 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/smallicon.png",
+      "color": "#bb3d65",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "보고싶어",
+     "tag": "1031",
+     "team": "c418d1d7-426e-51f5-b7ea-0669b1ffada1",
+     "agent": "제트",
+     "agent_icon": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png",
+     "k": 30,
+     "d": 32,
+     "a": 4,
+     "acs": 8712,
+     "rank": {
+      "tier": 20,
+      "name": "다이아몬드 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/20/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "둥근물방울",
+     "tag": "KR1",
+     "team": "cb6f465d-607c-5a24-9a5f-0fd425924a51",
+     "agent": "사이퍼",
+     "agent_icon": "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/displayicon.png",
+     "k": 29,
+     "d": 28,
+     "a": 4,
+     "acs": 8517,
+     "rank": {
+      "tier": 16,
+      "name": "플래티넘 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/16/smallicon.png",
+      "color": "#59a9b6",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "왕초보",
+     "tag": "맹고몬 임",
+     "team": "ea88d054-733b-5c77-9f4f-b5c0bfcc8aeb",
+     "agent": "비토",
+     "agent_icon": "https://media.valorant-api.com/agents/92eeef5d-43b5-1d4a-8d03-b3927a09034b/displayicon.png",
+     "k": 24,
+     "d": 28,
+     "a": 10,
+     "acs": 7971,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "J3t7",
+     "tag": "kr1rk",
+     "team": "d948c9bb-1e07-5963-ace9-7dc9b242ba8b",
+     "agent": "브림스톤",
+     "agent_icon": "https://media.valorant-api.com/agents/9f0d8ba9-4140-b941-57d3-a7ad57c6b417/displayicon.png",
+     "k": 18,
+     "d": 28,
+     "a": 8,
+     "acs": 6269,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "바나나를먹으면나한테바나나",
+     "tag": "바나나우유",
+     "team": "6f82a8bd-695b-5698-b1bd-3696bd0c6cfd",
+     "agent": "게코",
+     "agent_icon": "https://media.valorant-api.com/agents/e370fa57-4757-3604-3648-499e1f642d3f/displayicon.png",
+     "k": 15,
+     "d": 28,
+     "a": 3,
+     "acs": 4697,
+     "rank": {
+      "tier": 7,
+      "name": "브론즈 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/7/smallicon.png",
+      "color": "#a5855d",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "TFA Schibelom",
+     "tag": "00000",
+     "team": "9b0d7be8-be81-5c1b-9662-bdc9ca1d68c2",
+     "agent": "데드록",
+     "agent_icon": "https://media.valorant-api.com/agents/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235/displayicon.png",
+     "k": 12,
+     "d": 18,
+     "a": 5,
+     "acs": 3608,
+     "rank": {
+      "tier": 18,
+      "name": "다이아몬드 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/18/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "와 이거 말안되네",
+     "tag": "말안되네",
+     "team": "f290eb13-eca3-52b8-a18c-f37b24119175",
+     "agent": "웨이레이",
+     "agent_icon": "https://media.valorant-api.com/agents/df1cb487-4902-002e-5c17-d28e83e78588/displayicon.png",
+     "k": 5,
+     "d": 5,
+     "a": 2,
+     "acs": 1580,
+     "rank": {
+      "tier": 24,
+      "name": "불멸 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/smallicon.png",
+      "color": "#bb3d65",
+      "src": "history"
+     },
+     "me": false
+    }
+   ]
+  },
+  {
+   "id": "f5367a5b-fdfa-4bcb-9878-1754719a162d",
+   "start": 1797159924723,
+   "length_min": 10,
+   "queue": "신속플레이",
+   "map": "아이스박스",
+   "map_img": "https://media.valorant-api.com/maps/e2ad5c54-4114-a870-9641-8ea21279579a/listviewicon.png",
+   "result": "승",
+   "score": "5:1",
+   "agent": "제트",
+   "agent_icon": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png",
+   "k": 17,
+   "d": 3,
+   "a": 2,
+   "acs": 832,
+   "rank": {
+    "tier": 19,
+    "name": "다이아몬드 2",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+    "color": "#b489c4",
+    "src": "history"
+   },
+   "players": [
+    {
+     "name": "윤건이따까리빵셔틀",
+     "tag": "윤건아미안",
+     "team": "Red",
+     "agent": "제트",
+     "agent_icon": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png",
+     "k": 17,
+     "d": 3,
+     "a": 2,
+     "acs": 832,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": true
+    },
+    {
+     "name": "오이냉국",
+     "tag": "오이불호",
+     "team": "Red",
+     "agent": "피닉스",
+     "agent_icon": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png",
+     "k": 5,
+     "d": 4,
+     "a": 1,
+     "acs": 223,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "ParkJonees",
+     "tag": "0607",
+     "team": "Red",
+     "agent": "네온",
+     "agent_icon": "https://media.valorant-api.com/agents/bb2a4828-46eb-8cd1-e765-15848195d751/displayicon.png",
+     "k": 4,
+     "d": 6,
+     "a": 2,
+     "acs": 171,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "달에함께가지못해미안해",
+     "tag": "660",
+     "team": "Red",
+     "agent": "레이나",
+     "agent_icon": "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png",
+     "k": 2,
+     "d": 5,
+     "a": 1,
+     "acs": 84,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "RYZE0027",
+     "tag": "6881",
+     "team": "Red",
+     "agent": "요루",
+     "agent_icon": "https://media.valorant-api.com/agents/7f94d92c-4234-0a36-9646-3a87eb8b5c89/displayicon.png",
+     "k": 1,
+     "d": 5,
+     "a": 1,
+     "acs": 37,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "멍청한 여우",
+     "tag": "먀아옥",
+     "team": "Blue",
+     "agent": "허시",
+     "agent_icon": "https://media.valorant-api.com/agents/ddd5a15c-4fbe-42fa-3789-11a55ca5ee04/displayicon.png",
+     "k": 9,
+     "d": 6,
+     "a": 1,
+     "acs": 434,
+     "rank": {
+      "tier": 13,
+      "name": "골드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/13/smallicon.png",
+      "color": "#eccf56",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "포근한 도롱뇽",
+     "tag": "먀아옥",
+     "team": "Blue",
+     "agent": "소바",
+     "agent_icon": "https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/displayicon.png",
+     "k": 5,
+     "d": 6,
+     "a": 2,
+     "acs": 243,
+     "rank": {
+      "tier": 6,
+      "name": "브론즈 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/6/smallicon.png",
+      "color": "#a5855d",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "꼬질한 고양이",
+     "tag": "먀아옥",
+     "team": "Blue",
+     "agent": "세이지",
+     "agent_icon": "https://media.valorant-api.com/agents/569fdd95-4d10-43ab-ca70-79becc718b46/displayicon.png",
+     "k": 4,
+     "d": 6,
+     "a": 0,
+     "acs": 168,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "교활한 토끼",
+     "tag": "먀아옥",
+     "team": "Blue",
+     "agent": "클로브",
+     "agent_icon": "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/displayicon.png",
+     "k": 3,
+     "d": 6,
+     "a": 1,
+     "acs": 115,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "뉴비입니다",
+     "tag": "잘부탁해요",
+     "team": "Blue",
+     "agent": "제트",
+     "agent_icon": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png",
+     "k": 2,
+     "d": 5,
+     "a": 1,
+     "acs": 80,
+     "rank": null,
+     "me": false
+    }
+   ]
+  },
+  {
+   "id": "3ce33969-447c-4c7b-9050-f68949db4411",
+   "start": 1797159153923,
+   "length_min": 8,
+   "queue": "데스매치",
+   "map": "코로드",
+   "map_img": "https://media.valorant-api.com/maps/1c18ab1f-420d-0d8b-71d0-77ad3c439115/listviewicon.png",
+   "result": "승",
+   "score": "",
+   "agent": "사이퍼",
+   "agent_icon": "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/displayicon.png",
+   "k": 40,
+   "d": 21,
+   "a": 2,
+   "acs": 11954,
+   "rank": {
+    "tier": 19,
+    "name": "다이아몬드 2",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+    "color": "#b489c4",
+    "src": "history"
+   },
+   "players": [
+    {
+     "name": "윤건이따까리빵셔틀",
+     "tag": "윤건아미안",
+     "team": "f58ece5f-1071-573b-85e5-f0e87dfbc1b2",
+     "agent": "사이퍼",
+     "agent_icon": "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/displayicon.png",
+     "k": 40,
+     "d": 21,
+     "a": 2,
+     "acs": 11954,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": true
+    },
+    {
+     "name": "제트가 제일 좋은 계정",
+     "tag": "jett",
+     "team": "83b6a7d5-b692-5237-9193-44ab83b5be92",
+     "agent": "클로브",
+     "agent_icon": "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/displayicon.png",
+     "k": 28,
+     "d": 20,
+     "a": 2,
+     "acs": 8356,
+     "rank": {
+      "tier": 17,
+      "name": "플래티넘 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/17/smallicon.png",
+      "color": "#59a9b6",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "stay with me",
+     "tag": "Lifk",
+     "team": "5475c138-e393-5354-83db-8ded3df63146",
+     "agent": "웨이레이",
+     "agent_icon": "https://media.valorant-api.com/agents/df1cb487-4902-002e-5c17-d28e83e78588/displayicon.png",
+     "k": 26,
+     "d": 24,
+     "a": 4,
+     "acs": 7957,
+     "rank": {
+      "tier": 11,
+      "name": "실버 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/11/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "4블너스",
+     "tag": "KR1",
+     "team": "7523f4b4-cb85-5625-acd0-d7382c65bcf9",
+     "agent": "소바",
+     "agent_icon": "https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/displayicon.png",
+     "k": 25,
+     "d": 27,
+     "a": 4,
+     "acs": 7468,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "술먹는 기린",
+     "tag": "1119",
+     "team": "e9bc2f93-f943-59ea-a328-c3f60a6e863a",
+     "agent": "페이드",
+     "agent_icon": "https://media.valorant-api.com/agents/dade69b4-4f5a-8528-247b-219e5a1facd6/displayicon.png",
+     "k": 20,
+     "d": 19,
+     "a": 3,
+     "acs": 6329,
+     "rank": {
+      "tier": 18,
+      "name": "다이아몬드 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/18/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "나블링블링",
+     "tag": "0307",
+     "team": "1e4b02b8-a99f-5ea0-ab17-6eee4b73bb48",
+     "agent": "하버",
+     "agent_icon": "https://media.valorant-api.com/agents/95b78ed7-4637-86d9-7e41-71ba8c293152/displayicon.png",
+     "k": 21,
+     "d": 15,
+     "a": 0,
+     "acs": 6309,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "겁먹은 돌격대",
+     "tag": "1972",
+     "team": "32ab84bf-918e-51ad-bd72-582390fcc478",
+     "agent": "스카이",
+     "agent_icon": "https://media.valorant-api.com/agents/6f2a04ca-43e0-be17-7f36-b3908627744d/displayicon.png",
+     "k": 16,
+     "d": 21,
+     "a": 6,
+     "acs": 5399,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "s7u",
+     "tag": "1111",
+     "team": "04d42336-441e-5919-a872-86614fd76215",
+     "agent": "레이즈",
+     "agent_icon": "https://media.valorant-api.com/agents/f94c3b30-42be-e959-889c-5aa313dba261/displayicon.png",
+     "k": 17,
+     "d": 9,
+     "a": 3,
+     "acs": 5300,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "wlsdlstkeocjsaud",
+     "tag": "2631",
+     "team": "3009a55d-97ae-5b4a-ab3b-247601939196",
+     "agent": "피닉스",
+     "agent_icon": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png",
+     "k": 14,
+     "d": 20,
+     "a": 8,
+     "acs": 4577,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "에이스못하는애에이스못하는애",
+     "tag": "몰라몰라",
+     "team": "7d30b869-3159-5c91-8866-9255b1b0e161",
+     "agent": "테호",
+     "agent_icon": "https://media.valorant-api.com/agents/b444168c-4e35-8076-db47-ef9bf368f384/displayicon.png",
+     "k": 9,
+     "d": 28,
+     "a": 2,
+     "acs": 2811,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "돌잡이때 팬텀잡음",
+     "tag": "1234",
+     "team": "9ddb0b0e-04be-5f64-889c-6599686ba3eb",
+     "agent": "제트",
+     "agent_icon": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png",
+     "k": 0,
+     "d": 10,
+     "a": 0,
+     "acs": 40,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "배고파",
+     "tag": "사실아님",
+     "team": "8cc0db0d-1626-52f6-acc3-139877f2693b",
+     "agent": "오멘",
+     "agent_icon": "https://media.valorant-api.com/agents/8e253930-4c05-31dd-1b6c-968525494517/displayicon.png",
+     "k": 0,
+     "d": 2,
+     "a": 0,
+     "acs": 0,
+     "rank": null,
+     "me": false
+    }
+   ]
+  },
+  {
+   "id": "1000d919-0cf4-40d4-a01d-090a651ce8a5",
+   "start": 1797158619945,
+   "length_min": 7,
+   "queue": "데스매치",
+   "map": "바인드",
+   "map_img": "https://media.valorant-api.com/maps/2c9d57ec-4431-9c5e-2939-8f9ef6dd5cba/listviewicon.png",
+   "result": "패",
+   "score": "",
+   "agent": "웨이레이",
+   "agent_icon": "https://media.valorant-api.com/agents/df1cb487-4902-002e-5c17-d28e83e78588/displayicon.png",
+   "k": 33,
+   "d": 24,
+   "a": 11,
+   "acs": 10086,
+   "rank": {
+    "tier": 19,
+    "name": "다이아몬드 2",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+    "color": "#b489c4",
+    "src": "history"
+   },
+   "players": [
+    {
+     "name": "윤건이따까리빵셔틀",
+     "tag": "윤건아미안",
+     "team": "f58ece5f-1071-573b-85e5-f0e87dfbc1b2",
+     "agent": "웨이레이",
+     "agent_icon": "https://media.valorant-api.com/agents/df1cb487-4902-002e-5c17-d28e83e78588/displayicon.png",
+     "k": 33,
+     "d": 24,
+     "a": 11,
+     "acs": 10086,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": true
+    },
+    {
+     "name": "긍정적인 마인드",
+     "tag": "pns",
+     "team": "69b64994-2469-5333-a9ed-35bb9b69b4d5",
+     "agent": "허시",
+     "agent_icon": "https://media.valorant-api.com/agents/ddd5a15c-4fbe-42fa-3789-11a55ca5ee04/displayicon.png",
+     "k": 40,
+     "d": 24,
+     "a": 10,
+     "acs": 12291,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "이빨사이낀치즈피자오븐스파게티",
+     "tag": "뜨리뿌띠",
+     "team": "be0c4157-457d-52bb-87f3-6c85e7a7013c",
+     "agent": "바이스",
+     "agent_icon": "https://media.valorant-api.com/agents/efba5359-4016-a1e5-7626-b1ae76895940/displayicon.png",
+     "k": 34,
+     "d": 24,
+     "a": 6,
+     "acs": 10193,
+     "rank": {
+      "tier": 23,
+      "name": "초월자 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/23/smallicon.png",
+      "color": "#6ae2af",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "1N VANDAL1SM",
+     "tag": "N Y W",
+     "team": "10b9d56d-3400-57dd-ba4a-7210009c1fa8",
+     "agent": "믹스",
+     "agent_icon": "https://media.valorant-api.com/agents/7c8a4701-4de6-9355-b254-e09bc2a34b72/displayicon.png",
+     "k": 30,
+     "d": 20,
+     "a": 2,
+     "acs": 9164,
+     "rank": {
+      "tier": 20,
+      "name": "다이아몬드 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/20/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "fallinginl0vey0u",
+     "tag": "iLuvU",
+     "team": "ea904ee9-cc44-5b04-9356-0591f11c3ee9",
+     "agent": "피닉스",
+     "agent_icon": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png",
+     "k": 25,
+     "d": 19,
+     "a": 4,
+     "acs": 7661,
+     "rank": {
+      "tier": 24,
+      "name": "불멸 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/smallicon.png",
+      "color": "#bb3d65",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "Archer",
+     "tag": "Faker",
+     "team": "e905b7f6-c6eb-51c8-8b71-db0df0b4d66b",
+     "agent": "네온",
+     "agent_icon": "https://media.valorant-api.com/agents/bb2a4828-46eb-8cd1-e765-15848195d751/displayicon.png",
+     "k": 22,
+     "d": 26,
+     "a": 8,
+     "acs": 6853,
+     "rank": {
+      "tier": 24,
+      "name": "불멸 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/smallicon.png",
+      "color": "#bb3d65",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "어묵좋아",
+     "tag": "0819",
+     "team": "a9e228ee-8406-5110-a7f3-75d54919236b",
+     "agent": "세이지",
+     "agent_icon": "https://media.valorant-api.com/agents/569fdd95-4d10-43ab-ca70-79becc718b46/displayicon.png",
+     "k": 19,
+     "d": 25,
+     "a": 9,
+     "acs": 6227,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "Reion",
+     "tag": "2222",
+     "team": "7ab7d543-4d3b-587b-a8e6-dfcadfe65361",
+     "agent": "비토",
+     "agent_icon": "https://media.valorant-api.com/agents/92eeef5d-43b5-1d4a-8d03-b3927a09034b/displayicon.png",
+     "k": 19,
+     "d": 31,
+     "a": 6,
+     "acs": 5757,
+     "rank": {
+      "tier": 15,
+      "name": "플래티넘 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/smallicon.png",
+      "color": "#59a9b6",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "초코마카롱",
+     "tag": "88594",
+     "team": "458a357a-ef8e-5d55-9943-8e54cb9ca584",
+     "agent": "제트",
+     "agent_icon": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png",
+     "k": 18,
+     "d": 25,
+     "a": 3,
+     "acs": 5438,
+     "rank": {
+      "tier": 13,
+      "name": "골드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/13/smallicon.png",
+      "color": "#eccf56",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "블랭크",
+     "tag": "space",
+     "team": "be47b8b5-d78c-58b6-a1d8-7ffc463e1a7c",
+     "agent": "케이/오",
+     "agent_icon": "https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/displayicon.png",
+     "k": 16,
+     "d": 28,
+     "a": 7,
+     "acs": 5056,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "Yangsan",
+     "tag": "9545",
+     "team": "f992180d-6f6f-555b-af69-bb4178099791",
+     "agent": "소바",
+     "agent_icon": "https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/displayicon.png",
+     "k": 15,
+     "d": 22,
+     "a": 6,
+     "acs": 4993,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "chijeu",
+     "tag": "12345",
+     "team": "f7a9f392-5a75-5747-b6ba-e20fbc88bf63",
+     "agent": "킬조이",
+     "agent_icon": "https://media.valorant-api.com/agents/1e58de9c-4950-5125-93e9-a0aee9f98746/displayicon.png",
+     "k": 9,
+     "d": 12,
+     "a": 2,
+     "acs": 2968,
+     "rank": {
+      "tier": 14,
+      "name": "골드 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/14/smallicon.png",
+      "color": "#eccf56",
+      "src": "history"
+     },
+     "me": false
+    }
+   ]
+  },
+  {
+   "id": "e903b88f-5449-4ac5-a3ba-ef628977c7b5",
+   "start": 1795273288399,
+   "length_min": 35,
+   "queue": "일반전",
+   "map": "아이스박스",
+   "map_img": "https://media.valorant-api.com/maps/e2ad5c54-4114-a870-9641-8ea21279579a/listviewicon.png",
+   "result": "승",
+   "score": "13:9",
+   "agent": "아이소",
+   "agent_icon": "https://media.valorant-api.com/agents/0e38b510-41a8-5780-5e8f-568b2a4f2d6c/displayicon.png",
+   "k": 14,
+   "d": 12,
+   "a": 6,
+   "acs": 189,
+   "rank": {
+    "tier": 19,
+    "name": "다이아몬드 2",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+    "color": "#b489c4",
+    "src": "history"
+   },
+   "players": [
+    {
+     "name": "KIS3",
+     "tag": "1111",
+     "team": "Blue",
+     "agent": "피닉스",
+     "agent_icon": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png",
+     "k": 40,
+     "d": 13,
+     "a": 7,
+     "acs": 530,
+     "rank": {
+      "tier": 24,
+      "name": "불멸 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/smallicon.png",
+      "color": "#bb3d65",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "Yanolja",
+     "tag": "여기어때",
+     "team": "Blue",
+     "agent": "체임버",
+     "agent_icon": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png",
+     "k": 16,
+     "d": 14,
+     "a": 5,
+     "acs": 200,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "윤건이따까리빵셔틀",
+     "tag": "윤건아미안",
+     "team": "Blue",
+     "agent": "아이소",
+     "agent_icon": "https://media.valorant-api.com/agents/0e38b510-41a8-5780-5e8f-568b2a4f2d6c/displayicon.png",
+     "k": 14,
+     "d": 12,
+     "a": 6,
+     "acs": 189,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": true
+    },
+    {
+     "name": "자판기",
+     "tag": "12345",
+     "team": "Blue",
+     "agent": "브림스톤",
+     "agent_icon": "https://media.valorant-api.com/agents/9f0d8ba9-4140-b941-57d3-a7ad57c6b417/displayicon.png",
+     "k": 15,
+     "d": 13,
+     "a": 5,
+     "acs": 165,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "임계수",
+     "tag": "6974",
+     "team": "Blue",
+     "agent": "레이나",
+     "agent_icon": "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png",
+     "k": 6,
+     "d": 14,
+     "a": 3,
+     "acs": 85,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "불의돌만진이브이",
+     "tag": "KR1",
+     "team": "Red",
+     "agent": "바이퍼",
+     "agent_icon": "https://media.valorant-api.com/agents/707eab51-4836-f488-046a-cda6bf494859/displayicon.png",
+     "k": 17,
+     "d": 15,
+     "a": 3,
+     "acs": 230,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "임버네 분식집",
+     "tag": "3000원",
+     "team": "Red",
+     "agent": "제트",
+     "agent_icon": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png",
+     "k": 14,
+     "d": 18,
+     "a": 6,
+     "acs": 194,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "설윤아씨",
+     "tag": "nswer",
+     "team": "Red",
+     "agent": "케이/오",
+     "agent_icon": "https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/displayicon.png",
+     "k": 12,
+     "d": 20,
+     "a": 6,
+     "acs": 172,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "낭만부엉이",
+     "tag": "개과천선",
+     "team": "Red",
+     "agent": "레이나",
+     "agent_icon": "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png",
+     "k": 13,
+     "d": 19,
+     "a": 5,
+     "acs": 170,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "고기먹다걸린스님",
+     "tag": "8225",
+     "team": "Red",
+     "agent": "체임버",
+     "agent_icon": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png",
+     "k": 10,
+     "d": 19,
+     "a": 2,
+     "acs": 133,
+     "rank": {
+      "tier": 7,
+      "name": "브론즈 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/7/smallicon.png",
+      "color": "#a5855d",
+      "src": "history"
+     },
+     "me": false
+    }
+   ]
+  },
+  {
+   "id": "b88b6a5d-c290-484f-bc4b-c0c8cc41591f",
+   "start": 1795203316701,
+   "length_min": 29,
+   "queue": "일반전",
+   "map": "바인드",
+   "map_img": "https://media.valorant-api.com/maps/2c9d57ec-4431-9c5e-2939-8f9ef6dd5cba/listviewicon.png",
+   "result": "승",
+   "score": "13:7",
+   "agent": "레이나",
+   "agent_icon": "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png",
+   "k": 12,
+   "d": 17,
+   "a": 5,
+   "acs": 189,
+   "rank": {
+    "tier": 19,
+    "name": "다이아몬드 2",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+    "color": "#b489c4",
+    "src": "history"
+   },
+   "players": [
+    {
+     "name": "KIS3",
+     "tag": "1111",
+     "team": "Red",
+     "agent": "허시",
+     "agent_icon": "https://media.valorant-api.com/agents/ddd5a15c-4fbe-42fa-3789-11a55ca5ee04/displayicon.png",
+     "k": 23,
+     "d": 14,
+     "a": 2,
+     "acs": 306,
+     "rank": {
+      "tier": 24,
+      "name": "불멸 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/smallicon.png",
+      "color": "#bb3d65",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "언성을 높이지 마라",
+     "tag": "격이다르다",
+     "team": "Red",
+     "agent": "체임버",
+     "agent_icon": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png",
+     "k": 18,
+     "d": 13,
+     "a": 5,
+     "acs": 272,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "STL Coda",
+     "tag": "Mary",
+     "team": "Red",
+     "agent": "클로브",
+     "agent_icon": "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/displayicon.png",
+     "k": 16,
+     "d": 11,
+     "a": 5,
+     "acs": 204,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "윤건이따까리빵셔틀",
+     "tag": "윤건아미안",
+     "team": "Red",
+     "agent": "레이나",
+     "agent_icon": "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png",
+     "k": 12,
+     "d": 17,
+     "a": 5,
+     "acs": 189,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": true
+    },
+    {
+     "name": "수 아",
+     "tag": "12일",
+     "team": "Red",
+     "agent": "스카이",
+     "agent_icon": "https://media.valorant-api.com/agents/6f2a04ca-43e0-be17-7f36-b3908627744d/displayicon.png",
+     "k": 14,
+     "d": 9,
+     "a": 2,
+     "acs": 189,
+     "rank": {
+      "tier": 20,
+      "name": "다이아몬드 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/20/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "FUT aspas",
+     "tag": "naxy",
+     "team": "Blue",
+     "agent": "네온",
+     "agent_icon": "https://media.valorant-api.com/agents/bb2a4828-46eb-8cd1-e765-15848195d751/displayicon.png",
+     "k": 20,
+     "d": 17,
+     "a": 2,
+     "acs": 293,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "Lovely0u0",
+     "tag": "Love",
+     "team": "Blue",
+     "agent": "제트",
+     "agent_icon": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png",
+     "k": 14,
+     "d": 16,
+     "a": 1,
+     "acs": 200,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "那些烟幕是残废",
+     "tag": "404",
+     "team": "Blue",
+     "agent": "체임버",
+     "agent_icon": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png",
+     "k": 12,
+     "d": 16,
+     "a": 4,
+     "acs": 177,
+     "rank": {
+      "tier": 15,
+      "name": "플래티넘 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/smallicon.png",
+      "color": "#59a9b6",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "FUT yetujey",
+     "tag": "SOO",
+     "team": "Blue",
+     "agent": "세이지",
+     "agent_icon": "https://media.valorant-api.com/agents/569fdd95-4d10-43ab-ca70-79becc718b46/displayicon.png",
+     "k": 10,
+     "d": 16,
+     "a": 4,
+     "acs": 158,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "태 산",
+     "tag": "000",
+     "team": "Blue",
+     "agent": "게코",
+     "agent_icon": "https://media.valorant-api.com/agents/e370fa57-4757-3604-3648-499e1f642d3f/displayicon.png",
+     "k": 8,
+     "d": 18,
+     "a": 5,
+     "acs": 134,
+     "rank": null,
+     "me": false
+    }
+   ]
+  },
+  {
+   "id": "fb1452b1-32d6-483c-b183-15cccc33e838",
+   "start": 1794743064391,
+   "length_min": 7,
+   "queue": "데스매치",
+   "map": "헤이븐",
+   "map_img": "https://media.valorant-api.com/maps/2bee0dc9-4ffe-519b-1cbd-7fbe763a6047/listviewicon.png",
+   "result": "승",
+   "score": "",
+   "agent": "사이퍼",
+   "agent_icon": "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/displayicon.png",
+   "k": 40,
+   "d": 31,
+   "a": 12,
+   "acs": 12294,
+   "rank": {
+    "tier": 19,
+    "name": "다이아몬드 2",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+    "color": "#b489c4",
+    "src": "history"
+   },
+   "players": [
+    {
+     "name": "윤건이따까리빵셔틀",
+     "tag": "윤건아미안",
+     "team": "f58ece5f-1071-573b-85e5-f0e87dfbc1b2",
+     "agent": "사이퍼",
+     "agent_icon": "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/displayicon.png",
+     "k": 40,
+     "d": 31,
+     "a": 12,
+     "acs": 12294,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": true
+    },
+    {
+     "name": "Duelist",
+     "tag": "8578",
+     "team": "b4c1fd74-fbba-5745-8e60-0e8b5c245419",
+     "agent": "아이소",
+     "agent_icon": "https://media.valorant-api.com/agents/0e38b510-41a8-5780-5e8f-568b2a4f2d6c/displayicon.png",
+     "k": 36,
+     "d": 30,
+     "a": 9,
+     "acs": 11411,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "percosetik",
+     "tag": "5445",
+     "team": "70ab4ba6-f558-553c-9473-de395d174ef6",
+     "agent": "체임버",
+     "agent_icon": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png",
+     "k": 37,
+     "d": 31,
+     "a": 6,
+     "acs": 11215,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "설효림",
+     "tag": "2030",
+     "team": "f89eab52-b9cc-5e27-9041-613b4eddc744",
+     "agent": "피닉스",
+     "agent_icon": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png",
+     "k": 36,
+     "d": 34,
+     "a": 5,
+     "acs": 10840,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "OHW",
+     "tag": "HYN",
+     "team": "decc6f46-8968-5eec-a7c7-50338ae39c8c",
+     "agent": "데드록",
+     "agent_icon": "https://media.valorant-api.com/agents/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235/displayicon.png",
+     "k": 32,
+     "d": 19,
+     "a": 4,
+     "acs": 9598,
+     "rank": {
+      "tier": 17,
+      "name": "플래티넘 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/17/smallicon.png",
+      "color": "#59a9b6",
+      "src": "history"
+     },
+     "me": false
+    },
+    {
+     "name": "ASIAN KUNG FU",
+     "tag": "아지캉",
+     "team": "a0e03224-a2bd-523c-9324-3c2fdd25d832",
+     "agent": "오멘",
+     "agent_icon": "https://media.valorant-api.com/agents/8e253930-4c05-31dd-1b6c-968525494517/displayicon.png",
+     "k": 28,
+     "d": 33,
+     "a": 9,
+     "acs": 8943,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "롤체만한다",
+     "tag": "롤체만",
+     "team": "12ae403c-3bc8-5225-9367-f23d52aa1988",
+     "agent": "레이즈",
+     "agent_icon": "https://media.valorant-api.com/agents/f94c3b30-42be-e959-889c-5aa313dba261/displayicon.png",
+     "k": 30,
+     "d": 24,
+     "a": 5,
+     "acs": 8908,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "October Archive",
+     "tag": "BOL4",
+     "team": "4d9463ed-8cef-558e-a2ea-f4003102777c",
+     "agent": "아스트라",
+     "agent_icon": "https://media.valorant-api.com/agents/41fb69c1-4189-7b37-f117-bcaf1e96f1bf/displayicon.png",
+     "k": 27,
+     "d": 28,
+     "a": 8,
+     "acs": 8518,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "한 sin",
+     "tag": "KR1",
+     "team": "64759aa8-0028-5fe6-9b35-db69961784fc",
+     "agent": "믹스",
+     "agent_icon": "https://media.valorant-api.com/agents/7c8a4701-4de6-9355-b254-e09bc2a34b72/displayicon.png",
+     "k": 21,
+     "d": 23,
+     "a": 8,
+     "acs": 6847,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "PJH",
+     "tag": "KR12",
+     "team": "dbafbd1a-b7f3-592a-bdf3-1c8a239a9f0c",
+     "agent": "페이드",
+     "agent_icon": "https://media.valorant-api.com/agents/dade69b4-4f5a-8528-247b-219e5a1facd6/displayicon.png",
+     "k": 17,
+     "d": 21,
+     "a": 4,
+     "acs": 5128,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "훈이인데요",
+     "tag": "훈이a",
+     "team": "28939faa-98ef-59c0-9ddc-8319db252c64",
+     "agent": "스카이",
+     "agent_icon": "https://media.valorant-api.com/agents/6f2a04ca-43e0-be17-7f36-b3908627744d/displayicon.png",
+     "k": 15,
+     "d": 35,
+     "a": 5,
+     "acs": 4393,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "cu1412",
+     "tag": "1412",
+     "team": "c359aa90-91c9-568e-a924-57e9a327a248",
+     "agent": "레이나",
+     "agent_icon": "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png",
+     "k": 12,
+     "d": 22,
+     "a": 6,
+     "acs": 3622,
+     "rank": {
+      "tier": 18,
+      "name": "다이아몬드 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/18/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
+     "me": false
+    }
+   ]
+  }
+ ],
+ "error": null
+}
