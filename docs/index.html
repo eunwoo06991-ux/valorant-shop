@@ -335,13 +335,13 @@ async function readData(name) {
 }
 
 async function loadCatalog() {
-  const cached = JSON.parse(localStorage.getItem("catalog4") || "null");
+  const cached = JSON.parse(localStorage.getItem("catalog5") || "null");
   if (cached && Date.now() - cached.at < 3 * 864e5) return cached.data;
-  const [skinsR, tiersR, contracts, bundles, buddies, cards] = await Promise.all([
+  const [skinsR, tiersR, contracts, bundles, buddies, cards, sprays, flexes] = await Promise.all([
     fetch("https://valorant-api.com/v1/weapons?language=ko-KR"),
     fetch("https://valorant-api.com/v1/contenttiers?language=ko-KR"),
     fetch("https://valorant-api.com/v1/contracts").then((r) => r.ok ? r.json() : null).catch(() => null),
-    ...["bundles", "buddies", "playercards"].map((k) => fetch(`https://valorant-api.com/v1/${k}?language=ko-KR`).then((r) => r.ok ? r.json() : null).catch(() => null)),
+    ...["bundles", "buddies", "playercards", "sprays", "flex"].map((k) => fetch(`https://valorant-api.com/v1/${k}?language=ko-KR`).then((r) => r.ok ? r.json() : null).catch(() => null)),
   ]);
   // 배틀패스·에이전트 계약 보상은 상점에서 안 파는 스킨이라 VP 가격 대신 얻는 방법을 보여줘요
   const reward = {};
@@ -356,8 +356,8 @@ async function loadCatalog() {
     color: "#" + (t.highlightColor || "ffffffff").slice(0, 6), dev: t.devName, name: t.displayName,
   }]));
   const data = [], extras = [];
-  for (const [kind, res] of [["buddy", buddies], ["card", cards]]) for (const x of res?.data || [])
-    if (x.displayIcon && !/무작위|Random/i.test(x.displayName)) extras.push({ id: x.uuid.toLowerCase(), kind, name: x.displayName, theme: "", code: String(x.assetPath || "").split("/").at(-2) || "" });
+  for (const [kind, res] of [["buddy", buddies], ["card", cards], ["spray", sprays], ["flex", flexes]]) for (const x of res?.data || [])
+    if (x.displayIcon && !/무작위|Random|^없음$|_DisplayName/i.test(x.displayName)) extras.push({ id: x.uuid.toLowerCase(), kind, name: x.displayName.trim(), big: x.animationGif ? "animation.gif" : x.fullTransparentIcon ? "fulltransparenticon.png" : "", theme: "", code: String(x.assetPath || "").split("/").at(-2) || "" });
   for (const w of weapons) for (const s of w.skins) {
     if (!s.contentTierUuid || /표준|기본|Standard|Random/i.test(s.displayName)) continue;
     data.push({
@@ -372,8 +372,8 @@ async function loadCatalog() {
   linkBundles(data, bundles?.data || [], extras);
   const out = { skins: data, extras };
   try {
-    localStorage.removeItem("catalog"); localStorage.removeItem("catalog2"); localStorage.removeItem("catalog3");
-    if (contracts && bundles && buddies && cards) localStorage.setItem("catalog4", JSON.stringify({ at: Date.now(), data: out }));
+    localStorage.removeItem("catalog"); localStorage.removeItem("catalog2"); localStorage.removeItem("catalog3"); localStorage.removeItem("catalog4");
+    if (contracts && bundles && buddies && cards && sprays && flexes) localStorage.setItem("catalog5", JSON.stringify({ at: Date.now(), data: out }));
   } catch {}
   return out;
 }
@@ -393,17 +393,17 @@ function linkBundles(data, bundles, extras) {
     const top = same.filter((b) => same.every((o) => o.displayName.length <= b.displayName.length));
     if (top.length === 1) put(list, top[0]);
   }
-  // 총기 장식·플레이어 카드도 같은 방법으로: 코드명이 같은 세트 → 이름이 같으면서 아직 그 장식이 없는 세트가 하나뿐일 때
+  // 장식(총기 장식·플레이어 카드·스프레이·플렉스)도 같은 방법으로: 코드명이 같은 세트 → 이름이 같으면서 아직 그 장식이 없는 세트가 하나뿐일 때
   const setOf = {};
   for (const it of data) if (it.theme) setOf[norm(it.code)] ||= it.theme;
   for (const x of extras) x.theme = setOf[norm(x.code)] || "";
-  for (const kind of ["buddy", "card"]) {
+  for (const kind of Object.keys(EXTRA_NAME)) {
     const has = new Set(extras.filter((x) => x.kind === kind && x.theme).map((x) => x.theme));
     const free = {};
     for (const [t, list] of Object.entries(sets)) if (!has.has(t)) (free[setName(list)] ||= []).push(t);
     for (const x of extras) {
       if (x.kind !== kind || x.theme) continue;
-      const t = free[x.name.replace(/ (총기 장식|카드)$/, "")];
+      const t = free[x.name.replace(/ (총기 장식|카드|스프레이|플렉스)$/, "")];
       if (t?.length === 1) x.theme = t[0];
     }
   }
@@ -422,14 +422,14 @@ function buildSets() {
   state.sets = Object.keys(by).map((id) => ({ id, name: setName(by[id]), bundle: by[id][0].bundle, skins: sameSet(id), extras: state.extras.filter((x) => x.theme === id) }))
     .sort((a, b) => !a.bundle - !b.bundle || a.name.localeCompare(b.name, "ko"));
 }
-const EXTRA_NAME = { buddy: "총기 장식", card: "플레이어 카드" };
-const extraArt = (x, art) => `https://media.valorant-api.com/${x.kind === "card" ? "playercards" : "buddies"}/${x.id}/${art || "displayicon"}.png`;
+const EXTRA_NAME = { buddy: "총기 장식", card: "플레이어 카드", spray: "스프레이", flex: "플렉스" };
+const extraArt = (x, art) => `https://media.valorant-api.com/${{ buddy: "buddies", card: "playercards", spray: "sprays", flex: "flex" }[x.kind]}/${x.id}/${art || "displayicon.png"}`;
 function extraCard(x) {
   return `<div class="card extra" data-extra="${esc(x.id)}"><img loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${extraArt(x)}" alt=""><div class="name">${esc(x.name)}</div><div class="meta">${EXTRA_NAME[x.kind]}</div></div>`;
 }
 function setCard(s) {
   const src = s.bundle?.img || s.skins[0].icon, count = (k) => s.extras.filter((x) => x.kind === k).length;
-  const meta = [s.skins.map((it) => it.weapon).join(", "), ...["buddy", "card"].filter(count).map((k) => EXTRA_NAME[k])].join(" · ");
+  const meta = [s.skins.map((it) => it.weapon).join(", "), ...Object.keys(EXTRA_NAME).filter(count).map((k) => EXTRA_NAME[k])].join(" · ");
   return `<div class="card setcard" data-set="${esc(s.id)}" style="--tier:${esc(s.skins[0].tier_color)}"><img class="bimg ${s.bundle ? "" : "plain"}" loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(src)}" alt=""><div class="name">${esc(s.name)}</div><div class="meta">${esc(meta)}</div></div>`;
 }
 function sameSet(theme) {
@@ -626,7 +626,7 @@ function renderWish() {
 function renderFind() {
   const mode = state.find, q = $("#search").value.trim().toLowerCase();
   for (const b of document.querySelectorAll("#findModes button")) b.classList.toggle("on", b.dataset.find === mode);
-  $("#search").placeholder = { skin: "스킨 이름 검색 (예: 프라임, 약탈자, 리버)", set: "세트 이름 검색 (예: 프라임, 블랙스파이어)", extra: "총기 장식·플레이어 카드 이름 검색" }[mode];
+  $("#search").placeholder = { skin: "스킨 이름 검색 (예: 프라임, 약탈자, 리버)", set: "세트 이름 검색 (예: 프라임, 블랙스파이어)", extra: "장식 이름 검색 (예: 프라임, 챔피언스)" }[mode];
   $("#searchSort").parentElement.classList.toggle("hidden", mode !== "skin");
   $("#weaponChips").classList.toggle("hidden", mode === "set");
   const picked = mode === "skin" ? state.weapon : state.extraKind;
@@ -734,6 +734,12 @@ async function fetchSkin(id) {
   }
   return (detailCache[id] = (await r.json()).data);
 }
+const cineFrame = (c) => `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.id)}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+function cineButton(c, on) {
+  return `<div class="sub">🎞️ 시네마틱 (공식 트레일러)</div><div class="opts"><button class="opt ${on ? "on" : ""}" data-cine="1">▶ ${esc(c.ko || c.en || "번들")}${c.family ? ` 시리즈 트레일러${c.year ? ` (${c.year}년 영상)` : ""}` : c.kind === "promo" ? " 공식 소개 영상" : `${c.ver > 1 ? ` ${c.ver}.0` : ""} 시네마틱`}</button></div>`
+      + (c.family ? `<p class="help">이 스킨 버전만의 영상은 없어서, 같은 시리즈의 공식 트레일러를 보여줘요.</p>` : c.kind === "promo" ? `<p class="help">공식 트레일러는 없어서, 발로란트 공식 채널의 짧은 소개 영상을 보여줘요.</p>` : "")
+      + (on ? `<p class="help">영상이 안 나오면 <a href="https://www.youtube.com/watch?v=${encodeURIComponent(c.id)}" target="_blank" rel="noopener" style="color:var(--gold)">유튜브 앱에서 보기</a></p>` : "");
+}
 function renderDetail() {
   const d = dv.data, base = state.bySkin[dv.skin] || {};
   const wished = isWished(dv.skin), own = state.owned.includes(dv.skin);
@@ -742,7 +748,7 @@ function renderDetail() {
     const ch = d.chromas[dv.chroma] || {}, lv = d.levels[dv.level] || {};
     const videoUrl = dv.mode === "level" ? lv.streamedVideo : dv.mode === "chroma" ? ch.streamedVideo : null;
     const img = ch.fullRender || ch.displayIcon || lv.displayIcon || d.displayIcon || base.icon;
-    media = dv.mode === "cine" && dv.cine ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(dv.cine.id)}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+    media = dv.mode === "cine" && dv.cine ? cineFrame(dv.cine)
       : videoUrl ? `<video src="${esc(videoUrl)}" controls autoplay playsinline loop></video>`
       : img ? `<img referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(img)}" alt="">` : `<div style="color:var(--muted)">사진이 없어요</div>`;
     if (d.chromas.length > 1) opts += `<div class="sub">🎨 색상 (누르면 사진, ▶ 있으면 영상도)</div><div class="opts">` + d.chromas.map((c, i) =>
@@ -751,9 +757,7 @@ function renderDetail() {
     if (vids.length) opts += `<div class="sub">🎬 사용 영상 (업그레이드 단계별)</div><div class="opts">` + vids.map(([l, i]) =>
       `<button class="opt ${dv.mode === "level" && dv.level === i ? "on" : ""}" data-level="${i}">▶ ${i + 1}단계${l.levelItem ? " · " + esc(levelName(l.levelItem)) : ""}</button>`).join("") + `</div>`;
     else if (!d.chromas.some((c) => c.streamedVideo)) opts += `<p class="help">이 스킨은 업그레이드 영상이 없는 스킨이에요 (사진만 있어요).</p>`;
-    if (dv.cine) opts += `<div class="sub">🎞️ 시네마틱 (공식 트레일러)</div><div class="opts"><button class="opt ${dv.mode === "cine" ? "on" : ""}" data-cine="1">▶ ${esc(dv.cine.ko || dv.cine.en || "번들")}${dv.cine.family ? ` 시리즈 트레일러${dv.cine.year ? ` (${dv.cine.year}년 영상)` : ""}` : dv.cine.kind === "promo" ? " 공식 소개 영상" : `${dv.cine.ver > 1 ? ` ${dv.cine.ver}.0` : ""} 시네마틱`}</button></div>`
-      + (dv.cine.family ? `<p class="help">이 스킨 버전만의 영상은 없어서, 같은 시리즈의 공식 트레일러를 보여줘요.</p>` : dv.cine.kind === "promo" ? `<p class="help">공식 트레일러는 없어서, 발로란트 공식 채널의 짧은 소개 영상을 보여줘요.</p>` : "")
-      + (dv.mode === "cine" ? `<p class="help">영상이 안 나오면 <a href="https://www.youtube.com/watch?v=${encodeURIComponent(dv.cine.id)}" target="_blank" rel="noopener" style="color:var(--gold)">유튜브 앱에서 보기</a></p>` : "");
+    if (dv.cine) opts += cineButton(dv.cine, dv.mode === "cine");
   }
   const rowX = $("#sheet .setrow")?.scrollLeft || 0;
   $("#sheet").style.setProperty("--tier", base.tier_color || "#555");
@@ -780,15 +784,22 @@ function openSet(id) {
   const s = state.sets.find((x) => x.id === id);
   if (!s) return;
   const part = (kind) => { const l = s.extras.filter((x) => x.kind === kind); return l.length ? `<div class="section-title"><h2>${EXTRA_NAME[kind]}</h2><span>${l.length}개</span></div><div class="grid">${l.map(extraCard).join("")}</div>` : ""; };
-  openSheet(sheetHead(esc(s.name), `${s.bundle ? "번들" : "세트"} · 스킨 ${s.skins.length}개${s.extras.length ? ` · 장식 ${s.extras.length}개` : ""}`) + (s.bundle ? img(s.bundle.img, "bimg setbig") : "")
-    + `<div class="grid" style="margin-top:12px">${s.skins.map((it) => card(it, { price: false })).join("")}</div>` + part("buddy") + part("card"), s.skins[0].tier_color);
+  openSheet(sheetHead(esc(s.name), `${s.bundle ? "번들" : "세트"} · 스킨 ${s.skins.length}개${s.extras.length ? ` · 장식 ${s.extras.length}개` : ""}`) + `<div id="setMedia"></div>`
+    + `<div class="grid" style="margin-top:12px">${s.skins.map((it) => card(it, { price: false })).join("")}</div>` + Object.keys(EXTRA_NAME).map(part).join(""), s.skins[0].tier_color);
   dv.set = id;
+  const show = () => { dv.cine = s.skins.map((it) => cinematics.bundles[cinematics.skins[it.skin]]).find(Boolean) || null; renderSetMedia(); };
+  if (cinematics) show(); else { renderSetMedia(); loadCinematics().then(() => { if (dv.set === id) show(); }).catch(() => {}); }
+}
+// 번들 화면 위쪽: 번들 사진, 시네마틱이 있으면 버튼도 (누르면 사진 자리에서 재생, 다시 누르면 사진)
+function renderSetMedia() {
+  const s = state.sets.find((x) => x.id === dv.set), on = dv.mode === "cine" && !!dv.cine;
+  $("#setMedia").innerHTML = (on ? `<div class="media">${cineFrame(dv.cine)}</div>` : s.bundle ? img(s.bundle.img, "bimg setbig") : "") + (dv.cine ? cineButton(dv.cine, on) : "");
 }
 function openExtra(id) {
   const x = state.extras.find((e) => e.id === id);
   if (!x) return;
   const s = x.theme && state.sets.find((e) => e.id === x.theme);
-  openSheet(sheetHead(esc(x.name), EXTRA_NAME[x.kind]) + (x.kind === "card" ? img(extraArt(x, "largeart"), "art") + img(extraArt(x, "wideart"), "art") : img(extraArt(x), "art buddy"))
+  openSheet(sheetHead(esc(x.name), EXTRA_NAME[x.kind]) + (x.kind === "card" ? img(extraArt(x, "largeart.png"), "art") + img(extraArt(x, "wideart.png"), "art") : img(extraArt(x, x.big), "art buddy"))
     + (s ? `<div class="section-title"><h2>이 장식의 세트</h2></div><div class="grid">${setCard(s)}</div>` : ""));
   dv.extra = id;
 }
@@ -833,6 +844,7 @@ $("#modal").addEventListener("click", (e) => {
   const pl = e.target.closest("[data-player]"); if (pl) { closeDetail(); showTab("match"); $("#riotId").value = pl.dataset.player; return showMatches(pl.dataset.player); }
   const em = e.target.closest("[data-esmap]"); if (em) { const [k, id, i] = em.dataset.esmap.split(":"); return openEsMatch(k, id, +i); }
   const c = e.target.closest("[data-chroma]"); if (c && dv.data) { dv.chroma = +c.dataset.chroma; dv.mode = dv.data.chromas[dv.chroma].streamedVideo ? "chroma" : "img"; renderDetail(); }
+  if (e.target.closest("[data-cine]") && dv.cine && dv.set) { dv.mode = dv.mode === "cine" ? "img" : "cine"; renderSetMedia(); $("#sheet").scrollTop = 0; return; }
   if (e.target.closest("[data-cine]") && dv.cine) { dv.mode = "cine"; renderDetail(); return; }
   const l = e.target.closest("[data-level]"); if (l && dv.data) { dv.level = +l.dataset.level; dv.mode = "level"; renderDetail(); }
   if (e.target.closest("#detailWish")) { toggleWish(dv.skin); renderDetail(); toast("찜 목록 탭에서 '저장'을 눌러야 반영돼요"); }
@@ -840,7 +852,7 @@ $("#modal").addEventListener("click", (e) => {
 
 // ── 공통: 시트(아래에서 올라오는 창) 열기 ──
 function openSheet(html, color = "#555") {
-  dv.skin = dv.set = dv.extra = null;
+  dv.skin = dv.set = dv.extra = dv.cine = null; dv.mode = "img";
   $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden";
   if (history.state?.detail !== true) history.pushState({ detail: true }, "");
   $("#sheet").style.setProperty("--tier", color);
