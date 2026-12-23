@@ -12,7 +12,9 @@
 import json
 import os
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -45,6 +47,30 @@ def file_key(riot_id: str) -> str:
 def write(key: str, data: dict) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{key}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), "utf-8")
+
+
+def targets_file() -> Path:
+    """미리 전적을 찾아 둘 사람 명단 (저장소에는 안 올라가는 임시 파일)."""
+    return Path(os.environ.get("RUNNER_TEMP") or cs.ROOT / ".cache") / "prefetch.json"
+
+
+HIDDEN_FILE = cs.ROOT / ".cache" / "hidden.bin"
+
+
+def load_hidden() -> dict:
+    """지금 게임 창에서 이름을 숨기고 있던 사람 {경기 번호: [식별 번호]}. 전적에서도 이름을 안 보여줘요. (암호화해서 보관)"""
+    try:
+        return json.loads(cs._fernet().decrypt(HIDDEN_FILE.read_bytes()))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def add_hidden(match_id: str, subs: list) -> None:
+    data = load_hidden()
+    data.pop(match_id, None)
+    data[match_id] = subs
+    HIDDEN_FILE.parent.mkdir(parents=True, exist_ok=True)
+    HIDDEN_FILE.write_bytes(cs._fernet().encrypt(json.dumps(dict(list(data.items())[-200:])).encode()))
 
 
 def call(session, method, url, headers, **kw):
@@ -115,9 +141,10 @@ def find_puuid_by_henrik(session, name, tag):
     return None
 
 
-def summarize(detail, puuid, agents, maps, tiers, names=None, rank_at=None):
+def summarize(detail, puuid, agents, maps, tiers, names=None, rank_at=None, hidden=None):
     names = names or {}
     info = detail.get("matchInfo", {})
+    hide = set((hidden or {}).get(info.get("matchId"), [])) - {puuid}
     players = detail.get("players", [])
     teams = {t.get("teamId"): t for t in detail.get("teams") or []}
     me = next((p for p in players if p.get("subject") == puuid), None)
@@ -142,7 +169,9 @@ def summarize(detail, puuid, agents, maps, tiers, names=None, rank_at=None):
         st = p.get("stats") or {}
         ag = agents.get((p.get("characterId") or "").lower(), {})
         nm = names.get(p.get("subject"), {})
-        return {"name": p.get("gameName") or nm.get("name", ""), "tag": p.get("tagLine") or nm.get("tag", ""),
+        secret = p.get("subject") in hide
+        return {"name": "" if secret else p.get("gameName") or nm.get("name", ""),
+                "tag": "" if secret else p.get("tagLine") or nm.get("tag", ""), "hidden": secret,
                 "team": p.get("teamId"),
                 "agent": ag.get("name"), "agent_icon": ag.get("icon"),
                 "k": st.get("kills", 0), "d": st.get("deaths", 0), "a": st.get("assists", 0),
@@ -208,6 +237,12 @@ def main():
     agents, maps, tiers = load_meta(session)
 
     ids = json.loads(IDS_FILE.read_text("utf-8")) if IDS_FILE.exists() else {}
+    hidden = load_hidden()
+    if riot_id and norm_id(riot_id) not in ids:  # 미리 찾아 둔 사람이면 그 파일에 번호가 있어요
+        try:
+            ids[norm_id(riot_id)] = json.loads((OUT / f"{key}.json").read_text("utf-8"))["puuid"]
+        except Exception:  # noqa: BLE001
+            pass
 
     def history(puuid, n):
         r = call(session, "GET", f"{pd}/match-history/v1/history/{puuid}?startIndex=0&endIndex={n}", h)
@@ -216,11 +251,20 @@ def main():
             return None
         return r.json().get("History", [])
 
+    local = threading.local()
+
+    def tsession():
+        """여러 개를 동시에 불러오려고 작업마다 따로 연결을 써요 (라이엇 pd 서버는 토큰만 있으면 돼요)."""
+        if not hasattr(local, "s"):
+            local.s = requests.Session(impersonate="chrome")
+        return local.s
+
+    pool = ThreadPoolExecutor(max_workers=6)
     details_cache = {}
 
     def details(match_id):
         if match_id not in details_cache:
-            r = call(session, "GET", f"{pd}/match-details/v1/matches/{match_id}", h)
+            r = call(tsession(), "GET", f"{pd}/match-details/v1/matches/{match_id}", h)
             details_cache[match_id] = r.json() if r.ok else None
             if not r.ok:
                 print("경기 정보 실패:", match_id, r.status_code)
@@ -228,10 +272,10 @@ def main():
 
     name_cache = {}
 
-    def lookup_names(detail):
-        """라이엇이 경기 정보에서 닉네임을 빼고 줘서, 이름 서비스로 한 번에 물어봐요."""
-        subs = [p.get("subject") for p in (detail or {}).get("players", [])
-                if p.get("subject") and not p.get("gameName") and p.get("subject") not in name_cache]
+    def lookup_names(*dets):
+        """라이엇이 경기 정보에서 닉네임을 빼고 줘서, 이름 서비스로 한 번에 물어봐요 (여러 경기를 한꺼번에)."""
+        subs = list(dict.fromkeys(p.get("subject") for detail in dets for p in (detail or {}).get("players", [])
+                                  if p.get("subject") and not p.get("gameName") and p.get("subject") not in name_cache))
         if subs:
             try:
                 r = call(session, "PUT", f"{pd}/name-service/v2/players", h, json=subs)
@@ -245,14 +289,16 @@ def main():
 
     updates_cache = {}
 
+    def load_updates(sub):
+        r = call(tsession(), "GET", f"{pd}/mmr/v1/players/{sub}/competitiveupdates?startIndex=0&endIndex=20&queue=competitive", h)
+        if not r.ok:
+            print("경쟁전 기록 실패:", r.status_code)
+        return sub, (r.json().get("Matches") or []) if r.ok else None
+
     def rank_at(sub, start_ms):
         """경쟁전 기록(최근 20판)에서 이 경기 시작 전에 끝난 가장 최근 경쟁전의 티어. 모르면 None."""
         if sub not in updates_cache:
-            r = call(session, "GET", f"{pd}/mmr/v1/players/{sub}/competitiveupdates?startIndex=0&endIndex=20&queue=competitive", h)
-            updates_cache[sub] = (r.json().get("Matches") or []) if r.ok else None
-            if not r.ok:
-                print("경쟁전 기록 실패:", r.status_code)
-            time.sleep(0.3)
+            updates_cache[sub] = load_updates(sub)[1]
         ups = updates_cache[sub]
         if not ups or not start_ms:
             return None
@@ -263,9 +309,12 @@ def main():
             return None
         return None  # 20판보다 더 예전 경기라 알 수 없어요
 
-    def remember(detail):
-        nm = lookup_names(detail)
-        for p in (detail or {}).get("players", []):
+    def remember(*dets):
+        nm = lookup_names(*dets)
+        secret = {(d["matchInfo"].get("matchId"), s) for d in dets if d for s in hidden.get(d["matchInfo"].get("matchId"), [])}
+        for mid, p in ((d["matchInfo"].get("matchId"), q) for d in dets if d for q in d.get("players", [])):
+            if (mid, p.get("subject")) in secret:
+                continue
             name = p.get("gameName") or nm.get(p.get("subject"), {}).get("name")
             tag = p.get("tagLine") or nm.get(p.get("subject"), {}).get("tag")
             if name and tag and p.get("subject"):
@@ -297,15 +346,30 @@ def main():
         return
     matches = []
     display = riot_id
-    for hst in hist:
-        d = details(hst["MatchID"])
-        remember(d)
-        s = summarize(d, puuid, agents, maps, tiers, name_cache, rank_at) if d else None
+    # 경기 정보 10개를 동시에 불러오고, 닉네임은 한 번에 물어보고, 경쟁전 기록(당시 티어)도 동시에 불러와요
+    dets = list(pool.map(details, [hst["MatchID"] for hst in hist]))
+    remember(*dets)
+    need = {p.get("subject") for d in dets for p in (d or {}).get("players", [])
+            if p.get("subject") and int(p.get("competitiveTier") or 0) < 3} - set(updates_cache)
+    for sub, ups in pool.map(load_updates, need):
+        updates_cache[sub] = ups
+    for hst, d in zip(hist, dets):
+        s = summarize(d, puuid, agents, maps, tiers, name_cache, rank_at, hidden) if d else None
         if s:
             matches.append(s)
             me = next((p for p in s["players"] if p.get("me")), {})
             if me.get("name"):
                 display = f"{me['name']}#{me.get('tag', '')}"
+
+    if not riot_id:  # 최근 3경기에서 만난 사람은 결과를 올린 뒤에 전적을 미리 찾아 둬요 (check_prefetch.py)
+        people = []
+        for d in [d for d in dets[:3] if d]:
+            for p in d.get("players", []):
+                sub, nm = p.get("subject"), name_cache.get(p.get("subject"), {})
+                if sub and sub != puuid and sub not in hidden.get(d["matchInfo"].get("matchId"), []):
+                    people.append([sub, p.get("gameName") or nm.get("name"), p.get("tagLine") or nm.get("tag")])
+        targets_file().parent.mkdir(parents=True, exist_ok=True)
+        targets_file().write_text(json.dumps(people, ensure_ascii=False), "utf-8")
 
     # 3) 현재 랭크
     rank = None
