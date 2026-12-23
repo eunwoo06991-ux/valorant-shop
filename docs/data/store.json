@@ -1,48 +1,48 @@
 {
- "updated_at": "2026-12-22T00:48:40.243297+00:00",
+ "updated_at": "2026-12-23T00:49:10.788756+00:00",
  "daily": [
   {
-   "level": "f353f65b-4764-cfc5-df01-8db85ab28199",
-   "skin": "f91a1dd8-4f5f-bce4-f01d-4da95322c485",
-   "name": "가이아의 분노",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/f353f65b-4764-cfc5-df01-8db85ab28199/displayicon.png",
-   "tier": "Exclusive",
-   "tier_color": "#f5955b",
-   "price": 3550,
-   "wished": false
-  },
-  {
-   "level": "b0c41f3b-4fa8-3768-4436-a29fbef94a68",
-   "skin": "9ad4308f-4ffb-03a8-25c3-7a80b60579de",
-   "name": "레디언트 엔터테인먼트 시스템 고스트",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/b0c41f3b-4fa8-3768-4436-a29fbef94a68/displayicon.png",
-   "tier": "Ultra",
-   "tier_color": "#fad663",
-   "price": 2975,
-   "wished": false
-  },
-  {
-   "level": "155ba654-4afa-1029-9e71-e0b6962d5410",
-   "skin": "52a1647c-42d9-b40e-16cf-a7821566ad81",
-   "name": "스노우폴 지팡이",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/155ba654-4afa-1029-9e71-e0b6962d5410/displayicon.png",
+   "level": "4745ba48-4d62-b01c-9cb9-48848fec9b66",
+   "skin": "4f6033d5-4b24-94f0-31ab-f6969a2c926c",
+   "name": "티탄메일 메이스",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/4745ba48-4d62-b01c-9cb9-48848fec9b66/displayicon.png",
    "tier": "Exclusive",
    "tier_color": "#f5955b",
    "price": 2550,
    "wished": false
   },
   {
-   "level": "f2090053-4392-37bf-18bc-e7a03c1ebd82",
-   "skin": "f0ba8044-4964-ba1f-7f0f-e68dc2118d42",
-   "name": "파워 피스트",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/f2090053-4392-37bf-18bc-e7a03c1ebd82/displayicon.png",
+   "level": "636c1f83-44f7-6bc4-0b24-88a1beb66c2d",
+   "skin": "d8d5d7a1-4d81-8560-54bc-0692ab40f69b",
+   "name": "쿠로나미 밴달",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/636c1f83-44f7-6bc4-0b24-88a1beb66c2d/displayicon.png",
    "tier": "Exclusive",
    "tier_color": "#f5955b",
-   "price": 5950,
+   "price": 2375,
+   "wished": false
+  },
+  {
+   "level": "2abd27c1-4fdc-0e7f-c3ca-8d9204d02632",
+   "skin": "8504529f-4555-64a6-6f18-28a4438336e1",
+   "name": "블랙스파이어 셰리프",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/2abd27c1-4fdc-0e7f-c3ca-8d9204d02632/displayicon.png",
+   "tier": "Exclusive",
+   "tier_color": "#f5955b",
+   "price": 2175,
+   "wished": false
+  },
+  {
+   "level": "0771ccd2-40b0-54cf-37b4-c3b5cac03bdb",
+   "skin": "1ecb1abc-41a4-f789-39a5-4583f043d688",
+   "name": "티탄메일 버키",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/0771ccd2-40b0-54cf-37b4-c3b5cac03bdb/displayicon.png",
+   "tier": "Deluxe",
+   "tier_color": "#009587",
+   "price": 1275,
    "wished": false
   }
  ],
- "daily_ends": "2026-12-23T00:00:01.243297+00:00",
+ "daily_ends": "2026-12-24T00:00:00.788756+00:00",
  "night": [
   {
    "level": "c5dd6298-4928-5d64-5cd0-7fa41ea89d81",
@@ -117,7 +117,7 @@
    "wished": false
   }
  ],
- "night_ends": "2026-12-29T00:00:01.243297+00:00",
+ "night_ends": "2026-12-29T00:00:00.788756+00:00",
  "wallet": {
   "vp": 403,
   "rp": 130,
