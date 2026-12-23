@@ -45,13 +45,6 @@ jobs:
           REQ: ${{ inputs.req }}
         run: python checker/check_matches.py
 
-      - name: 갱신된 쿠키 저장
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: .cache
-          key: riot-cookies-${{ github.run_id }}
-
       - name: 결과를 웹앱 데이터로 저장
         if: always()
         run: |
@@ -60,4 +53,30 @@ jobs:
           git add docs/data/matches 2>/dev/null || true
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -m "전적 갱신"
-          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep $((i * 3)); done
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs && git push && break; git rebase --abort 2>/dev/null; sleep $((i * 3)); done
+
+      # 여기부터는 전적이 앱에 나온 뒤에 하는 일이에요
+      - name: 최근 3경기에서 만난 사람 전적 미리 찾기
+        if: ${{ inputs.riot_id == '' }}
+        continue-on-error: true
+        env:
+          RIOT_COOKIES: ${{ secrets.RIOT_COOKIES }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python checker/check_prefetch.py
+
+      - name: 미리 찾은 전적 저장
+        if: always()
+        run: |
+          git config user.name "valorant-shop-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/data/matches 2>/dev/null || true
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "전적 미리 찾아 두기"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs && git push && break; git rebase --abort 2>/dev/null; sleep $((i * 3)); done
+
+      - name: 갱신된 쿠키 저장
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache
+          key: riot-cookies-${{ github.run_id }}

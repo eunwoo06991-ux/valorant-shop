@@ -1,0 +1,63 @@
+name: 발로란트 지금 게임 확인
+
+on:
+  workflow_dispatch:
+    inputs:
+      req:
+        description: "웹앱 요청 번호 (비워도 돼요)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: checker/requirements.txt
+
+      - run: pip install -r checker/requirements.txt
+
+      - name: 지난번 갱신된 로그인 쿠키 불러오기 (암호화됨)
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: riot-cookies-${{ github.run_id }}
+          restore-keys: riot-cookies-
+
+      - name: 지금 게임 가져오기
+        env:
+          RIOT_COOKIES: ${{ secrets.RIOT_COOKIES }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REQ: ${{ inputs.req }}
+        run: python checker/check_live.py
+
+      - name: 미리 찾은 전적 저장
+        if: always()
+        run: |
+          git config user.name "valorant-shop-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/data/matches 2>/dev/null || true
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "전적 미리 찾아 두기"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs && git push && break; git rebase --abort 2>/dev/null; sleep $((i * 3)); done
+
+      - name: 갱신된 쿠키 저장
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache
+          key: riot-cookies-${{ github.run_id }}
