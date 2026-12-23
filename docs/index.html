@@ -243,6 +243,7 @@
 
   <!-- 전적 -->
   <section id="tab-match" class="hidden">
+    <button class="primary" id="liveBtn" style="margin-top:4px">🎮 지금 게임 보기 (양 팀 티어)</button>
     <div class="section-title"><h2>전적 보기</h2><span>최근 10경기</span></div>
     <div class="seg"><input type="search" id="riotId" placeholder="닉네임#태그 (예: 홍길동#KR1)" autocomplete="off"><button id="riotGo" aria-label="검색">🔍</button></div>
     <div class="chips" id="friendChips"></div>
@@ -842,6 +843,7 @@ $("#modal").addEventListener("click", (e) => {
   if (e.target.id === "modal" || e.target.closest("#closeDetail")) return closeDetail();
   const go = e.target.closest("[data-open], [data-set], [data-extra]");
   if (go) { e.stopPropagation(); return goInside(() => go.dataset.set ? openSet(go.dataset.set) : go.dataset.extra ? openExtra(go.dataset.extra) : openDetail(go.dataset.open)); }
+  if (e.target.closest("#liveRefresh")) return requestLive();
   const pl = e.target.closest("[data-player]"); if (pl) { closeDetail(); showTab("match"); $("#riotId").value = pl.dataset.player; return showMatches(pl.dataset.player); }
   const em = e.target.closest("[data-esmap]"); if (em) { const [k, id, i] = em.dataset.esmap.split(":"); return openEsMatch(k, id, +i); }
   const c = e.target.closest("[data-chroma]"); if (c && dv.data) { dv.chroma = +c.dataset.chroma; dv.mode = dv.data.chromas[dv.chroma].streamedVideo ? "chroma" : "img"; renderDetail(); }
@@ -870,7 +872,7 @@ async function dispatch(workflow, inputs) {
 }
 
 // ── 📊 전적 ──
-const MT = { cur: null, data: {}, busy: {}, friends: JSON.parse(localStorage.getItem("friends") || "[]") };
+const MT = { cur: null, data: {}, busy: {}, pre: {}, friends: JSON.parse(localStorage.getItem("friends") || "[]") };
 function cleanId(id) {
   const i = id.indexOf("#");
   return i < 0 ? id.trim() : `${id.slice(0, i).trim()}#${id.slice(i + 1).trim()}`;
@@ -903,8 +905,27 @@ async function showMatches(id, { force = false } = {}) {
   if (MT.cur !== id) return;
   renderMatchTab();
   const d = MT.data[key];
-  const stale = !d || Date.now() - new Date(d.updated_at) > 15 * 60000;
+  if (!d && !force && MT.pre[key] > Date.now()) return waitPre(id); // 지금 미리 찾고 있는 사람이면 그 결과를 기다려요
+  const stale = !d || Date.now() - new Date(d.updated_at) > (d.pre ? 180 : 15) * 60000;
   if (force || stale) requestMatches(id);
+}
+
+// 최근 3경기 · 지금 게임 사람들은 GitHub 쪽에서 이어서 미리 찾아 둬요 (check_prefetch.py). 3분 동안은 곧 나올 거라고 봐요
+function expectPre(players) {
+  for (const p of players) if (p.name && !p.me) MT.pre[idKey(`${p.name}#${p.tag}`)] = Date.now() + 180000;
+}
+async function waitPre(id) {
+  const key = idKey(id);
+  if (MT.busy[key]) return;
+  MT.busy[key] = true; renderMatchTab();
+  while (!MT.data[key] && MT.pre[key] > Date.now() && MT.cur === id) {
+    await new Promise((r) => setTimeout(r, 4000));
+    const f = await gh(`/contents/docs/data/matches/${key}.json?t=${Date.now()}`).catch(() => null);
+    if (f) MT.data[key] = JSON.parse(b64decode(f.content));
+  }
+  MT.busy[key] = false;
+  if (MT.cur !== id) return;
+  if (MT.data[key]) renderMatchTab(); else requestMatches(id); // 미리 찾지 못했으면 평소처럼 가져와요
 }
 
 async function requestMatches(id) {
@@ -915,10 +936,11 @@ async function requestMatches(id) {
   MT.busy[key] = true; renderMatchTab();
   try {
     await dispatch("matches.yml", { riot_id: id, req });
-    for (let i = 0; i < 24; i++) {
-      await new Promise((r) => setTimeout(r, 10000));
+    // GitHub가 작업을 시작하는 데 20초쯤 걸려서, 그 뒤로는 3초마다 결과가 나왔는지 봐요 (최대 4분)
+    for (let i = 0, t0 = Date.now(); Date.now() - t0 < 240000; i++) {
+      await new Promise((r) => setTimeout(r, i === 0 ? 20000 : 3000));
       const r = (await readData(`matches/${key}.json`)).json;
-      if (r && r.req === req) { MT.data[key] = r; break; }
+      if (r && r.req === req) { MT.data[key] = r; if (!id) expectPre((r.matches || []).slice(0, 3).flatMap((m) => m.players)); break; }
     }
   } catch (e) { toast("요청 실패: 토큰에 Actions 권한이 있는지 확인해 주세요 (" + e.message + ")", 4500); }
   MT.busy[key] = false;
@@ -929,7 +951,7 @@ function renderMatchTab() {
   renderFriendChips();
   if (MT.cur === null) { $("#matchView").innerHTML = ""; return; }
   const id = MT.cur, key = idKey(id), d = MT.data[key], busy = MT.busy[key];
-  const loading = busy ? `<div class="empty" style="margin-top:12px">⏳ 라이엇에서 전적을 가져오는 중이에요… (1~2분)</div>` : "";
+  const loading = busy ? `<div class="empty" style="margin-top:12px">⏳ 라이엇에서 전적을 가져오는 중이에요… (1분쯤)</div>` : "";
   if (!d) { $("#matchView").innerHTML = loading || `<div class="empty" style="margin-top:12px">아직 저장된 전적이 없어요.${cfg.token ? "" : "<br>설정 탭에 GitHub 토큰을 넣으면 가져올 수 있어요."}</div>`; return; }
   const name = d.display || id || "내 전적";
   const rk = d.rank;
@@ -940,6 +962,7 @@ function renderMatchTab() {
   let h = `<div class="prof">${rk ? img(rk.icon, "", rk.name) : ""}<div class="who"><b>${esc(name)}</b><span>${rk ? `${esc(rk.name)}${rk.rr != null ? ` · ${rk.rr} RR` : ""}` : "랭크 정보 없음"} · ${esc(ago(d.updated_at))} 확인</span></div>
     <div style="display:flex;flex-direction:column;gap:6px">${id ? `<button class="ghost" data-fav="${esc(id)}">${isFriend(id) ? "★ 저장됨" : "☆ 친구 저장"}</button>` : ""}<button class="ghost" id="mtRefresh" ${busy ? "disabled" : ""}>🔄 새로고침</button></div></div>`;
   h += loading;
+  if (d.pre) h += `<p class="help">⚡ 미리 찾아 둔 최근 ${ms.length}경기예요. 🔄 새로고침을 누르면 10경기까지 나와요.</p>`;
   if (d.error) h += `<div class="warn" style="margin-top:10px">⚠️ ${esc(d.error)}</div>`;
   if (ms.length) {
     h += `<div class="stats"><div><b>${decided ? Math.round((wins / decided) * 100) : 0}%</b>승률 (${wins}승 ${decided - wins}패)</div><div><b>${kd}</b>K/D</div><div><b>${Math.round(sum("acs") / ms.length)}</b>평균 ACS</div></div>`;
@@ -959,7 +982,7 @@ function openMatch(i) {
   const teams = [...new Set(m.players.map((p) => p.team))];
   // 이름이 없는 예전 파일이면 요원 이름을 대신 보여주고, 눌러서 전적 보기는 막아요 (새로고침하면 이름이 채워져요)
   const rows = (ps) => ps.map((p) => `<div class="pl ${p.me ? "me" : ""} ${p.team === myTeam ? "blue" : "red"}" ${p.me || !p.name ? "" : `data-player="${esc(p.name + "#" + p.tag)}"`}>${img(p.agent_icon, "ag", p.agent)}
-      <div class="nm">${p.name ? `<b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>` : `<b>${esc(p.agent || "")}</b> <small>${p.me ? "나" : "이름 없음"}</small>`}${p.rank ? `<div class="tierchip" style="color:${esc(p.rank.color || "#ccc")}">${img(p.rank.icon, "rk", p.rank.name)} ${esc(p.rank.name)}</div>` : ""}</div><div class="kda">${p.k}/${p.d}/${p.a}<br>ACS ${p.acs}</div></div>`).join("");
+      <div class="nm">${p.name ? `<b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>` : `<b>${esc(p.agent || "")}</b> <small>${p.me ? "나" : p.hidden ? "이름 숨김" : "이름 없음"}</small>`}${p.rank ? `<div class="tierchip" style="color:${esc(p.rank.color || "#ccc")}"><small>당시 티어</small> ${img(p.rank.icon, "rk", p.rank.name)} ${esc(p.rank.name)}</div>` : ""}</div><div class="kda">${p.k}/${p.d}/${p.a}<br>ACS ${p.acs}</div></div>`).join("");
   // 티어는 그 경기 당시 티어예요 (경쟁전은 경기 정보, 다른 모드는 그 사람의 그 전 경쟁전 결과). 모르면 안 보여요.
   let body = teams.length === 2
     ? teams.map((t) => `<div class="sub">${t === myTeam ? "🔵 우리 팀" : "🔴 상대 팀"}</div>${rows(m.players.filter((p) => p.team === t))}`).join("")
@@ -968,6 +991,61 @@ function openMatch(i) {
     + (m.map_img ? `<div class="media" style="aspect-ratio:auto;height:90px">${img(m.map_img)}</div>` : "")
     + body + `<p class="help">💡 이름 아래 티어는 이 경기 당시 티어예요. 경쟁전 기록이 없어서 모르면 안 보여요. 다른 사람 이름을 누르면 그 사람 전적을 볼 수 있어요.</p>`,
     m.result === "승" ? "#3ec28f" : m.result === "패" ? "#ff4655" : "#555");
+}
+
+// ── 🎮 지금 게임: 하고 있는 게임의 우리 팀 / 상대 팀 티어 창 ──
+const LV = { data: null, busy: false, err: "", at: 0 };
+function openLive() {
+  openSheet(`<div id="liveBox"></div>`, "#ff4655");
+  // 방금 가져온 게임이면 그대로 보여주고, 아니면 새로 가져와요
+  if (!LV.busy && !(LV.data?.state === "game" && Date.now() - LV.at < 5 * 60000)) requestLive();
+  renderLive();
+}
+async function requestLive() {
+  if (LV.busy) return;
+  LV.err = "";
+  if (!cfg.token) { LV.err = "설정 탭에서 GitHub 토큰을 먼저 넣어 주세요."; return renderLive(); }
+  const req = Math.random().toString(36).slice(2, 10);
+  LV.busy = true; LV.data = null; renderLive();
+  try {
+    await dispatch("live.yml", { req });
+    let done = false;
+    // 요원 선택 중이면 게임이 시작될 때까지 기다려서 최대 6분까지 봐요
+    for (let i = 0, t0 = Date.now(); !done && Date.now() - t0 < 360000; i++) {
+      await new Promise((r) => setTimeout(r, i === 0 ? 15000 : 3000));
+      const f = await gh(`/contents/docs/data/live.json?t=${Date.now()}`).catch(() => null); // 첫 결과 전에는 파일이 없어요
+      const d = f && JSON.parse(b64decode(f.content));
+      if (d && d.req === req) { LV.data = d; LV.at = Date.now(); done = d.final; if (d.state === "game") expectPre(d.players); renderLive(); }
+    }
+    if (!done) { LV.data = null; LV.err = "결과가 오지 않았어요. 저장소 Actions 탭의 '발로란트 지금 게임 확인'에 빨간 ✕가 있는지 봐 주세요."; }
+  } catch (e) {
+    LV.err = /404/.test(e.message) ? "live.yml 파일을 찾지 못했어요. .github/workflows 폴더에 올렸는지 확인해 주세요."
+      : `요청하지 못했어요. 토큰에 Actions 권한이 있는지 확인해 주세요. (${e.message})`;
+  }
+  LV.busy = false; renderLive();
+}
+function liveRow(p) {
+  const r = p.rank;
+  const tier = r?.failed ? `<div class="tierchip" style="color:var(--muted)">티어를 못 가져왔어요</div>`
+    : r ? `<div class="tierchip" style="color:${esc(r.color || "#ccc")}"><small>현재 티어</small> ${img(r.icon, "rk", r.name)} ${esc(r.name)}${r.old ? ` <small>(지난 액트)</small>` : r.rr != null ? ` <small>${esc(r.rr)} RR</small>` : ""}</div>`
+    : `<div class="tierchip" style="color:var(--muted)">랭크 없음</div>`;
+  const name = p.name ? `<b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>` : `<b>${esc(p.agent || "플레이어")}</b> <small>${p.me ? "나" : p.hidden ? "이름 숨김" : "이름 없음"}</small>`;
+  return `<div class="pl ${p.me ? "me" : ""} ${p.team === "enemy" ? "red" : "blue"}" ${p.me || !p.name ? "" : `data-player="${esc(p.name + "#" + p.tag)}"`}>${img(p.agent_icon, "ag", p.agent)}<div class="nm">${name}${tier}</div><div class="kda">${esc(p.agent || "")}</div></div>`;
+}
+function renderLive() {
+  const box = $("#liveBox"); if (!box) return; // 창을 닫았으면 그리지 않아요
+  const d = LV.data, note = (t) => `<div class="empty" style="margin-top:12px">${t}</div>`;
+  let title = "🎮 지금 게임", sub = "", body = "";
+  if (LV.err) body = `<div class="warn" style="margin-top:12px">⚠️ ${esc(LV.err)}</div>`;
+  else if (d?.state === "game") {
+    title = `🎮 ${esc([d.map, d.queue].filter(Boolean).join(" · ") || "지금 게임")}`; sub = `${esc(ago(d.updated_at))} 확인`;
+    const part = (t, label) => { const ps = d.players.filter((p) => p.team === t); return ps.length ? `<div class="sub">${label}</div>${ps.map(liveRow).join("")}` : ""; };
+    body = part("ally", "🔵 우리 팀") + part("enemy", "🔴 상대 팀") + part("all", "참가자") + `<p class="help">💡 이름을 누르면 그 사람 전적을 볼 수 있어요. 게임에서 이름을 숨긴 사람은 요원 이름으로만 보여요.</p>`;
+  } else if (d?.state === "select") body = note("⏳ 요원 선택 중이에요.<br>게임이 시작되면 양 팀 티어가 여기에 바로 나와요.");
+  else if (LV.busy) body = note("⏳ 지금 게임을 찾는 중이에요… (1분쯤)");
+  else if (d?.state === "none") body = note("지금 하고 있는 게임이 없어요.<br>요원 선택 화면이나 게임 중에 눌러 주세요.");
+  else if (d?.error) body = `<div class="warn" style="margin-top:12px">⚠️ ${esc(d.error)}</div>`;
+  box.innerHTML = sheetHead(title, sub) + body + `<button class="primary" id="liveRefresh" ${LV.busy ? "disabled" : ""}>${LV.busy ? "가져오는 중…" : "🔄 다시 가져오기"}</button>`;
 }
 
 // ── 🏆 대회 ──
@@ -1080,8 +1158,9 @@ async function refreshEsports() {
   ES.busy = true; renderEsports();
   try {
     await dispatch("esports.yml", { req });
-    for (let i = 0; i < 24; i++) {
-      await new Promise((r) => setTimeout(r, 10000));
+    // GitHub가 작업을 시작하는 데 20초쯤 걸려서, 그 뒤로는 3초마다 결과가 나왔는지 봐요 (최대 4분)
+    for (let i = 0, t0 = Date.now(); Date.now() - t0 < 240000; i++) {
+      await new Promise((r) => setTimeout(r, i === 0 ? 20000 : 3000));
       const r = (await readData("esports.json")).json;
       if (r && r.req === req) { ES.data = r; ES.loadedAt = Date.now(); toast("✅ 최신 대회 정보로 바꿨어요"); break; }
     }
@@ -1108,6 +1187,7 @@ document.addEventListener("click", (e) => {
   const ef = e.target.closest("[data-esf]"); if (ef) { ES.filter = ef.dataset.esf; try { localStorage.setItem("esFilter", ES.filter); } catch {} return renderEsports(); }
   const es = e.target.closest(".em[data-es]"); if (es && !e.target.closest("#modal")) { const [k, id] = es.dataset.es.split(":"); return openEsMatch(k, id); }
 });
+$("#liveBtn").addEventListener("click", openLive);
 $("#riotGo").addEventListener("click", () => showMatches($("#riotId").value));
 $("#riotId").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#riotId").blur(); showMatches($("#riotId").value); } });
 $("#esRefresh").addEventListener("click", refreshEsports);
