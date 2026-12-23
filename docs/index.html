@@ -79,6 +79,36 @@
   .media iframe { width:100%; height:100%; border:0; background:#000; }
   .sheet .actions { display:flex; gap:8px; margin-top:14px; }
   .sheet .actions button { flex:1; margin:0; }
+  /* ── 같은 세트 스킨 · 번들 ── */
+  .setbox { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-top:14px; overflow:hidden; }
+  .sethead { display:flex; align-items:center; gap:10px; }
+  .sethead b { flex:1; font-size:16px; }
+  .sethead span { font-size:12px; font-weight:700; color:var(--muted); background:var(--bg); padding:5px 11px; border-radius:12px; }
+  .ico { width:36px; height:36px; border-radius:11px; flex:none; display:flex; align-items:center; justify-content:center; background:rgba(255,70,85,.18); color:var(--red); }
+  .ico svg { width:20px; height:20px; }
+  .ico.bd { background:rgba(167,125,255,.2); color:#a77dff; }
+  .setrow { display:flex; gap:10px; overflow-x:auto; margin:12px -14px 0; padding:0 14px; scrollbar-width:none; }
+  .setitem { flex:none; width:140px; padding:0; border:0; background:none; color:var(--muted); font:inherit; font-size:12px; line-height:1.35; text-align:left; cursor:pointer; }
+  .setitem i { display:flex; align-items:center; justify-content:center; height:94px; margin-bottom:7px; border-radius:14px; background:var(--bg); border-bottom:2px solid var(--tier,#555); }
+  .setitem img { width:82%; height:70%; object-fit:contain; }
+  .bundle { display:block; width:100%; padding:10px; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+  .setbig { margin-top:12px; }
+  .bimg { display:block; width:100%; aspect-ratio:2/1; object-fit:cover; border-radius:12px; background:var(--bg); }
+  .bundle .cap { display:flex; align-items:center; gap:12px; padding:12px 4px 4px; }
+  .bundle .cap div:not(.ico) { flex:1; min-width:0; font-size:16px; font-weight:700; }
+  .bundle .cap small { display:block; font-size:12px; color:#a77dff; }
+  .bundle .cap em { font-style:normal; font-size:24px; color:var(--muted); }
+  .modes { display:flex; gap:4px; padding:4px; margin-bottom:8px; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  .modes button { flex:1; padding:9px 0; border:0; border-radius:9px; background:none; color:var(--muted); font:inherit; font-size:13px; font-weight:700; }
+  .modes button.on { background:var(--red); color:#fff; }
+  .setcard { grid-column:1/-1; }
+  .setcard .bimg { height:auto; margin:0 0 8px; object-fit:cover; }
+  .setcard .bimg.plain { object-fit:contain; padding:22px; }
+  .setcard .name { min-height:0; font-size:15px; }
+  .extra img { height:96px; }
+  .extra .name { min-height:0; }
+  .art { display:block; margin:12px auto 0; max-width:100%; max-height:58vh; border-radius:12px; }
+  .art.buddy { width:60%; }
   /* ── 가려진 상점 카드 & 공개 효과 ── */
   .cover { position:relative; border-radius:14px; min-height:178px; padding:12px 8px 10px; cursor:pointer; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
     border:1px solid color-mix(in srgb, var(--tier) 55%, transparent);
@@ -195,6 +225,7 @@
     <div class="sortbar"><select id="wishSort" aria-label="정렬"><option value="">기본 순서</option><option value="price-desc">💰 가격 높은순</option><option value="price-asc">💰 가격 낮은순</option><option value="tier-desc">💎 등급 높은순</option><option value="tier-asc">💎 등급 낮은순</option><option value="name">가나다순</option></select></div>
     <div class="grid" id="wishGrid"></div>
     <div class="section-title"><h2>스킨 찾아서 찜하기</h2></div>
+    <div class="modes" id="findModes"><button data-find="skin">스킨 찾기</button><button data-find="set">세트 찾기</button><button data-find="extra">장식 찾기</button></div>
     <input type="search" id="search" placeholder="스킨 이름 검색 (예: 프라임, 약탈자, 리버)">
     <div class="chips" id="weaponChips"></div>
     <div class="sortbar"><select id="searchSort" aria-label="정렬"><option value="">기본 순서</option><option value="price-desc">💰 가격 높은순</option><option value="price-asc">💰 가격 낮은순</option><option value="tier-desc">💎 등급 높은순</option><option value="tier-asc">💎 등급 낮은순</option><option value="name">가나다순</option></select></div>
@@ -261,7 +292,7 @@ const WEAPON_ORDER = ["밴달","팬텀","오퍼레이터","근접 무기","셰�
 
 const state = {
   store: null, owned: [], wishlist: { skins: [], notify_daily: false }, wishSha: null,
-  catalog: [], bySkin: {}, dirty: false, weapon: "전체", ownedWeapon: "전체",
+  catalog: [], bySkin: {}, extras: [], sets: [], find: "skin", extraKind: "전체", dirty: false, weapon: "전체", ownedWeapon: "전체",
   sort: JSON.parse(localStorage.getItem("sort") || "{}"), prices: {}, priceTable: {},
 };
 
@@ -304,12 +335,13 @@ async function readData(name) {
 }
 
 async function loadCatalog() {
-  const cached = JSON.parse(localStorage.getItem("catalog3") || "null");
+  const cached = JSON.parse(localStorage.getItem("catalog4") || "null");
   if (cached && Date.now() - cached.at < 3 * 864e5) return cached.data;
-  const [skinsR, tiersR, contracts] = await Promise.all([
+  const [skinsR, tiersR, contracts, bundles, buddies, cards] = await Promise.all([
     fetch("https://valorant-api.com/v1/weapons?language=ko-KR"),
     fetch("https://valorant-api.com/v1/contenttiers?language=ko-KR"),
     fetch("https://valorant-api.com/v1/contracts").then((r) => r.ok ? r.json() : null).catch(() => null),
+    ...["bundles", "buddies", "playercards"].map((k) => fetch(`https://valorant-api.com/v1/${k}?language=ko-KR`).then((r) => r.ok ? r.json() : null).catch(() => null)),
   ]);
   // 배틀패스·에이전트 계약 보상은 상점에서 안 파는 스킨이라 VP 가격 대신 얻는 방법을 보여줘요
   const reward = {};
@@ -323,22 +355,86 @@ async function loadCatalog() {
   const tiers = Object.fromEntries((await tiersR.json()).data.map((t) => [t.uuid, {
     color: "#" + (t.highlightColor || "ffffffff").slice(0, 6), dev: t.devName, name: t.displayName,
   }]));
-  const data = [];
+  const data = [], extras = [];
+  for (const [kind, res] of [["buddy", buddies], ["card", cards]]) for (const x of res?.data || [])
+    if (x.displayIcon && !/무작위|Random/i.test(x.displayName)) extras.push({ id: x.uuid.toLowerCase(), kind, name: x.displayName, theme: "", code: String(x.assetPath || "").split("/").at(-2) || "" });
   for (const w of weapons) for (const s of w.skins) {
     if (!s.contentTierUuid || /표준|기본|Standard|Random/i.test(s.displayName)) continue;
     data.push({
       skin: s.uuid.toLowerCase(), name: s.displayName, weapon: w.displayName,
       icon: s.levels?.[0]?.displayIcon || s.displayIcon || s.chromas?.[0]?.fullRender,
+      theme: s.themeUuid || "", code: String(s.assetPath || "").split("/").at(-2) || "",
       tier_color: tiers[s.contentTierUuid]?.color || "#555",
       tier: tiers[s.contentTierUuid]?.dev || "", tier_name: tiers[s.contentTierUuid]?.name || "",
       only: (s.levels || []).map((l) => reward[l.uuid.toLowerCase()]).find(Boolean) || "",
     });
   }
+  linkBundles(data, bundles?.data || [], extras);
+  const out = { skins: data, extras };
   try {
-    localStorage.removeItem("catalog"); localStorage.removeItem("catalog2");
-    if (contracts) localStorage.setItem("catalog3", JSON.stringify({ at: Date.now(), data }));
+    localStorage.removeItem("catalog"); localStorage.removeItem("catalog2"); localStorage.removeItem("catalog3");
+    if (contracts && bundles && buddies && cards) localStorage.setItem("catalog4", JSON.stringify({ at: Date.now(), data: out }));
   } catch {}
-  return data;
+  return out;
+}
+
+// 스킨 세트(theme)마다 번들 사진을 이어줘요. 이름이 같은 번들(프라임 1·3탄 등)이 있어서 내부 코드명을 먼저 맞추고,
+// 코드명이 다르면 이름이 같은 번들이 딱 하나 남을 때만 써요. 배틀패스 세트처럼 번들이 없으면 비워 둬요.
+function linkBundles(data, bundles, extras) {
+  const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const byCode = {}, used = new Set(), sets = {};
+  for (const b of bundles) byCode[norm(String(b.assetPath).split("/").pop().replace(/^StorefrontItem_/i, "").replace(/(_?Theme)?_?Bundle.*$|_DataAsset.*$/i, ""))] = b;
+  for (const it of data) if (it.theme) (sets[it.theme] ||= []).push(it);
+  const put = (list, b) => { used.add(b.uuid); for (const it of list) it.bundle = { name: b.displayName, img: b.displayIcon }; };
+  for (const list of Object.values(sets)) { const b = list.map((it) => byCode[norm(it.code)]).find(Boolean); if (b) put(list, b); }
+  for (const list of Object.values(sets)) {
+    if (list[0].bundle) continue;
+    const same = bundles.filter((b) => !used.has(b.uuid) && list.every((it) => it.name.startsWith(b.displayName + " ")));
+    const top = same.filter((b) => same.every((o) => o.displayName.length <= b.displayName.length));
+    if (top.length === 1) put(list, top[0]);
+  }
+  // 총기 장식·플레이어 카드도 같은 방법으로: 코드명이 같은 세트 → 이름이 같으면서 아직 그 장식이 없는 세트가 하나뿐일 때
+  const setOf = {};
+  for (const it of data) if (it.theme) setOf[norm(it.code)] ||= it.theme;
+  for (const x of extras) x.theme = setOf[norm(x.code)] || "";
+  for (const kind of ["buddy", "card"]) {
+    const has = new Set(extras.filter((x) => x.kind === kind && x.theme).map((x) => x.theme));
+    const free = {};
+    for (const [t, list] of Object.entries(sets)) if (!has.has(t)) (free[setName(list)] ||= []).push(t);
+    for (const x of extras) {
+      if (x.kind !== kind || x.theme) continue;
+      const t = free[x.name.replace(/ (총기 장식|카드)$/, "")];
+      if (t?.length === 1) x.theme = t[0];
+    }
+  }
+  for (const it of [...data, ...extras]) delete it.code;
+}
+// 세트 이름 = 스킨 이름들의 앞부분에서 공통인 단어 (블랙스파이어 팬텀, 블랙스파이어 아레스 → 블랙스파이어)
+function setName(list) {
+  const words = list.map((it) => it.name.split(" "));
+  let n = 0;
+  while (n < words[0].length - 1 && words.every((w) => w[n] === words[0][n])) n++;
+  return words[0].slice(0, n).join(" ") || list[0].bundle?.name || words[0].slice(0, -1).join(" ") || list[0].name;
+}
+function buildSets() {
+  const by = {};
+  for (const it of state.catalog) if (it.theme) (by[it.theme] ||= []).push(it);
+  state.sets = Object.keys(by).map((id) => ({ id, name: setName(by[id]), bundle: by[id][0].bundle, skins: sameSet(id), extras: state.extras.filter((x) => x.theme === id) }))
+    .sort((a, b) => !a.bundle - !b.bundle || a.name.localeCompare(b.name, "ko"));
+}
+const EXTRA_NAME = { buddy: "총기 장식", card: "플레이어 카드" };
+const extraArt = (x, art) => `https://media.valorant-api.com/${x.kind === "card" ? "playercards" : "buddies"}/${x.id}/${art || "displayicon"}.png`;
+function extraCard(x) {
+  return `<div class="card extra" data-extra="${esc(x.id)}"><img loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${extraArt(x)}" alt=""><div class="name">${esc(x.name)}</div><div class="meta">${EXTRA_NAME[x.kind]}</div></div>`;
+}
+function setCard(s) {
+  const src = s.bundle?.img || s.skins[0].icon, count = (k) => s.extras.filter((x) => x.kind === k).length;
+  const meta = [s.skins.map((it) => it.weapon).join(", "), ...["buddy", "card"].filter(count).map((k) => EXTRA_NAME[k])].join(" · ");
+  return `<div class="card setcard" data-set="${esc(s.id)}" style="--tier:${esc(s.skins[0].tier_color)}"><img class="bimg ${s.bundle ? "" : "plain"}" loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(src)}" alt=""><div class="name">${esc(s.name)}</div><div class="meta">${esc(meta)}</div></div>`;
+}
+function sameSet(theme) {
+  const rank = (it) => { const i = WEAPON_ORDER.indexOf(it.weapon); return i < 0 ? 99 : i; };
+  return theme ? state.catalog.filter((c) => c.theme === theme).sort((a, b) => rank(a) - rank(b)) : [];
 }
 
 // 사진 서버(media.valorant-api.com)가 폰에서 막히거나 실패하면 이미지 중계 서버로 한 번 더 시도해요.
@@ -522,15 +618,31 @@ function renderWish() {
   $("#wishCount").textContent = `${list.length}개`;
   $("#wishGrid").innerHTML = list.length ? list.map((it) => card(it, { heart: true, price: false })).join("")
     : `<div class="empty" style="grid-column:1/-1">아직 찜한 스킨이 없어요.<br>아래에서 검색해서 ♡를 눌러 보세요.</div>`;
-  const weapons = ["전체", ...WEAPON_ORDER.filter((w) => state.catalog.some((c) => c.weapon === w))];
-  $("#weaponChips").innerHTML = weapons.map((w) => `<button class="chip ${w === state.weapon ? "on" : ""}" data-w="${esc(w)}">${esc(w)}</button>`).join("");
-  const q = $("#search").value.trim().toLowerCase();
-  let res = state.catalog.filter((c) => (state.weapon === "전체" || c.weapon === state.weapon) && (!q || c.name.toLowerCase().includes(q)));
-  if (!q && state.weapon === "전체") res = [];
-  res = sortList(res, state.sort.search);
-  $("#results").innerHTML = res.length ? res.slice(0, 60).map((it) => card(it, { heart: true, price: false })).join("")
-    : `<div class="empty" style="grid-column:1/-1">${q || state.weapon !== "전체" ? "검색 결과가 없어요." : "스킨 이름을 검색하거나 총 종류를 골라 보세요."}</div>`;
+  renderFind();
   $("#savebar").classList.toggle("hidden", !state.dirty);
+}
+
+// 검색: 스킨 찾기 · 세트 찾기 · 장식 찾기
+function renderFind() {
+  const mode = state.find, q = $("#search").value.trim().toLowerCase();
+  for (const b of document.querySelectorAll("#findModes button")) b.classList.toggle("on", b.dataset.find === mode);
+  $("#search").placeholder = { skin: "스킨 이름 검색 (예: 프라임, 약탈자, 리버)", set: "세트 이름 검색 (예: 프라임, 블랙스파이어)", extra: "총기 장식·플레이어 카드 이름 검색" }[mode];
+  $("#searchSort").parentElement.classList.toggle("hidden", mode !== "skin");
+  $("#weaponChips").classList.toggle("hidden", mode === "set");
+  const picked = mode === "skin" ? state.weapon : state.extraKind;
+  const chips = mode === "skin" ? ["전체", ...WEAPON_ORDER.filter((w) => state.catalog.some((c) => c.weapon === w))] : ["전체", ...Object.values(EXTRA_NAME)];
+  $("#weaponChips").innerHTML = chips.map((w) => `<button class="chip ${w === picked ? "on" : ""}" data-w="${esc(w)}">${esc(w)}</button>`).join("");
+  const hit = (...names) => !q || names.some((n) => n && n.toLowerCase().includes(q));
+  let res, draw, empty = "검색 결과가 없어요.";
+  if (mode === "set") { res = state.sets.filter((s) => hit(s.name, s.bundle?.name)); draw = setCard; }
+  else if (mode === "extra") { res = state.extras.filter((x) => (picked === "전체" || EXTRA_NAME[x.kind] === picked) && hit(x.name)); draw = extraCard; }
+  else {
+    res = state.catalog.filter((c) => (picked === "전체" || c.weapon === picked) && hit(c.name)); draw = (it) => card(it, { heart: true, price: false });
+    if (!q && picked === "전체") { res = []; empty = "스킨 이름을 검색하거나 총 종류를 골라 보세요."; }
+    res = sortList(res, state.sort.search);
+  }
+  $("#results").innerHTML = (res.length ? res.slice(0, 60).map(draw).join("") : `<div class="empty" style="grid-column:1/-1">${empty}</div>`)
+    + (res.length > 60 ? `<p class="help" style="grid-column:1/-1;text-align:center">${res.length}개 중 60개만 보여요. 이름을 검색하면 더 찾을 수 있어요.</p>` : "");
 }
 
 function renderOwned() {
@@ -643,21 +755,59 @@ function renderDetail() {
       + (dv.cine.family ? `<p class="help">이 스킨 버전만의 영상은 없어서, 같은 시리즈의 공식 트레일러를 보여줘요.</p>` : dv.cine.kind === "promo" ? `<p class="help">공식 트레일러는 없어서, 발로란트 공식 채널의 짧은 소개 영상을 보여줘요.</p>` : "")
       + (dv.mode === "cine" ? `<p class="help">영상이 안 나오면 <a href="https://www.youtube.com/watch?v=${encodeURIComponent(dv.cine.id)}" target="_blank" rel="noopener" style="color:var(--gold)">유튜브 앱에서 보기</a></p>` : "");
   }
+  const rowX = $("#sheet .setrow")?.scrollLeft || 0;
   $("#sheet").style.setProperty("--tier", base.tier_color || "#555");
   $("#sheet").innerHTML = `<div class="sheet-head"><h3>${esc(d?.displayName || base.name || "스킨")}<small>${esc(base.weapon || "")}${own ? " · 보유 중" : ""}</small></h3><button class="xbtn" id="closeDetail" aria-label="닫기">✕</button></div>
     <div class="media">${media}</div>${opts}
-    <div class="actions"><button class="primary" id="detailWish">${wished ? "♥ 찜 해제" : "♡ 찜하기"}</button></div>`;
+    <div class="actions"><button class="primary" id="detailWish">${wished ? "♥ 찜 해제" : "♡ 찜하기"}</button></div>${setHtml()}`;
+  if (rowX && $("#sheet .setrow")) $("#sheet .setrow").scrollLeft = rowX;
+}
+// 스킨 정보 아래쪽: 같은 세트 스킨 + 번들
+function setHtml() {
+  const me = state.bySkin[dv.skin] || state.bySkin[String(dv.data?.uuid || "").toLowerCase()];
+  if (!me) return "";
+  const others = sameSet(me.theme).filter((it) => it !== me);
+  return (others.length ? `<div class="setbox"><div class="sethead"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div><b>같은 세트 스킨</b><span>${others.length}</span></div>
+    <div class="setrow">${others.map((it) => `<button class="setitem" data-open="${esc(it.skin)}" style="--tier:${esc(it.tier_color)}"><i>${img(it.icon)}</i>${esc(it.name)}</button>`).join("")}</div></div>` : "")
+    + extrasRow(state.extras.filter((x) => x.theme && x.theme === me.theme))
+    + (me.bundle ? `<button class="setbox bundle" data-set="${esc(me.theme)}">${img(me.bundle.img, "bimg")}<div class="cap"><div class="ico bd"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v5H3zM4 10.5h16V20H4zM9 13v2h6v-2z" fill-rule="evenodd"/></svg></div><div><small>번들</small>${esc(me.bundle.name)}</div><em>›</em></div></button>` : "");
+}
+function extrasRow(list) {
+  return list.length ? `<div class="setbox"><div class="sethead"><div class="ico">🎁</div><b>같은 세트 장식</b><span>${list.length}</span></div>
+    <div class="setrow">${list.map((x) => `<button class="setitem" data-extra="${esc(x.id)}"><i>${img(extraArt(x))}</i>${esc(x.name)}</button>`).join("")}</div></div>` : "";
+}
+function openSet(id) {
+  const s = state.sets.find((x) => x.id === id);
+  if (!s) return;
+  const part = (kind) => { const l = s.extras.filter((x) => x.kind === kind); return l.length ? `<div class="section-title"><h2>${EXTRA_NAME[kind]}</h2><span>${l.length}개</span></div><div class="grid">${l.map(extraCard).join("")}</div>` : ""; };
+  openSheet(sheetHead(esc(s.name), `${s.bundle ? "번들" : "세트"} · 스킨 ${s.skins.length}개${s.extras.length ? ` · 장식 ${s.extras.length}개` : ""}`) + (s.bundle ? img(s.bundle.img, "bimg setbig") : "")
+    + `<div class="grid" style="margin-top:12px">${s.skins.map((it) => card(it, { price: false })).join("")}</div>` + part("buddy") + part("card"), s.skins[0].tier_color);
+  dv.set = id;
+}
+function openExtra(id) {
+  const x = state.extras.find((e) => e.id === id);
+  if (!x) return;
+  const s = x.theme && state.sets.find((e) => e.id === x.theme);
+  openSheet(sheetHead(esc(x.name), EXTRA_NAME[x.kind]) + (x.kind === "card" ? img(extraArt(x, "largeart"), "art") + img(extraArt(x, "wideart"), "art") : img(extraArt(x), "art buddy"))
+    + (s ? `<div class="section-title"><h2>이 장식의 세트</h2></div><div class="grid">${setCard(s)}</div>` : ""));
+  dv.extra = id;
+}
+// 창 안에서 다른 스킨·번들로 넘어가면, 뒤로가기를 눌렀을 때 바로 전 화면으로 돌아가요
+const trail = [];
+function goInside(open) {
+  trail.push({ skin: dv.skin, set: dv.set, extra: dv.extra, top: $("#sheet").scrollTop });
+  history.pushState({ detail: true }, "");
+  open();
 }
 function levelName(item) {
   const k = String(item).split("::").pop();
   return { VFX: "이펙트", Animation: "애니메이션", Finisher: "마무리 효과", SoundEffects: "사운드", Transformation: "변신", KillBanner: "처치 배너", KillCounter: "처치 카운터", InspectAndKill: "검사·처치", TopFrag: "탑 프래그", Randomizer: "랜덤", Fish: "특수" }[k] || k;
 }
 async function openDetail(skin) {
-  Object.assign(dv, { data: null, chroma: 0, level: 0, mode: "img", skin });
+  Object.assign(dv, { data: null, chroma: 0, level: 0, mode: "img", skin, set: null, extra: null, cine: null });
   $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden";
   if (history.state?.detail !== true) history.pushState({ detail: true }, "");
-  renderDetail();
-  dv.cine = null;
+  renderDetail(); $("#sheet").scrollTop = 0;
   try {
     dv.data = await fetchSkin(skin); if (dv.skin === skin) renderDetail();
     findCinematic(dv.data.uuid).then((cine) => { if (cine && dv.skin === skin) { dv.cine = cine; renderDetail(); } }).catch(() => {});
@@ -667,11 +817,19 @@ async function openDetail(skin) {
 function closeDetail(fromBack) {
   if ($("#modal").classList.contains("hidden")) return;
   $("#modal").classList.add("hidden"); $("#sheet").innerHTML = ""; document.body.style.overflow = "";
-  if (!fromBack && history.state?.detail) history.back();
+  const steps = trail.length + 1; trail.length = 0;
+  if (!fromBack && history.state?.detail) history.go(-steps);
 }
-window.addEventListener("popstate", () => closeDetail(true));
+window.addEventListener("popstate", () => {
+  const prev = !$("#modal").classList.contains("hidden") && trail.pop();
+  if (!prev) return closeDetail(true);
+  if (prev.set || prev.extra) { prev.set ? openSet(prev.set) : openExtra(prev.extra); $("#sheet").scrollTop = prev.top; }
+  else openDetail(prev.skin).then(() => { if (dv.skin === prev.skin) $("#sheet").scrollTop = prev.top; });
+});
 $("#modal").addEventListener("click", (e) => {
   if (e.target.id === "modal" || e.target.closest("#closeDetail")) return closeDetail();
+  const go = e.target.closest("[data-open], [data-set], [data-extra]");
+  if (go) { e.stopPropagation(); return goInside(() => go.dataset.set ? openSet(go.dataset.set) : go.dataset.extra ? openExtra(go.dataset.extra) : openDetail(go.dataset.open)); }
   const pl = e.target.closest("[data-player]"); if (pl) { closeDetail(); showTab("match"); $("#riotId").value = pl.dataset.player; return showMatches(pl.dataset.player); }
   const em = e.target.closest("[data-esmap]"); if (em) { const [k, id, i] = em.dataset.esmap.split(":"); return openEsMatch(k, id, +i); }
   const c = e.target.closest("[data-chroma]"); if (c && dv.data) { dv.chroma = +c.dataset.chroma; dv.mode = dv.data.chromas[dv.chroma].streamedVideo ? "chroma" : "img"; renderDetail(); }
@@ -682,7 +840,7 @@ $("#modal").addEventListener("click", (e) => {
 
 // ── 공통: 시트(아래에서 올라오는 창) 열기 ──
 function openSheet(html, color = "#555") {
-  dv.skin = null;
+  dv.skin = dv.set = dv.extra = null;
   $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden";
   if (history.state?.detail !== true) history.pushState({ detail: true }, "");
   $("#sheet").style.setProperty("--tier", color);
@@ -923,7 +1081,9 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#revealAll")) return document.querySelectorAll("#daily .cover, #night .cover").forEach((c) => reveal(c, true));
   const h = e.target.closest(".heart"); if (h) return toggleWish(h.dataset.skin);
   const cd = e.target.closest(".card[data-open]"); if (cd && !e.target.closest("#modal")) return openDetail(cd.dataset.open);
-  const c = e.target.closest("#weaponChips .chip"); if (c) { state.weapon = c.dataset.w; renderWish(); }
+  const c = e.target.closest("#weaponChips .chip"); if (c) { state[state.find === "extra" ? "extraKind" : "weapon"] = c.dataset.w; renderFind(); }
+  const fm = e.target.closest("[data-find]"); if (fm) { state.find = fm.dataset.find; return renderFind(); }
+  const sx = e.target.closest("[data-set], [data-extra]"); if (sx && !e.target.closest("#modal")) return sx.dataset.set ? openSet(sx.dataset.set) : openExtra(sx.dataset.extra);
   const o = e.target.closest("#ownedChips .chip"); if (o) { state.ownedWeapon = o.dataset.w; renderOwned(); }
   const uf = e.target.closest("[data-unfriend]"); if (uf) { const id = uf.dataset.unfriend; if (MT.cur === id) MT.cur = ""; return toggleFriend(id); }
   const mt = e.target.closest("[data-mt]"); if (mt) { $("#riotId").value = mt.dataset.mt; return showMatches(mt.dataset.mt); }
@@ -936,7 +1096,7 @@ document.addEventListener("click", (e) => {
 $("#riotGo").addEventListener("click", () => showMatches($("#riotId").value));
 $("#riotId").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#riotId").blur(); showMatches($("#riotId").value); } });
 $("#esRefresh").addEventListener("click", refreshEsports);
-$("#search").addEventListener("input", renderWish);
+$("#search").addEventListener("input", renderFind);
 $("#wishSort").addEventListener("change", (e) => { setSort("wish", e.target.value); renderWish(); });
 $("#searchSort").addEventListener("change", (e) => { setSort("search", e.target.value); renderWish(); });
 $("#ownedSort").addEventListener("change", (e) => { setSort("owned", e.target.value); renderOwned(); });
@@ -961,7 +1121,8 @@ async function init() {
   $("#notifyDaily").checked = !!state.wishlist.notify_daily;
   renderStore();
   try {
-    state.catalog = await loadCatalog();
+    const cat = await loadCatalog();
+    state.catalog = cat.skins; state.extras = cat.extras; buildSets();
     state.bySkin = Object.fromEntries(state.catalog.map((c) => [c.skin, c]));
   } catch (e) { toast("스킨 목록을 불러오지 못했어요"); }
   renderWish(); renderOwned();
