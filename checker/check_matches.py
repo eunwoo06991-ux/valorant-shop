@@ -115,7 +115,7 @@ def find_puuid_by_henrik(session, name, tag):
     return None
 
 
-def summarize(detail, puuid, agents, maps, tiers, names=None):
+def summarize(detail, puuid, agents, maps, tiers, names=None, rank_at=None):
     names = names or {}
     info = detail.get("matchInfo", {})
     players = detail.get("players", [])
@@ -147,7 +147,19 @@ def summarize(detail, puuid, agents, maps, tiers, names=None):
                 "agent": ag.get("name"), "agent_icon": ag.get("icon"),
                 "k": st.get("kills", 0), "d": st.get("deaths", 0), "a": st.get("assists", 0),
                 "acs": round((st.get("score") or 0) / max(1, st.get("roundsPlayed") or rounds)),
-                "rank": tier_info(tiers, p.get("competitiveTier")), "me": p.get("subject") == puuid}
+                "rank": player_rank(p), "me": p.get("subject") == puuid}
+
+    def player_rank(p):
+        # 경쟁전이면 경기 정보에 그때 티어가 들어 있어요. 아니면 그 사람의 경쟁전 기록에서 이 경기 직전 티어를 찾아요.
+        t = tier_info(tiers, p.get("competitiveTier"))
+        if t:
+            return {**t, "src": "match"}
+        if rank_at and p.get("subject"):
+            n = rank_at(p["subject"], info.get("gameStartMillis") or 0)
+            t = tier_info(tiers, n)
+            if t:
+                return {**t, "src": "history"}
+        return None
 
     me_row = row(me)
     roster = sorted((row(p) for p in players), key=lambda x: (x["team"] != me.get("teamId"), -x["acs"]))
@@ -231,6 +243,26 @@ def main():
                 print("닉네임 조회 오류:", e)
         return name_cache
 
+    updates_cache = {}
+
+    def rank_at(sub, start_ms):
+        """경쟁전 기록(최근 20판)에서 이 경기 시작 전에 끝난 가장 최근 경쟁전의 티어. 모르면 None."""
+        if sub not in updates_cache:
+            r = call(session, "GET", f"{pd}/mmr/v1/players/{sub}/competitiveupdates?startIndex=0&endIndex=20&queue=competitive", h)
+            updates_cache[sub] = (r.json().get("Matches") or []) if r.ok else None
+            if not r.ok:
+                print("경쟁전 기록 실패:", r.status_code)
+            time.sleep(0.3)
+        ups = updates_cache[sub]
+        if not ups or not start_ms:
+            return None
+        before = [u for u in ups if (u.get("MatchStartTime") or 0) < start_ms]
+        if before:
+            return max(before, key=lambda u: u.get("MatchStartTime") or 0).get("TierAfterUpdate")
+        if len(ups) < 20:  # 기록 전체가 이 경기 뒤 → 이 경기 때는 아직 경쟁전 기록이 없었어요
+            return None
+        return None  # 20판보다 더 예전 경기라 알 수 없어요
+
     def remember(detail):
         nm = lookup_names(detail)
         for p in (detail or {}).get("players", []):
@@ -268,7 +300,7 @@ def main():
     for hst in hist:
         d = details(hst["MatchID"])
         remember(d)
-        s = summarize(d, puuid, agents, maps, tiers, name_cache) if d else None
+        s = summarize(d, puuid, agents, maps, tiers, name_cache, rank_at) if d else None
         if s:
             matches.append(s)
             me = next((p for p in s["players"] if p.get("me")), {})
