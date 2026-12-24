@@ -3,6 +3,10 @@ name: 발로란트 전적 확인
 on:
   workflow_dispatch:
     inputs:
+      account:
+        description: "계정 번호 1~5 (비우면 계정 1)"
+        required: false
+        default: ""
       riot_id:
         description: "닉네임#태그 (비우면 내 전적)"
         required: false
@@ -39,6 +43,11 @@ jobs:
       - name: 전적 가져오기
         env:
           RIOT_COOKIES: ${{ secrets.RIOT_COOKIES }}
+          RIOT_COOKIES_2: ${{ secrets.RIOT_COOKIES_2 }}
+          RIOT_COOKIES_3: ${{ secrets.RIOT_COOKIES_3 }}
+          RIOT_COOKIES_4: ${{ secrets.RIOT_COOKIES_4 }}
+          RIOT_COOKIES_5: ${{ secrets.RIOT_COOKIES_5 }}
+          ACCOUNT: ${{ inputs.account }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           HENRIK_API_KEY: ${{ secrets.HENRIK_API_KEY }}
           RIOT_ID: ${{ inputs.riot_id }}
@@ -61,6 +70,11 @@ jobs:
         continue-on-error: true
         env:
           RIOT_COOKIES: ${{ secrets.RIOT_COOKIES }}
+          RIOT_COOKIES_2: ${{ secrets.RIOT_COOKIES_2 }}
+          RIOT_COOKIES_3: ${{ secrets.RIOT_COOKIES_3 }}
+          RIOT_COOKIES_4: ${{ secrets.RIOT_COOKIES_4 }}
+          RIOT_COOKIES_5: ${{ secrets.RIOT_COOKIES_5 }}
+          ACCOUNT: ${{ inputs.account }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python checker/check_prefetch.py
 

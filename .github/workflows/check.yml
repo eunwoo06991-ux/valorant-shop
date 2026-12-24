@@ -3,7 +3,16 @@ name: 발로란트 상점 확인
 on:
   schedule:
     - cron: "3 0 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      account:
+        description: "계정 번호 1~5 (비우면 모두)"
+        required: false
+        default: ""
+      req:
+        description: "웹앱 요청 번호 (비워도 돼요)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -36,6 +45,12 @@ jobs:
       - name: 상점 확인
         env:
           RIOT_COOKIES: ${{ secrets.RIOT_COOKIES }}
+          RIOT_COOKIES_2: ${{ secrets.RIOT_COOKIES_2 }}
+          RIOT_COOKIES_3: ${{ secrets.RIOT_COOKIES_3 }}
+          RIOT_COOKIES_4: ${{ secrets.RIOT_COOKIES_4 }}
+          RIOT_COOKIES_5: ${{ secrets.RIOT_COOKIES_5 }}
+          ACCOUNT: ${{ inputs.account }}
+          REQ: ${{ inputs.req }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python checker/check_store.py
 
@@ -51,7 +66,7 @@ jobs:
         run: |
           git config user.name "valorant-shop-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in docs/data/store.json docs/data/owned.json docs/data/prices.json; do [ -f "$f" ] && git add "$f"; done
+          for f in docs/data/store.json docs/data/owned.json docs/data/prices.json docs/data/accounts.json docs/data/accounts; do [ -e "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -m "상점 데이터 갱신 $(TZ=Asia/Seoul date +%F)"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

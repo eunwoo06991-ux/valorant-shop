@@ -3,6 +3,10 @@ name: 발로란트 지금 게임 확인
 on:
   workflow_dispatch:
     inputs:
+      account:
+        description: "계정 번호 1~5 (비우면 계정 1)"
+        required: false
+        default: ""
       req:
         description: "웹앱 요청 번호 (비워도 돼요)"
         required: false
@@ -40,6 +44,11 @@ jobs:
       - name: 지금 게임 가져오기
         env:
           RIOT_COOKIES: ${{ secrets.RIOT_COOKIES }}
+          RIOT_COOKIES_2: ${{ secrets.RIOT_COOKIES_2 }}
+          RIOT_COOKIES_3: ${{ secrets.RIOT_COOKIES_3 }}
+          RIOT_COOKIES_4: ${{ secrets.RIOT_COOKIES_4 }}
+          RIOT_COOKIES_5: ${{ secrets.RIOT_COOKIES_5 }}
+          ACCOUNT: ${{ inputs.account }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           GITHUB_TOKEN: ${{ github.token }}
           REQ: ${{ inputs.req }}
