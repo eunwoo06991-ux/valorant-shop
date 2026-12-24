@@ -1,7 +1,7 @@
 {
  "riot_id": "FunnyFunny#0000",
  "req": "",
- "updated_at": "2026-12-24T04:47:10.677520+00:00",
+ "updated_at": "2026-12-24T09:49:20.257677+00:00",
  "pre": true,
  "puuid": "97fa97f1-c068-598a-be1c-14e11c9432cb",
  "display": "FunnyFunny#0000",
@@ -522,20 +522,6 @@
      "me": false
     },
     {
-     "name": "FunnyFunny",
-     "tag": "0000",
-     "hidden": false,
-     "team": "Blue",
-     "agent": "체임버",
-     "agent_icon": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png",
-     "k": 17,
-     "d": 14,
-     "a": 5,
-     "acs": 220,
-     "rank": null,
-     "me": true
-    },
-    {
      "name": "룰라룰루라",
      "tag": "KR1",
      "hidden": false,
@@ -548,6 +534,20 @@
      "acs": 220,
      "rank": null,
      "me": false
+    },
+    {
+     "name": "FunnyFunny",
+     "tag": "0000",
+     "hidden": false,
+     "team": "Blue",
+     "agent": "체임버",
+     "agent_icon": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png",
+     "k": 17,
+     "d": 14,
+     "a": 5,
+     "acs": 220,
+     "rank": null,
+     "me": true
     },
     {
      "name": "張建模",
