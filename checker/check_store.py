@@ -39,6 +39,19 @@ SKIN_LEVEL_TYPE = "e7c63390-eda7-46e0-bb7a-a6abdacd2433"
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 
 
+# 달력 기록을 시작할 때 채워 넣는 지난 상점 (저장소 커밋 기록에서 확인한 날짜만)
+PAST_STORES = {
+    "2026-12-21": ["c97cd8a3-44ef-8425-5bf6-11bf72128606", "e902ec2b-4491-c455-ab88-3799dd7c8f93",
+                   "edb386a1-4d02-4fd0-2f84-f8bf6434e5c4", "6460edbf-458d-bf61-7519-519305ba5da2"],
+    "2026-12-22": ["f91a1dd8-4f5f-bce4-f01d-4da95322c485", "9ad4308f-4ffb-03a8-25c3-7a80b60579de",
+                   "52a1647c-42d9-b40e-16cf-a7821566ad81", "f0ba8044-4964-ba1f-7f0f-e68dc2118d42"],
+    "2026-12-23": ["4f6033d5-4b24-94f0-31ab-f6969a2c926c", "d8d5d7a1-4d81-8560-54bc-0692ab40f69b",
+                   "8504529f-4555-64a6-6f18-28a4438336e1", "1ecb1abc-41a4-f789-39a5-4583f043d688"],
+    "2026-12-24": ["e06fd704-4171-b5ea-5028-d3befb62107d", "685af060-4934-e262-543d-5d96ed42257d",
+                   "4c926aa9-4f26-bc80-c486-9b888333373f", "1cb0bdf7-46e1-92d5-b400-988c99f25d81"],
+}
+
+
 class AuthExpired(Exception):
     pass
 
@@ -189,6 +202,23 @@ def embed(item, color=0xFF4655, night=False):
     return e
 
 
+# ---------------------------------------------------------------- 상점 기록 (달력)
+
+def store_day(ends_iso: str) -> str:
+    """상점이 열린 날짜(한국 시간). 끝나는 시각의 하루 전이며, 몇 초 어긋나는 것은 분 단위로 맞춰요."""
+    opened = datetime.fromisoformat(ends_iso) - timedelta(days=1) + timedelta(seconds=30)
+    return opened.astimezone(KST).date().isoformat()
+
+
+def update_history(prev: dict, daily: list, daily_ends: str) -> dict:
+    """날짜 → 그날 오늘의 상점에 나온 스킨 목록. 예전 기록은 지우지 않고 계속 쌓아요."""
+    history = {**PAST_STORES, **(prev.get("history") or {})}
+    for items, ends in ((prev.get("daily"), prev.get("daily_ends")), (daily, daily_ends)):
+        if items and ends:
+            history[store_day(ends)] = [it["skin"] for it in items]
+    return dict(sorted(history.items()))
+
+
 # ---------------------------------------------------------------- 메인
 
 def main():
@@ -327,6 +357,7 @@ def main():
         "updated_at": now.isoformat(),
         "daily": daily, "daily_ends": daily_ends,
         "night": night, "night_ends": night_ends,
+        "history": update_history(prev, daily, daily_ends),
         "wallet": wallet, "hits": [it["name"] for it in hits],
         "notified": notified,
         "daily_summary_date": today if settings.get("notify_daily") else prev.get("daily_summary_date"),
