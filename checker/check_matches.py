@@ -1,12 +1,13 @@
 """발로란트 전적 가져오기 (내 전적 / 닉네임#태그로 다른 사람 전적).
 
 웹앱의 📊 전적 탭에서 GitHub Actions 로 실행됩니다. 환경 변수:
-  RIOT_COOKIES         라이엇 로그인 쿠키 (상점 확인과 같은 값)
+  RIOT_COOKIES(_2~_5)  라이엇 로그인 쿠키 (상점 확인과 같은 값)
+  ACCOUNT              어느 계정으로 볼지 (비우면 계정 1)
   DISCORD_WEBHOOK_URL  쿠키 캐시 암호화 키로만 쓰여요 (알림은 보내지 않음)
   RIOT_ID              비우면 내 전적, "닉네임#태그" 면 그 사람 전적
   REQ                  웹앱이 결과를 알아보려고 넣는 요청 번호
   HENRIK_API_KEY       (선택) 닉네임 찾기가 안 될 때 쓰는 비공식 API 키
-결과: docs/data/matches/<키>.json  (키 = "me" 또는 소문자 "닉네임#태그"의 UTF-8 16진수)
+결과: docs/data/matches/<키>.json  (키 = "me"(계정 2~5 는 "me-번호") 또는 소문자 "닉네임#태그"의 UTF-8 16진수)
 """
 
 import json
@@ -40,8 +41,12 @@ def norm_id(riot_id: str) -> str:
     return f"{name.strip()}#{tag.strip()}".lower()
 
 
+def me_key(slot: int) -> str:
+    return "me" if slot == 1 else f"me-{slot}"
+
+
 def file_key(riot_id: str) -> str:
-    return "me" if not riot_id else norm_id(riot_id).encode("utf-8").hex()
+    return me_key(cs.picked_slot() or 1) if not riot_id else norm_id(riot_id).encode("utf-8").hex()
 
 
 def write(key: str, data: dict) -> None:
@@ -215,20 +220,11 @@ def main():
         return
 
     session = requests.Session(impersonate="chrome")
-    login = None
-    for name, cookies in [("cache", cs.load_cached_cookies()), ("secret", cs.parse_cookies(os.environ.get("RIOT_COOKIES", "")))]:
-        if not cookies:
-            continue
-        try:
-            login = cs.riot_login(session, cookies)
-            break
-        except cs.AuthExpired as e:
-            print(f"{name} 쿠키로 로그인 실패: {e}")
+    login = cs.login(session, cs.picked_slot() or 1)
     if not login:
         write(key, {**base, "error": "라이엇 로그인 쿠키가 만료됐어요. 가이드의 '쿠키 다시 등록하기'를 해 주세요."})
         sys.exit(1)
-    access, ent, my_puuid, shard, new_cookies = login
-    cs.save_cached_cookies(new_cookies)
+    access, ent, my_puuid, shard = login
 
     version = cs.get_json(session, "GET", "https://valorant-api.com/v1/version")["data"]["riotClientVersion"]
     h = {"Authorization": f"Bearer {access}", "X-Riot-Entitlements-JWT": ent,

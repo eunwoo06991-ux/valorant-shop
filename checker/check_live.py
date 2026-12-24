@@ -1,7 +1,7 @@
 """지금 하고 있는 게임의 우리 팀 / 상대 팀 티어 가져오기.
 
 웹앱 📊 전적 탭의 "지금 게임 보기" 버튼으로 GitHub Actions 에서 실행됩니다. 환경 변수:
-  RIOT_COOKIES, DISCORD_WEBHOOK_URL  전적 확인(check_matches.py)과 같아요
+  RIOT_COOKIES(_2~_5), ACCOUNT, DISCORD_WEBHOOK_URL  전적 확인(check_matches.py)과 같아요
   REQ                                웹앱이 결과를 알아보려고 넣는 요청 번호
   GITHUB_TOKEN, GITHUB_REPOSITORY    결과를 저장소에 바로 올리는 데 써요 (Actions 가 자동으로 넣어 줌)
 결과: docs/data/live.json
@@ -60,16 +60,8 @@ def publish(data):
 
 def login():
     session = new_session()
-    for name, cookies in [("cache", cs.load_cached_cookies()), ("secret", cs.parse_cookies(os.environ.get("RIOT_COOKIES", "")))]:
-        if not cookies:
-            continue
-        try:
-            access, ent, puuid, shard, new_cookies = cs.riot_login(session, cookies)
-            cs.save_cached_cookies(new_cookies)
-            return session, access, ent, puuid, shard
-        except cs.AuthExpired as e:
-            print(f"{name} 쿠키로 로그인 실패: {e}")
-    return None
+    logged = cs.login(session, cs.picked_slot() or 1)
+    return (session, *logged) if logged else None
 
 
 def riot_headers(access, ent, version):

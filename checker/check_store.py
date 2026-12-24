@@ -2,7 +2,12 @@
 
 GitHub Actions 에서 매일 실행됩니다. 필요한 환경 변수(= GitHub Secrets):
   RIOT_COOKIES         라이엇 로그인 쿠키 (Cookie-Editor JSON 내보내기 또는 "ssid=...; clid=..." 형식)
+  RIOT_COOKIES_2 ~ _5  (선택) 더 등록한 계정의 쿠키
   DISCORD_WEBHOOK_URL  디스코드 웹훅 주소
+  ACCOUNT              (선택) 이 번호의 계정만 확인. 비우면 등록된 계정 모두
+  REQ                  (선택) 웹앱이 결과를 알아보려고 넣는 요청 번호
+결과: 계정 1 은 docs/data/, 계정 2~5 는 docs/data/accounts/<번호>/ 의 store.json, owned.json
+      docs/data/accounts.json 에는 등록된 계정 번호만 적어요 (이름과 쿠키는 저장하지 않아요)
 """
 
 import base64
@@ -21,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 COOKIE_CACHE = ROOT / ".cache" / "cookies.bin"
 KST = timezone(timedelta(hours=9))
+MAX_ACCOUNTS = 5
 
 AUTH_URL = (
     "https://auth.riotgames.com/authorize?redirect_uri=https%3A%2F%2Fplayvalorant.com%2Fopt_in"
@@ -38,6 +44,9 @@ KC = "85ca954a-41f2-ce94-9b45-8ca3dd39a00d"  # 킹덤 크레딧
 SKIN_LEVEL_TYPE = "e7c63390-eda7-46e0-bb7a-a6abdacd2433"
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 
+
+# 처음부터 쓰던 계정 (라이엇 식별 번호의 지문). 아래 지난 상점은 이 계정의 기록이라 다른 계정에는 넣지 않아요
+FIRST_ACCOUNT = "c1e88587a467c501"
 
 # 달력 기록을 시작할 때 채워 넣는 지난 상점 (저장소 커밋 기록에서 확인한 날짜만)
 PAST_STORES = {
@@ -82,18 +91,81 @@ def _fernet() -> Fernet:
     return Fernet(base64.urlsafe_b64encode(key))
 
 
-def load_cached_cookies() -> dict:
-    if not COOKIE_CACHE.exists():
-        return {}
+def cookie_file(slot: int) -> Path:
+    return COOKIE_CACHE if slot == 1 else COOKIE_CACHE.with_name(f"cookies-{slot}.bin")
+
+
+def load_cached_cookies(slot: int = 1):
+    """(쿠키, 그때 쓰던 비밀값의 지문). 예전 형식 파일이면 지문이 None 이에요."""
     try:
-        return json.loads(_fernet().decrypt(COOKIE_CACHE.read_bytes()))
-    except (InvalidToken, ValueError):
-        return {}
+        data = json.loads(_fernet().decrypt(cookie_file(slot).read_bytes()))
+    except (OSError, InvalidToken, ValueError):
+        return {}, None
+    return (data["cookies"], data.get("secret")) if isinstance(data.get("cookies"), dict) else (data, None)
 
 
-def save_cached_cookies(cookies: dict) -> None:
-    COOKIE_CACHE.parent.mkdir(parents=True, exist_ok=True)
-    COOKIE_CACHE.write_bytes(_fernet().encrypt(json.dumps(cookies).encode()))
+def save_cached_cookies(cookies: dict, slot: int, secret: str) -> None:
+    f = cookie_file(slot)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_bytes(_fernet().encrypt(json.dumps({"cookies": cookies, "secret": fingerprint(secret)}).encode()))
+
+
+# ---------------------------------------------------------------- 계정
+
+def fingerprint(text: str) -> str:
+    return hashlib.sha256(("valshop:" + text).encode()).hexdigest()[:16]
+
+
+def secret_of(slot: int) -> str:
+    """계정 1 은 RIOT_COOKIES, 계정 2~5 는 RIOT_COOKIES_2 ~ RIOT_COOKIES_5 비밀값을 써요."""
+    return os.environ.get("RIOT_COOKIES" if slot == 1 else f"RIOT_COOKIES_{slot}", "").strip()
+
+
+def picked_slot() -> int:
+    """웹앱에서 고른 계정 번호 (비어 있으면 0)."""
+    raw = os.environ.get("ACCOUNT", "").strip()
+    if not raw:
+        return 0
+    if raw not in [str(n) for n in range(1, MAX_ACCOUNTS + 1)]:
+        raise SystemExit("계정 번호가 올바르지 않아요")
+    return int(raw)
+
+
+def account_dir(slot: int) -> Path:
+    return DATA if slot == 1 else DATA / "accounts" / str(slot)
+
+
+def login(session, slot: int):
+    """그 계정으로 로그인. 실패하면 None.
+
+    보통은 지난번에 갱신해 둔 쿠키를 먼저 써요. 비밀값이 바뀌었으면 다른 계정일 수 있어서
+    예전 쿠키는 쓰지 않아요 (지문이 없는 예전 형식 파일은 새 비밀값이 안 될 때만 써요).
+    """
+    raw = secret_of(slot)
+    try:
+        from_secret = parse_cookies(raw)
+    except (ValueError, TypeError, AttributeError):
+        print(f"계정 {slot}: 비밀값을 읽을 수 없어요 (쿠키를 끝까지 복사했는지 확인해 주세요)")
+        from_secret = {}
+    cached, mark = load_cached_cookies(slot)
+    if mark is None:
+        order = [("secret", from_secret), ("cache", cached)]
+    elif not raw or mark == fingerprint(raw):
+        order = [("cache", cached), ("secret", from_secret)]
+    else:
+        order = [("secret", from_secret)]
+    for name, cookies in order:
+        if not cookies:
+            continue
+        try:
+            result = riot_login(session, cookies)
+        except AuthExpired as e:
+            print(f"계정 {slot}: {name} 쿠키로 로그인 실패: {e}")
+            continue
+        save_cached_cookies(result[4], slot, raw)
+        print(f"계정 {slot}: 로그인 성공 ({name} 쿠키)")
+        return result[:4]
+    return None
 
 
 # ---------------------------------------------------------------- 라이엇 인증
@@ -210,50 +282,69 @@ def store_day(ends_iso: str) -> str:
     return opened.astimezone(KST).date().isoformat()
 
 
-def update_history(prev: dict, daily: list, daily_ends: str) -> dict:
-    """날짜 → 그날 오늘의 상점에 나온 스킨 목록. 예전 기록은 지우지 않고 계속 쌓아요."""
-    history = {**PAST_STORES, **(prev.get("history") or {})}
-    for items, ends in ((prev.get("daily"), prev.get("daily_ends")), (daily, daily_ends)):
+def update_history(prev: dict, daily: list, daily_ends: str, account: str):
+    """날짜 → 그날 오늘의 상점에 나온 스킨 목록. 예전 기록은 지우지 않고 계속 쌓아요.
+
+    같은 번호에 다른 계정을 넣으면 달력이 섞이지 않게, 앞 계정 기록은 others 에 따로 보관해요.
+    """
+    others = dict(prev.get("other_history") or {})
+    same = account_of(prev) == account
+    if same:
+        history = dict(prev.get("history") or {})
+    else:
+        old, _ = update_history({**prev, "other_history": {}}, [], "", account_of(prev)) if prev else ({}, {})
+        if old:
+            others[account_of(prev)] = old
+        history = others.pop(account, {})
+    if account == FIRST_ACCOUNT:
+        history = {**PAST_STORES, **history}
+    for items, ends in ((prev.get("daily") if same else None, prev.get("daily_ends")), (daily, daily_ends)):
         if items and ends:
             history[store_day(ends)] = [it["skin"] for it in items]
-    return dict(sorted(history.items()))
+    return dict(sorted(history.items())), others
+
+
+def account_of(store: dict) -> str:
+    # 계정 표시가 없는데 상점 기록은 있으면, 계정 기능을 넣기 전에 쓰던 첫 계정의 것이에요
+    return store.get("account") or (FIRST_ACCOUNT if store.get("daily") else "")
 
 
 # ---------------------------------------------------------------- 메인
 
-def main():
-    DATA.mkdir(parents=True, exist_ok=True)
+def check(slot: int, many: bool) -> str:
+    """계정 하나의 상점을 확인해요. 결과: ok / expired(로그인 실패) / same(앞 번호와 같은 계정)"""
+    out_dir = account_dir(slot)
+    store_file = out_dir / "store.json"
     wl_file = DATA / "wishlist.json"
     settings = json.loads(wl_file.read_text("utf-8")) if wl_file.exists() else {}
     wishlist = settings.get("skins", [])
-    prev = json.loads((DATA / "store.json").read_text("utf-8")) if (DATA / "store.json").exists() else {}
-
+    prev = json.loads(store_file.read_text("utf-8")) if store_file.exists() else {}
     session = requests.Session(impersonate="chrome")
 
-    # 1) 로그인: 지난번에 갱신해 둔 쿠키 → 시크릿에 넣은 쿠키 순서로 시도
-    candidates = [("cache", load_cached_cookies()), ("secret", parse_cookies(os.environ.get("RIOT_COOKIES", "")))]
-    login = None
-    for name, cookies in candidates:
-        if not cookies:
-            continue
-        try:
-            login = riot_login(session, cookies)
-            print(f"로그인 성공 ({name} 쿠키)")
-            break
-        except AuthExpired as e:
-            print(f"{name} 쿠키로 로그인 실패: {e}")
-    if not login:
+    # 1) 로그인
+    logged = login(session, slot)
+    if not logged:
         today = datetime.now(KST).date().isoformat()
-        if prev.get("auth_error_notified") != today:
-            discord({"content": "⚠️ **발로란트 상점 알림: 라이엇 로그인 쿠키가 만료됐어요.**\n"
-                                "가이드의 '쿠키 다시 등록하기' 순서대로 `RIOT_COOKIES` 시크릿을 새로 넣어 주세요."})
+        if prev.get("auth_error_notified") != today or not prev.get("auth_error"):
+            if prev.get("auth_error_notified") != today:
+                name = "RIOT_COOKIES" if slot == 1 else f"RIOT_COOKIES_{slot}"
+                discord({"content": f"⚠️ **발로란트 상점 알림: {f'계정 {slot}의 ' if many else ''}라이엇 로그인 쿠키가 만료됐어요.**\n"
+                                    f"가이드의 '쿠키 다시 등록하기' 순서대로 `{name}` 시크릿을 새로 넣어 주세요."})
             prev["auth_error_notified"] = today
             prev["auth_error"] = True
-            (DATA / "store.json").write_text(json.dumps(prev, ensure_ascii=False, indent=1), "utf-8")
-        sys.exit(1)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            store_file.write_text(json.dumps(prev, ensure_ascii=False, indent=1), "utf-8")
+        return "expired"
 
-    access, ent, puuid, shard, new_cookies = login
-    save_cached_cookies(new_cookies)
+    access, ent, puuid, shard = logged
+    account = fingerprint(puuid)
+    for n in range(1, slot):
+        f = account_dir(n) / "store.json"
+        if (n == 1 or secret_of(n)) and f.exists() and account_of(json.loads(f.read_text("utf-8"))) == account:
+            print(f"계정 {slot}: 계정 {n} 과 같은 계정이에요")
+            return "same"
+    changed = bool(prev) and account_of(prev) != account
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     version = get_json(session, "GET", "https://valorant-api.com/v1/version")["data"]["riotClientVersion"]
     h = {"Authorization": f"Bearer {access}", "X-Riot-Entitlements-JWT": ent,
@@ -335,6 +426,16 @@ def main():
     except Exception as e:  # noqa: BLE001
         print("보유 스킨 조회 실패:", e)
 
+    # 계정이 여러 개면 디스코드 알림에 누구 상점인지 적어요 (이름은 디스코드에만 보내고 저장소에는 저장하지 않아요)
+    who = ""
+    if many:
+        who = f"[계정 {slot}] "
+        try:
+            me = get_json(session, "PUT", f"{pd}/name-service/v2/players", headers=h, json=[puuid])[0]
+            who = f"[{me['GameName']}#{me['TagLine']}] "
+        except Exception:  # noqa: BLE001
+            print("닉네임 조회 실패")
+
     # 5) 찜 확인
     for it in daily + night:
         it["wished"] = is_wished(it, wishlist)
@@ -342,32 +443,69 @@ def main():
 
     today = datetime.now(KST).date().isoformat()
     hit_key = sorted(it["level"] for it in hits)
-    already = prev.get("notified", {}).get("date") == today and prev.get("notified", {}).get("items") == hit_key
-    notified = prev.get("notified", {})
+    notified = {} if changed else prev.get("notified", {})
+    already = notified.get("date") == today and notified.get("items") == hit_key
+    summary_date = None if changed else prev.get("daily_summary_date")
 
     if hits and not already:
-        discord({"content": "🎯 **찜한 스킨이 상점에 떴어요!**",
+        discord({"content": f"🎯 {who}**찜한 스킨이 상점에 떴어요!**",
                  "embeds": [embed(it, night=bool(it.get("discount"))) for it in hits][:10]})
         notified = {"date": today, "items": hit_key}
-    elif settings.get("notify_daily") and prev.get("daily_summary_date") != today:
-        discord({"content": f"🛒 오늘의 발로란트 상점 ({today})",
+    elif settings.get("notify_daily") and summary_date != today:
+        discord({"content": f"🛒 {who}오늘의 발로란트 상점 ({today})",
                  "embeds": [embed(it, color=0x2B2D31) for it in daily]})
 
+    history, others = update_history(prev, daily, daily_ends, account)
     out = {
+        "account": account,
         "updated_at": now.isoformat(),
         "daily": daily, "daily_ends": daily_ends,
         "night": night, "night_ends": night_ends,
-        "history": update_history(prev, daily, daily_ends),
+        "history": history,
+        **({"other_history": others} if others else {}),
         "wallet": wallet, "hits": [it["name"] for it in hits],
         "notified": notified,
-        "daily_summary_date": today if settings.get("notify_daily") else prev.get("daily_summary_date"),
+        "daily_summary_date": today if settings.get("notify_daily") else summary_date,
         "auth_error": False,
     }
-    (DATA / "store.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), "utf-8")
-    if owned:
-        (DATA / "owned.json").write_text(json.dumps({"skins": owned}, ensure_ascii=False), "utf-8")
+    store_file.write_text(json.dumps(out, ensure_ascii=False, indent=1), "utf-8")
+    if owned or changed:
+        (out_dir / "owned.json").write_text(json.dumps({"skins": owned}, ensure_ascii=False), "utf-8")
     print("오늘 상점:", ", ".join(f"{d['name']}({d['price']})" for d in daily))
     print("찜 일치:", ", ".join(out["hits"]) or "없음")
+    return "ok"
+
+
+def main():
+    DATA.mkdir(parents=True, exist_ok=True)
+    pick = picked_slot()
+    slots = [n for n in range(1, MAX_ACCOUNTS + 1) if n == 1 or secret_of(n)]
+    for n in range(2, MAX_ACCOUNTS + 1):
+        if n not in slots:
+            cookie_file(n).unlink(missing_ok=True)  # 등록을 지운 계정의 로그인 정보는 남기지 않아요
+    results = {}
+    for n in ([pick] if pick else slots):
+        if n not in slots:
+            results[n] = "missing"
+            continue
+        try:
+            results[n] = check(n, len(slots) > 1)
+        except Exception as e:  # noqa: BLE001  한 계정이 실패해도 나머지는 계속 확인해요
+            print(f"계정 {n} 확인 실패:", e)
+            results[n] = "error"
+    acc_file = DATA / "accounts.json"
+    try:
+        same = set(json.loads(acc_file.read_text("utf-8")).get("same", []))
+    except (OSError, ValueError):
+        same = set()
+    same = {n for n in slots if results.get(n, "same" if n in same else "") == "same"}
+    acc_file.write_text(json.dumps({
+        "updated_at": datetime.now(timezone.utc).isoformat(), "req": os.environ.get("REQ", ""),
+        "slots": [n for n in slots if n not in same], "same": sorted(same),
+        "results": {str(n): r for n, r in results.items()}}, indent=1), "utf-8")
+    print("결과:", results)
+    if any(r in ("expired", "error") for r in results.values()):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
