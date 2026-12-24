@@ -107,6 +107,24 @@
   .setcard .name { min-height:0; font-size:15px; }
   .extra img { height:96px; }
   .extra .name { min-height:0; }
+  /* ── 상점 기록 · 달력 ── */
+  .tiprow { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 2px; }
+  .tiprow .help { margin:0; }
+  .tiprow button { flex:none; background:var(--card); font-weight:700; }
+  .card .rec { font-size:12px; color:var(--muted); line-height:1.65; margin-top:6px; padding-top:6px; border-top:1px solid var(--line); }
+  .card .rec b { color:var(--text); }
+  .calnav { display:flex; align-items:center; justify-content:space-between; margin:14px 0 8px; font-size:16px; }
+  .calnav button { width:44px; height:40px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); font-size:20px; }
+  .calnav button:disabled { opacity:.25; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+  .cal span { font-size:12px; color:var(--muted); padding:4px 0; }
+  .cal button { position:relative; height:44px; padding:0 0 6px; border:1px solid transparent; border-radius:10px; background:none; color:var(--muted); opacity:.45; font:inherit; font-size:14px; }
+  .cal button.has { background:var(--card); border-color:var(--line); color:var(--text); opacity:1; font-weight:700; }
+  .cal button.has:after { content:""; position:absolute; left:50%; bottom:6px; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:var(--red); }
+  .cal button.today { border-color:var(--gold); opacity:1; }
+  .cal button.on { background:var(--red); border-color:var(--red); color:#fff; }
+  .cal button.on:after { background:#fff; }
+  .unseen { display:flex; align-items:center; justify-content:center; min-height:130px; border:1px dashed var(--line); border-radius:12px; color:var(--muted); font-size:13px; text-align:center; line-height:1.6; }
   .art { display:block; margin:12px auto 0; max-width:100%; max-height:58vh; border-radius:12px; }
   .art.buddy { width:60%; }
   /* ── 가려진 상점 카드 & 공개 효과 ── */
@@ -208,7 +226,7 @@
   <!-- 오늘 상점 -->
   <section id="tab-store">
     <div id="authWarn" class="warn hidden">⚠️ 라이엇 로그인 쿠키가 만료됐어요. 가이드의 <b>'쿠키 다시 등록하기'</b>를 따라 새로 넣어 주세요.</div>
-    <p class="help" style="margin:4px 2px 0">💡 스킨을 누르면 큰 사진과 사용 영상을 볼 수 있어요.</p>
+    <div class="tiprow"><p class="help">💡 스킨을 누르면 큰 사진과 사용 영상을 볼 수 있어요.</p><button class="ghost" id="calBtn">📅 달력</button></div>
     <div class="section-title"><h2>오늘의 상점</h2><span id="dailyTimer"></span></div>
     <div class="help" id="revealHint" style="margin:-4px 2px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="revealText">✨ 카드를 터치해서 하나씩 공개해 보세요!</span><span style="display:flex;gap:6px;flex:none"><button class="ghost" id="hideAll">🙈 다시 가리기</button><button class="ghost" id="revealAll">모두 공개</button></span></div>
     <div class="grid" id="daily"></div>
@@ -492,7 +510,7 @@ function setSort(which, value) {
   try { localStorage.setItem("sort", JSON.stringify(state.sort)); } catch {}
 }
 
-function card(it, { heart = false, price = true } = {}) {
+function card(it, { heart = false, price = true, rec = false } = {}) {
   const wished = isWished(it.skin) || it.wished;
   const own = state.owned.includes(it.skin);
   let p = "";
@@ -502,7 +520,55 @@ function card(it, { heart = false, price = true } = {}) {
     : wished ? `<span class="badge">찜!</span>` : own ? `<span class="badge own">보유</span>` : "";
   return `<div class="card ${wished && !heart ? "wished" : ""}" data-open="${esc(it.skin)}" style="--tier:${esc(it.tier_color || "#555")}">
     ${right}${it.icon ? `<img loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(it.icon)}" alt="">` : `<div style="height:84px"></div>`}
-    <div class="name">${esc(it.name)}</div>${p}${!price && it.tier ? `<div class="meta">${esc(it.tier_name || it.tier)}${priceText(it) ? ` · ${priceText(it)}` : ""}</div>` : ""}</div>`;
+    <div class="name">${esc(it.name)}</div>${p}${!price && it.tier ? `<div class="meta">${esc(it.tier_name || it.tier)}${priceText(it) ? ` · ${priceText(it)}` : ""}</div>` : ""}${rec ? recordHtml(it.skin) : ""}</div>`;
+}
+
+// ── 상점 기록: 날짜 → 그날 오늘의 상점에 나온 스킨 4개 (store.json 의 history, 상점을 확인할 때마다 쌓여요) ──
+// 상점은 한국 시간 오전 9시에 바뀌어서, 하루는 그날 오전 9시부터 다음 날 오전 9시까지예요.
+const kstDay = (ms) => new Date(ms + 9 * 36e5).toISOString().slice(0, 10);
+const storeDay = (iso) => kstDay(new Date(iso).getTime() - 864e5 + 3e4);
+const nowDay = () => new Date().toISOString().slice(0, 10);
+function storeLog() {
+  const s = state.store || {}, log = { ...(s.history || {}) };
+  if (s.daily_ends && (s.daily || []).length) log[storeDay(s.daily_ends)] = s.daily.map((d) => d.skin);
+  return log;
+}
+function dayText(day, week = false) {
+  const [y, m, d] = day.split("-").map(Number);
+  return `${y !== +nowDay().slice(0, 4) ? `${y}년 ` : ""}${m}월 ${d}일${week ? ` (${"일월화수목금토"[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})` : ""}`;
+}
+// 오늘 상점 카드 아래: 기록을 시작한 날부터 나온 횟수(오늘 포함)와, 오늘 말고 가장 최근에 나온 날짜
+function recordHtml(skin) {
+  const log = storeLog(), cur = storeDay(state.store.daily_ends);
+  const days = Object.keys(log).filter((d) => log[d].includes(skin)).sort(), last = days.filter((d) => d < cur).pop();
+  return `<div class="rec">🔁 ${dayText(Object.keys(log).sort()[0])}부터 <b>${days.length}번</b><br>📅 ${last ? `지난번 <b>${dayText(last)}</b>` : "지난 기록 없음"}</div>`;
+}
+
+function openCalendar(day) {
+  const days = Object.keys(storeLog()).sort();
+  day = day || days[days.length - 1] || nowDay();
+  openSheet(sheetHead("📅 상점 달력", "빨간 점이 있는 날짜를 누르면 그날 나온 스킨이 보여요") + `<div id="calBody"></div>`);
+  dv.cal = { day, month: day.slice(0, 7) };
+  renderCalendar();
+}
+function renderCalendar() {
+  const { day, month } = dv.cal, log = storeLog(), days = Object.keys(log).sort(), today = nowDay();
+  const [y, m] = month.split("-").map(Number), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), count = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const cells = Array.from({ length: count }, (_, i) => {
+    const d = `${month}-${String(i + 1).padStart(2, "0")}`;
+    return `<button data-day="${d}" ${i ? "" : `style="grid-column-start:${first + 1}"`} class="${log[d] ? "has" : ""} ${d === today ? "today" : ""} ${d === day ? "on" : ""}">${i + 1}</button>`;
+  }).join("");
+  $("#calBody").innerHTML = `<div class="calnav"><button data-calmove="-1" aria-label="이전 달" ${month <= (days[0] || today).slice(0, 7) ? "disabled" : ""}>‹</button><b>${y}년 ${m}월</b><button data-calmove="1" aria-label="다음 달" ${month >= today.slice(0, 7) ? "disabled" : ""}>›</button></div>
+    <div class="cal">${[..."일월화수목금토"].map((w) => `<span>${w}</span>`).join("")}${cells}</div>
+    <div class="section-title"><h2>${dayText(day, true)}</h2><span>${log[day] ? `스킨 ${log[day].length}개` : ""}</span></div>
+    ${log[day] ? `<div class="grid">${log[day].map((skin) => dayCard(day, skin)).join("")}</div>` : `<div class="empty">${day > today ? "아직 오지 않은 날이에요." : "이 날은 기록이 없어요."}</div>`}
+    <p class="help">${days.length ? `${dayText(days[0])}부터 기록하고 있어요. ` : ""}상점이 바뀌는 오전 9시를 하루의 시작으로 봐요.</p>`;
+}
+// 아직 안 깐 오늘 카드는 달력에서도 가려 둬요
+function dayCard(day, skin) {
+  const now = state.store?.daily_ends && storeDay(state.store.daily_ends) === day && (state.store.daily || []).find((d) => d.skin === skin);
+  if (now && !isRevealed(now, "daily")) return `<div class="unseen">❔<br>아직 안 깐 카드예요</div>`;
+  return card(state.bySkin[skin] || now || { skin, name: "스킨 정보를 불러오지 못했어요" }, { price: false });
 }
 
 function timer(el, iso) {
@@ -548,7 +614,7 @@ function coverCard(d, kind, i) {
     <div class="tap"><i>✦</i>터치해 공개</div>
     <div class="dia">${"◆".repeat(fx.dia)}</div></div>`;
 }
-function storeCard(d, kind, i) { return isRevealed(d, kind) ? card(d) : coverCard(d, kind, i); }
+function storeCard(d, kind, i) { return isRevealed(d, kind) ? card(d, { rec: kind === "daily" }) : coverCard(d, kind, i); }
 
 function burst(el, color, fx) {
   const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -575,7 +641,7 @@ function reveal(el, instant = false) {
   const fx = TIER_FX[d.tier] || TIER_FX.Select, color = d.tier_color || "#ffffff";
   markRevealed(d, kind);
   const swap = () => {
-    const t = document.createElement("div"); t.innerHTML = card(d).trim();
+    const t = document.createElement("div"); t.innerHTML = card(d, { rec: kind === "daily" }).trim();
     const c = t.firstChild; if (!instant) c.classList.add("flipin"); if (!instant && fx.fx) c.classList.add(fx.fx);
     el.replaceWith(c); if (!instant) burst(c, color, fx);
     updateRevealHint();
@@ -808,7 +874,7 @@ function openExtra(id) {
 // 창 안에서 다른 스킨·번들로 넘어가면, 뒤로가기를 눌렀을 때 바로 전 화면으로 돌아가요
 const trail = [];
 function goInside(open) {
-  trail.push({ skin: dv.skin, set: dv.set, extra: dv.extra, top: $("#sheet").scrollTop });
+  trail.push({ skin: dv.skin, set: dv.set, extra: dv.extra, cal: dv.cal, top: $("#sheet").scrollTop });
   history.pushState({ detail: true }, "");
   open();
 }
@@ -817,7 +883,7 @@ function levelName(item) {
   return { VFX: "이펙트", Animation: "애니메이션", Finisher: "마무리 효과", SoundEffects: "사운드", Transformation: "변신", KillBanner: "처치 배너", KillCounter: "처치 카운터", InspectAndKill: "검사·처치", TopFrag: "탑 프래그", Randomizer: "랜덤", Fish: "특수" }[k] || k;
 }
 async function openDetail(skin) {
-  Object.assign(dv, { data: null, chroma: 0, level: 0, mode: "img", skin, set: null, extra: null, cine: null });
+  Object.assign(dv, { data: null, chroma: 0, level: 0, mode: "img", skin, set: null, extra: null, cal: null, cine: null });
   $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden";
   if (history.state?.detail !== true) history.pushState({ detail: true }, "");
   renderDetail(); $("#sheet").scrollTop = 0;
@@ -836,13 +902,16 @@ function closeDetail(fromBack) {
 window.addEventListener("popstate", () => {
   const prev = !$("#modal").classList.contains("hidden") && trail.pop();
   if (!prev) return closeDetail(true);
-  if (prev.set || prev.extra) { prev.set ? openSet(prev.set) : openExtra(prev.extra); $("#sheet").scrollTop = prev.top; }
+  if (prev.cal) { openCalendar(prev.cal.day); dv.cal = prev.cal; renderCalendar(); $("#sheet").scrollTop = prev.top; }
+  else if (prev.set || prev.extra) { prev.set ? openSet(prev.set) : openExtra(prev.extra); $("#sheet").scrollTop = prev.top; }
   else openDetail(prev.skin).then(() => { if (dv.skin === prev.skin) $("#sheet").scrollTop = prev.top; });
 });
 $("#modal").addEventListener("click", (e) => {
   if (e.target.id === "modal" || e.target.closest("#closeDetail")) return closeDetail();
   const go = e.target.closest("[data-open], [data-set], [data-extra]");
   if (go) { e.stopPropagation(); return goInside(() => go.dataset.set ? openSet(go.dataset.set) : go.dataset.extra ? openExtra(go.dataset.extra) : openDetail(go.dataset.open)); }
+  const dy = e.target.closest("[data-day]"); if (dy && dv.cal) { dv.cal.day = dy.dataset.day; return renderCalendar(); }
+  const cm = e.target.closest("[data-calmove]"); if (cm && dv.cal) { const [y, m] = dv.cal.month.split("-").map(Number); dv.cal.month = new Date(Date.UTC(y, m - 1 + +cm.dataset.calmove, 1)).toISOString().slice(0, 7); return renderCalendar(); }
   if (e.target.closest("#liveRefresh")) return requestLive();
   const pl = e.target.closest("[data-player]"); if (pl) { closeDetail(); showTab("match"); $("#riotId").value = pl.dataset.player; return showMatches(pl.dataset.player); }
   const em = e.target.closest("[data-esmap]"); if (em) { const [k, id, i] = em.dataset.esmap.split(":"); return openEsMatch(k, id, +i); }
@@ -855,7 +924,7 @@ $("#modal").addEventListener("click", (e) => {
 
 // ── 공통: 시트(아래에서 올라오는 창) 열기 ──
 function openSheet(html, color = "#555") {
-  dv.skin = dv.set = dv.extra = dv.cine = null; dv.mode = "img";
+  dv.skin = dv.set = dv.extra = dv.cal = dv.cine = null; dv.mode = "img";
   $("#modal").classList.remove("hidden"); document.body.style.overflow = "hidden";
   if (history.state?.detail !== true) history.pushState({ detail: true }, "");
   $("#sheet").style.setProperty("--tier", color);
@@ -1171,6 +1240,7 @@ async function refreshEsports() {
 document.querySelector("nav").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
 document.addEventListener("click", (e) => {
   const cv = e.target.closest(".cover[data-reveal]"); if (cv) return reveal(cv);
+  if (e.target.closest("#calBtn")) return openCalendar();
   if (e.target.closest("#hideAll")) return hideAll();
   if (e.target.closest("#revealAll")) return document.querySelectorAll("#daily .cover, #night .cover").forEach((c) => reveal(c, true));
   const h = e.target.closest(".heart"); if (h) return toggleWish(h.dataset.skin);
