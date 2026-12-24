@@ -1,7 +1,7 @@
 {
  "riot_id": "제트 원챔 윤우#12345",
  "req": "",
- "updated_at": "2026-12-23T10:09:24.485582+00:00",
+ "updated_at": "2026-12-24T04:47:10.958341+00:00",
  "pre": true,
  "puuid": "31a3a5f5-be81-5bfc-834b-b9fac16c1b4e",
  "display": "제트 원챔 윤우#12345",
@@ -59,20 +59,6 @@
      "me": true
     },
     {
-     "name": "VALORANT",
-     "tag": "BVMA",
-     "hidden": false,
-     "team": "Blue",
-     "agent": "레이나",
-     "agent_icon": "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png",
-     "k": 3,
-     "d": 6,
-     "a": 3,
-     "acs": 110,
-     "rank": null,
-     "me": false
-    },
-    {
      "name": "문재앙",
      "tag": "6974",
      "hidden": false,
@@ -82,6 +68,20 @@
      "k": 4,
      "d": 7,
      "a": 0,
+     "acs": 110,
+     "rank": null,
+     "me": false
+    },
+    {
+     "name": "VALORANT",
+     "tag": "BVMA",
+     "hidden": false,
+     "team": "Blue",
+     "agent": "레이나",
+     "agent_icon": "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png",
+     "k": 3,
+     "d": 6,
+     "a": 3,
      "acs": 110,
      "rank": null,
      "me": false
