@@ -1163,12 +1163,13 @@ function renderLive() {
   let title = "🎮 지금 게임", sub = "", body = "";
   if (LV.err) body = `<div class="warn" style="margin-top:12px">⚠️ ${esc(LV.err)}</div>`;
   else if (d?.state === "game") {
-    title = `🎮 ${esc([d.map, d.queue].filter(Boolean).join(" · ") || "지금 게임")}`; sub = `${esc(ago(d.updated_at))} 확인`;
+    title = `🎮 ${esc([d.map, d.queue].filter(Boolean).join(" · ") || "지금 게임")}`; sub = `${d.account && AC.slots?.length > 1 ? `👤 ${esc(accName(d.account))} · ` : ""}${esc(ago(d.updated_at))} 확인`;
     const part = (t, label) => { const ps = d.players.filter((p) => p.team === t); return ps.length ? `<div class="sub">${label}</div>${ps.map(liveRow).join("")}` : ""; };
     body = part("ally", "🔵 우리 팀") + part("enemy", "🔴 상대 팀") + part("all", "참가자") + `<p class="help">💡 이름을 누르면 그 사람 전적을 볼 수 있어요. 게임에서 이름을 숨긴 사람은 요원 이름으로만 보여요.</p>`;
   } else if (d?.state === "select") body = note("⏳ 요원 선택 중이에요.<br>게임이 시작되면 양 팀 티어가 여기에 바로 나와요.");
   else if (LV.busy) body = note("⏳ 지금 게임을 찾는 중이에요… (1분쯤)");
-  else if (d?.state === "none") body = note("지금 하고 있는 게임이 없어요.<br>요원 선택 화면이나 게임 중에 눌러 주세요.");
+  else if (d?.state === "none") body = note("지금 하고 있는 게임을 찾지 못했어요.<br>요원 선택 화면이나 게임 중에 눌러 주세요.")
+    + (d.checked?.length ? `<div class="sub">확인한 계정</div>${d.checked.map((c) => `<div class="row"><span>👤 ${esc(accName(c.slot))}</span><span>${{ none: "게임 중 아님", expired: "⚠️ 로그인 만료 · 다시 로그인해 주세요", error: `⚠️ 확인 실패${c.why ? ` (${esc(c.why)})` : ""}` }[c.state] || ""}</span></div>`).join("")}<p class="help">💡 여기 없는 계정으로 게임하고 있으면 👤 계정에서 먼저 등록해 주세요.</p>` : "");
   else if (d?.error) body = `<div class="warn" style="margin-top:12px">⚠️ ${esc(d.error)}</div>`;
   box.innerHTML = sheetHead(title, sub) + body + `<button class="primary" id="liveRefresh" ${LV.busy ? "disabled" : ""}>${LV.busy ? "가져오는 중…" : "🔄 다시 가져오기"}</button>`;
 }
