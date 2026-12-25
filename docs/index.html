@@ -334,7 +334,7 @@ const WEAPON_ORDER = ["밴달","팬텀","오퍼레이터","근접 무기","셰�
 
 const state = {
   store: null, owned: [], wishlist: { skins: [], notify_daily: false }, wishSha: null,
-  catalog: [], bySkin: {}, extras: [], sets: [], find: "skin", extraKind: "전체", dirty: false, weapon: "전체", ownedWeapon: "전체",
+  catalog: [], bySkin: {}, extras: [], sets: [], find: "skin", extraKind: "전체", dirty: false, notifyDirty: false, weapon: "전체", ownedWeapon: "전체",
   sort: JSON.parse(localStorage.getItem("sort") || "{}"), prices: {}, priceTable: {},
 };
 
@@ -505,6 +505,8 @@ function imgFail(el) {
 }
 
 function isWished(skin) { return state.wishlist.skins.map((s) => String(s).toLowerCase()).includes(skin); }
+// 찜 파일에 스킨 번호 대신 "프라임"처럼 이름 일부를 직접 적어 둔 경우
+const wishedByName = (name) => state.wishlist.skins.some((s) => { s = String(s).trim().toLowerCase(); return s && !/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(s) && String(name).toLowerCase().includes(s); });
 
 // ── 정렬 (가격순 · 등급순) ──
 // 등급 순서: 셀렉트 < 디럭스 < 프리미엄 < 익스클루시브 < 얼티밋
@@ -549,7 +551,7 @@ function setSort(which, value) {
 }
 
 function card(it, { heart = false, price = true, rec = false } = {}) {
-  const wished = isWished(it.skin) || it.wished;
+  const wished = isWished(it.skin) || (!heart && wishedByName(it.name));
   const own = state.owned.includes(it.skin);
   let p = "";
   if (price && it.price) p = `<div class="price">${Number(it.price).toLocaleString()} VP${it.base_price ? `<s>${Number(it.base_price).toLocaleString()}</s> -${it.discount}%` : ""}</div>`;
@@ -771,17 +773,25 @@ function toggleWish(skin) {
   state.dirty = true; renderWish(); renderStore();
 }
 
+// 찜은 계정마다 따로 저장해요. '매일 요약 받기'는 모든 계정이 같이 써서 항상 data/wishlist.json 에 저장해요.
+async function putWish(name, patch) {
+  const cur = await readData(name);
+  const body = { message: "찜 목록 수정", content: b64encode(JSON.stringify({ ...cur.json, ...patch }, null, 1) + "\n") };
+  if (cur.sha) body.sha = cur.sha;
+  await gh(`/contents/docs/data/${name}`, { method: "PUT", body: JSON.stringify(body) });
+}
 async function saveWishlist() {
-  if (!cfg.token) { toast("설정 탭에서 GitHub 토큰을 먼저 넣어 주세요"); showTab("settings"); return; }
+  if (!cfg.token) { toast("설정 탭에서 GitHub 토큰을 먼저 넣어 주세요"); showTab("settings"); return false; }
+  let ok = false;
   const btn = $("#saveWish"); btn.disabled = true;
   try {
-    const cur = await readData("wishlist.json");
-    const body = { message: "찜 목록 수정", content: b64encode(JSON.stringify(state.wishlist, null, 1) + "\n") };
-    if (cur.sha) body.sha = cur.sha;
-    await gh("/contents/docs/data/wishlist.json", { method: "PUT", body: JSON.stringify(body) });
-    state.dirty = false; renderWish(); toast("✅ 저장했어요. 다음 상점 확인부터 적용돼요");
+    const name = accPath("wishlist.json");
+    if (state.dirty) { await putWish(name, { skins: state.wishlist.skins }); state.dirty = false; }
+    if (state.notifyDirty) { await putWish("wishlist.json", { notify_daily: state.wishlist.notify_daily }); state.notifyDirty = false; }
+    ok = true; renderWish(); toast("✅ 저장했어요. 다음 상점 확인부터 적용돼요");
   } catch (e) { toast("저장 실패: 토큰 권한이나 저장소 이름을 확인해 주세요 (" + e.message + ")", 4500); }
   btn.disabled = false;
+  return ok;
 }
 
 async function checkNow() {
@@ -1312,7 +1322,7 @@ function openAccounts() {
   openSheet(sheetHead("👤 계정 고르기", "고른 계정의 상점 · 달력 · 보유 스킨 · 내 전적이 보여요")
     + AC.slots.map((n) => `<div class="acc ${n === AC.cur ? "on" : ""}"><button class="pick" data-accpick="${n}"><span>${esc(accName(n))}</span><small>${n === AC.cur ? "보는 중" : ""}</small></button><button class="ghost" data-accedit="${n}">✏️ 이름</button></div>`).join("")
     + (next ? `<button class="primary" id="accAdd">＋ 계정 추가</button>` : "")
-    + `<p class="help">계정은 5개까지 넣을 수 있어요. 찜 목록은 모든 계정이 같이 써요.${AC.slots.length > 1 ? `<br>계정을 빼려면 <a href="${accUrl("")}" target="_blank" rel="noopener" style="color:var(--gold)">GitHub 비밀값</a>에서 그 계정의 <b>RIOT_COOKIES_번호</b>를 지우면 돼요. 다음 상점 확인 뒤 목록에서 사라져요.<br>${AC.slots.slice(1).map((n) => `${esc(accName(n))} = ${accSecret(n)}`).join("<br>")}` : ""}</p>`, "#ff4655");
+    + `<p class="help">계정은 5개까지 넣을 수 있어요. 찜 목록과 찜 알림은 계정마다 따로예요.${AC.slots.length > 1 ? `<br>계정을 빼려면 <a href="${accUrl("")}" target="_blank" rel="noopener" style="color:var(--gold)">GitHub 비밀값</a>에서 그 계정의 <b>RIOT_COOKIES_번호</b>를 지우면 돼요. 다음 상점 확인 뒤 목록에서 사라져요.<br>${AC.slots.slice(1).map((n) => `${esc(accName(n))} = ${accSecret(n)}`).join("<br>")}` : ""}</p>`, "#ff4655");
 }
 const accUrl = (path) => `https://github.com/${esc(cfg.repo)}/settings/secrets/actions${path}`;
 function openAccountForm(slot) {
@@ -1470,9 +1480,10 @@ async function registerAccount(slot = AC.form) {
 }
 async function pickAccount(slot) {
   if (slot === AC.cur) return;
+  if (state.dirty && !(await saveWishlist())) return; // 저장 안 한 찜은 보던 계정에 먼저 저장해요
   AC.cur = slot; try { localStorage.setItem("account", slot); } catch {}
-  state.store = null; state.owned = []; LV.data = null; LV.err = "";
-  renderStore(); renderOwned();
+  state.store = null; state.owned = []; state.wishlist.skins = []; LV.data = null; LV.err = "";
+  renderStore(); renderOwned(); renderWish();
   if (MT.cur !== null) { $("#riotId").value = ""; MT.cur = null; if (!$("#tab-match").classList.contains("hidden")) showMatches(""); }
   await loadAccountData();
   renderStore(); renderOwned(); renderWish();
@@ -1508,20 +1519,21 @@ $("#searchSort").addEventListener("change", (e) => { setSort("search", e.target.
 $("#ownedSort").addEventListener("change", (e) => { setSort("owned", e.target.value); renderOwned(); });
 $("#saveWish").addEventListener("click", saveWishlist);
 $("#checkNow").addEventListener("click", checkNow);
-$("#notifyDaily").addEventListener("change", (e) => { state.wishlist.notify_daily = e.target.checked; state.dirty = true; });
+$("#notifyDaily").addEventListener("change", (e) => { state.wishlist.notify_daily = e.target.checked; state.notifyDirty = true; });
 $("#saveSettings").addEventListener("click", async () => {
   localStorage.setItem("gh_token", $("#token").value.trim());
   if ($("#repo").value.trim()) localStorage.setItem("gh_repo", $("#repo").value.trim());
-  if (state.dirty) await saveWishlist(); else toast("✅ 설정을 저장했어요");
+  if (state.dirty || state.notifyDirty) await saveWishlist(); else toast("✅ 설정을 저장했어요");
   init();
 });
 
-// 지금 고른 계정의 상점과 보유 스킨 읽기
+// 지금 고른 계정의 상점, 보유 스킨, 찜 읽기
 async function loadAccountData() {
   const slot = AC.cur;
-  const [store, owned] = await Promise.all([readData(accPath("store.json")), readData(accPath("owned.json"))]);
+  const [store, owned, wish] = await Promise.all([readData(accPath("store.json")), readData(accPath("owned.json")), readData(accPath("wishlist.json"))]);
   if (AC.cur !== slot) return; // 읽는 동안 다른 계정으로 바꿨어요
   state.store = store.json; state.owned = (owned.json?.skins || []).map((s) => s.toLowerCase());
+  if (!state.dirty) state.wishlist.skins = wish.json?.skins || [];
 }
 async function init() {
   $("#token").value = cfg.token; $("#repo").value = cfg.repo;
@@ -1530,7 +1542,7 @@ async function init() {
     fetch(`data/price_table.json?t=${Math.floor(Date.now() / 3600000)}`).then((r) => r.ok ? r.json() : {}).catch(() => ({}))]);
   state.priceTable = table.skins || {};
   state.prices = Object.fromEntries(Object.entries(prices.json?.skins || {}).map(([k, v]) => [k.toLowerCase(), v]));
-  if (!state.dirty && wish.json) state.wishlist = { skins: [], notify_daily: false, ...wish.json };
+  if (!state.notifyDirty) state.wishlist.notify_daily = !!wish.json?.notify_daily;
   $("#notifyDaily").checked = !!state.wishlist.notify_daily;
   renderStore();
   try {
