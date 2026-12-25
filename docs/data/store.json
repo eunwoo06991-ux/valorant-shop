@@ -1,48 +1,49 @@
 {
- "updated_at": "2026-12-24T00:47:54.352990+00:00",
+ "account": "c1e88587a467c501",
+ "updated_at": "2026-12-25T00:48:24.983920+00:00",
  "daily": [
   {
-   "level": "1f6c0335-44d6-a2f5-3c28-aeb96f0c63b6",
-   "skin": "e06fd704-4171-b5ea-5028-d3befb62107d",
-   "name": "사이랙스 밴달",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/1f6c0335-44d6-a2f5-3c28-aeb96f0c63b6/displayicon.png",
+   "level": "65d832e3-4b34-b4b9-fde0-9d897d5fe51b",
+   "skin": "e7ba6cec-495f-e08e-f8eb-6e90228bdf9e",
+   "name": "결속된 세계 오퍼레이터",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/65d832e3-4b34-b4b9-fde0-9d897d5fe51b/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1775,
+   "wished": false
+  },
+  {
+   "level": "dbdc4d0a-4472-49bf-e560-c49c860e7e73",
+   "skin": "38844557-4c0f-7a43-f758-f5a9e09f40c3",
+   "name": "파열 고스트",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/dbdc4d0a-4472-49bf-e560-c49c860e7e73/displayicon.png",
+   "tier": "Select",
+   "tier_color": "#5a9fe2",
+   "price": 875,
+   "wished": false
+  },
+  {
+   "level": "a5796d39-4071-3f56-0b06-0a89abdd130b",
+   "skin": "1a097db1-4778-7049-b62e-6fa071ad7193",
+   "name": "미스트블룸 아웃로",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/a5796d39-4071-3f56-0b06-0a89abdd130b/displayicon.png",
    "tier": "Exclusive",
    "tier_color": "#f5955b",
    "price": 2175,
    "wished": false
   },
   {
-   "level": "1a255561-47e0-112c-7e23-ecbfcb35e4a3",
-   "skin": "685af060-4934-e262-543d-5d96ed42257d",
-   "name": "녹터넘 마샬",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/1a255561-47e0-112c-7e23-ecbfcb35e4a3/displayicon.png",
-   "tier": "Exclusive",
-   "tier_color": "#f5955b",
-   "price": 2175,
-   "wished": false
-  },
-  {
-   "level": "a3dba920-44ee-d7c5-5227-99a80aee3bd9",
-   "skin": "4c926aa9-4f26-bc80-c486-9b888333373f",
-   "name": "아락시스 밴달",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/a3dba920-44ee-d7c5-5227-99a80aee3bd9/displayicon.png",
-   "tier": "Exclusive",
-   "tier_color": "#f5955b",
-   "price": 2175,
-   "wished": false
-  },
-  {
-   "level": "60fc4e39-4af2-328b-2a1f-59834681dd57",
-   "skin": "1cb0bdf7-46e1-92d5-b400-988c99f25d81",
-   "name": "아락시스 팬텀",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/60fc4e39-4af2-328b-2a1f-59834681dd57/displayicon.png",
-   "tier": "Exclusive",
-   "tier_color": "#f5955b",
-   "price": 2175,
+   "level": "d0fda3cb-454c-e81d-94e4-42942c99f02d",
+   "skin": "845a6945-414c-c916-6041-e4a3ef1108cd",
+   "name": "윈터원더랜드 고스트",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/d0fda3cb-454c-e81d-94e4-42942c99f02d/displayicon.png",
+   "tier": "Deluxe",
+   "tier_color": "#009587",
+   "price": 1275,
    "wished": false
   }
  ],
- "daily_ends": "2026-12-25T00:00:00.352990+00:00",
+ "daily_ends": "2026-12-25T23:59:59.983920+00:00",
  "night": [
   {
    "level": "c5dd6298-4928-5d64-5cd0-7fa41ea89d81",
@@ -117,7 +118,39 @@
    "wished": false
   }
  ],
- "night_ends": "2026-12-29T00:00:00.352990+00:00",
+ "night_ends": "2026-12-28T23:59:59.983920+00:00",
+ "history": {
+  "2026-12-21": [
+   "c97cd8a3-44ef-8425-5bf6-11bf72128606",
+   "e902ec2b-4491-c455-ab88-3799dd7c8f93",
+   "edb386a1-4d02-4fd0-2f84-f8bf6434e5c4",
+   "6460edbf-458d-bf61-7519-519305ba5da2"
+  ],
+  "2026-12-22": [
+   "f91a1dd8-4f5f-bce4-f01d-4da95322c485",
+   "9ad4308f-4ffb-03a8-25c3-7a80b60579de",
+   "52a1647c-42d9-b40e-16cf-a7821566ad81",
+   "f0ba8044-4964-ba1f-7f0f-e68dc2118d42"
+  ],
+  "2026-12-23": [
+   "4f6033d5-4b24-94f0-31ab-f6969a2c926c",
+   "d8d5d7a1-4d81-8560-54bc-0692ab40f69b",
+   "8504529f-4555-64a6-6f18-28a4438336e1",
+   "1ecb1abc-41a4-f789-39a5-4583f043d688"
+  ],
+  "2026-12-24": [
+   "e06fd704-4171-b5ea-5028-d3befb62107d",
+   "685af060-4934-e262-543d-5d96ed42257d",
+   "4c926aa9-4f26-bc80-c486-9b888333373f",
+   "1cb0bdf7-46e1-92d5-b400-988c99f25d81"
+  ],
+  "2026-12-25": [
+   "e7ba6cec-495f-e08e-f8eb-6e90228bdf9e",
+   "38844557-4c0f-7a43-f758-f5a9e09f40c3",
+   "1a097db1-4778-7049-b62e-6fa071ad7193",
+   "845a6945-414c-c916-6041-e4a3ef1108cd"
+  ]
+ },
  "wallet": {
   "vp": 403,
   "rp": 130,
