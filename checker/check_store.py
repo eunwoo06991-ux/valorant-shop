@@ -317,7 +317,11 @@ def check(slot: int, many: bool) -> str:
     store_file = out_dir / "store.json"
     wl_file = DATA / "wishlist.json"
     settings = json.loads(wl_file.read_text("utf-8")) if wl_file.exists() else {}
-    wishlist = settings.get("skins", [])
+    # 찜은 계정마다 따로예요. 계정 1 은 wishlist.json, 계정 2~5 는 accounts/<번호>/wishlist.json (없으면 찜 없음)
+    # "매일 요약 받기" 설정은 모든 계정이 wishlist.json 것을 같이 써요
+    own_file = out_dir / "wishlist.json"
+    own = settings if slot == 1 else json.loads(own_file.read_text("utf-8")) if own_file.exists() else {}
+    wishlist = own.get("skins", [])
     prev = json.loads(store_file.read_text("utf-8")) if store_file.exists() else {}
     session = requests.Session(impersonate="chrome")
 
