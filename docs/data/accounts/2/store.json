@@ -1,0 +1,139 @@
+{
+ "account": "b8ee883a1407d05b",
+ "updated_at": "2026-12-25T00:32:32.156761+00:00",
+ "daily": [
+  {
+   "level": "0ced11da-4b75-2e79-0b5b-b4b0c910033b",
+   "skin": "57bfa350-4f93-e82a-714c-d2a01853b587",
+   "name": "컴뱃 크래프트 불독",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/0ced11da-4b75-2e79-0b5b-b4b0c910033b/displayicon.png",
+   "tier": "Deluxe",
+   "tier_color": "#009587",
+   "price": 1275,
+   "wished": false
+  },
+  {
+   "level": "991e28d1-49a9-be2b-980a-5e8202df84cb",
+   "skin": "59032dea-4759-1768-74c9-3796a69a0e32",
+   "name": "EX.O 밴달",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/991e28d1-49a9-be2b-980a-5e8202df84cb/displayicon.png",
+   "tier": "Exclusive",
+   "tier_color": "#f5955b",
+   "price": 2375,
+   "wished": false
+  },
+  {
+   "level": "b0c41f3b-4fa8-3768-4436-a29fbef94a68",
+   "skin": "9ad4308f-4ffb-03a8-25c3-7a80b60579de",
+   "name": "레디언트 엔터테인먼트 시스템 고스트",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/b0c41f3b-4fa8-3768-4436-a29fbef94a68/displayicon.png",
+   "tier": "Ultra",
+   "tier_color": "#fad663",
+   "price": 2975,
+   "wished": false
+  },
+  {
+   "level": "2b555f97-46bb-5949-3531-979f5bc817f0",
+   "skin": "83778c03-45a3-67a2-3c89-6b8598327d58",
+   "name": "아이온 셰리프",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/2b555f97-46bb-5949-3531-979f5bc817f0/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1775,
+   "wished": false
+  }
+ ],
+ "daily_ends": "2026-12-26T00:00:00.156761+00:00",
+ "night": [
+  {
+   "level": "ef67d6cb-4f7f-28ce-2973-cf90a97ae54d",
+   "skin": "2e4300f9-49b3-6bbe-af7c-94a6f56ff12e",
+   "name": "평정",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/ef67d6cb-4f7f-28ce-2973-cf90a97ae54d/displayicon.png",
+   "tier": "Exclusive",
+   "tier_color": "#f5955b",
+   "price": 1989,
+   "base_price": 2550,
+   "discount": 22,
+   "wished": false
+  },
+  {
+   "level": "c5dd6298-4928-5d64-5cd0-7fa41ea89d81",
+   "skin": "5211efa8-4efd-09bb-6cee-72b86a8a5972",
+   "name": "소버린 마샬",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/c5dd6298-4928-5d64-5cd0-7fa41ea89d81/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1349,
+   "base_price": 1775,
+   "discount": 24,
+   "wished": false
+  },
+  {
+   "level": "f8295d0b-4378-f4ff-342d-178f6d86ac88",
+   "skin": "43538e40-48bf-0262-d4a7-bbba3c56df77",
+   "name": "스노우폴 아레스",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/f8295d0b-4378-f4ff-342d-178f6d86ac88/displayicon.png",
+   "tier": "Deluxe",
+   "tier_color": "#009587",
+   "price": 1046,
+   "base_price": 1275,
+   "discount": 18,
+   "wished": false
+  },
+  {
+   "level": "d15ebb7c-425d-4c95-ec5e-f69bff2c86c3",
+   "skin": "9ccde738-4d26-44e3-189e-ddaebb95e64e",
+   "name": "황무지 쇠지렛대",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/d15ebb7c-425d-4c95-ec5e-f69bff2c86c3/displayicon.png",
+   "tier": "Exclusive",
+   "tier_color": "#f5955b",
+   "price": 1938,
+   "base_price": 2550,
+   "discount": 24,
+   "wished": false
+  },
+  {
+   "level": "1203a0b8-4044-a7de-1751-87b30b9574e8",
+   "skin": "e9fce399-4abc-bb3c-8992-f887918ce327",
+   "name": "발로란트 GO! Vol. 2 아레스",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/1203a0b8-4044-a7de-1751-87b30b9574e8/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1190,
+   "base_price": 1775,
+   "discount": 33,
+   "wished": false
+  },
+  {
+   "level": "4c053776-467f-2c6a-b609-0ba3ea371a14",
+   "skin": "b2164926-4b85-852a-4bd7-d9bc27a642da",
+   "name": "스플라인 오퍼레이터",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/4c053776-467f-2c6a-b609-0ba3ea371a14/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1261,
+   "base_price": 1775,
+   "discount": 29,
+   "wished": false
+  }
+ ],
+ "night_ends": "2026-12-29T00:00:00.156761+00:00",
+ "history": {
+  "2026-12-25": [
+   "57bfa350-4f93-e82a-714c-d2a01853b587",
+   "59032dea-4759-1768-74c9-3796a69a0e32",
+   "9ad4308f-4ffb-03a8-25c3-7a80b60579de",
+   "83778c03-45a3-67a2-3c89-6b8598327d58"
+  ]
+ },
+ "wallet": {
+  "vp": 0,
+  "rp": 190,
+  "kc": 5100
+ },
+ "hits": [],
+ "notified": {},
+ "daily_summary_date": null,
+ "auth_error": false
+}
