@@ -967,6 +967,7 @@ $("#modal").addEventListener("click", (e) => {
   const dy = e.target.closest("[data-day]"); if (dy && dv.cal) { dv.cal.day = dy.dataset.day; return renderCalendar(); }
   const cm = e.target.closest("[data-calmove]"); if (cm && dv.cal) { const [y, m] = dv.cal.month.split("-").map(Number); dv.cal.month = new Date(Date.UTC(y, m - 1 + +cm.dataset.calmove, 1)).toISOString().slice(0, 7); return renderCalendar(); }
   if (e.target.closest("#liveRefresh")) return requestLive();
+  if (e.target.closest("#phoneLogin")) return window.ValoApp.riotConnect(AC.cur);
   const pl = e.target.closest("[data-player]"); if (pl) { closeDetail(); showTab("match"); $("#riotId").value = pl.dataset.player; return showMatches(pl.dataset.player); }
   const em = e.target.closest("[data-esmap]"); if (em) { const [k, id, i] = em.dataset.esmap.split(":"); return openEsMatch(k, id, +i); }
   const c = e.target.closest("[data-chroma]"); if (c && dv.data) { dv.chroma = +c.dataset.chroma; dv.mode = dv.data.chromas[dv.chroma].streamedVideo ? "chroma" : "img"; renderDetail(); }
@@ -1028,8 +1029,8 @@ async function showMatches(id, { force = false } = {}) {
   if (MT.cur !== id) return;
   renderMatchTab();
   const d = MT.data[key];
-  if (!d && !force && MT.pre[key] > Date.now()) return waitPre(id); // 지금 미리 찾고 있는 사람이면 그 결과를 기다려요
-  const stale = !d || Date.now() - new Date(d.updated_at) > (d.pre ? 180 : 15) * 60000;
+  if (!d && !force && !direct() && MT.pre[key] > Date.now()) return waitPre(id); // 지금 미리 찾고 있는 사람이면 그 결과를 기다려요
+  const stale = !d || Date.now() - new Date(d.updated_at) > (d.pre && !direct() ? 180 : 15) * 60000;
   if (force || stale) requestMatches(id);
 }
 
@@ -1054,6 +1055,19 @@ async function waitPre(id) {
 async function requestMatches(id) {
   const key = idKey(id);
   if (MT.busy[key]) return;
+  if (direct()) {
+    const slot = AC.cur, draw = () => { if (MT.cur !== null && idKey(MT.cur) === key) renderMatchTab(); };
+    MT.busy[key] = "fast"; draw();
+    const d = await directMatches(slot, id, 10).catch((e) => { console.warn(e); return null; });
+    MT.busy[key] = false;
+    if (d) {
+      MT.data[key] = d; draw();
+      await fillRanks(slot, d).catch(() => {}); draw();
+      if (!id) directPre(slot, d.matches.slice(0, 3).flatMap((m) => m.players));
+      return;
+    }
+    if (AC.cur !== slot) return;
+  }
   if (!cfg.token) { if (!MT.data[key]) toast("새 전적을 가져오려면 설정 탭에 GitHub 토큰이 필요해요", 4000); return; }
   const req = Math.random().toString(36).slice(2, 10);
   MT.busy[key] = true; renderMatchTab();
@@ -1074,7 +1088,7 @@ function renderMatchTab() {
   renderFriendChips();
   if (MT.cur === null) { $("#matchView").innerHTML = ""; return; }
   const id = MT.cur, key = idKey(id), d = MT.data[key], busy = MT.busy[key];
-  const loading = busy ? `<div class="empty" style="margin-top:12px">⏳ 라이엇에서 전적을 가져오는 중이에요… (1분쯤)</div>` : "";
+  const loading = busy ? `<div class="empty" style="margin-top:12px">⏳ 라이엇에서 전적을 가져오는 중이에요… (${busy === "fast" ? "몇 초" : "1분쯤"})</div>` : "";
   if (!d) { $("#matchView").innerHTML = loading || `<div class="empty" style="margin-top:12px">아직 저장된 전적이 없어요.${cfg.token ? "" : "<br>설정 탭에 GitHub 토큰을 넣으면 가져올 수 있어요."}</div>`; return; }
   const name = d.display || id || "내 전적";
   const rk = d.rank;
@@ -1116,17 +1130,255 @@ function openMatch(i) {
     m.result === "승" ? "#3ec28f" : m.result === "패" ? "#ff4655" : "#555");
 }
 
+// ── ⚡ 폰에서 라이엇에 바로 물어보기 (새 앱 2.1부터) ──
+// GitHub 컴퓨터가 켜지기를 기다리지 않아서 몇 초면 나와요. 로그인 정보와 토큰은 앱이 갖고 있고 이 페이지는 결과만 받아요.
+// 여기서 가져온 것은 저장소에 올리지 않아요. 안 되면 예전처럼 GitHub 로 가져와요.
+const RT = { can: typeof window.ValoApp?.riotCall === "function", slots: new Set(), n: 0, wait: {}, ids: {}, det: {}, stat: null, blockedAt: 0 };
+class RiotErr extends Error { constructor(why, status = 0) { super(why); this.why = why; this.status = status; } }
+const direct = (slot = AC.cur) => RT.can && RT.slots.has(slot);
+const riotWhy = (e) => ({ expired: "로그인이 풀렸어요", nologin: "이 폰에서 로그인하지 않았어요", network: "인터넷 연결 문제", timeout: "라이엇이 답하지 않아요", busy: "로그인 창이 열려 있어요" }[e?.why] || `라이엇 응답 ${e?.status || e?.why || e?.message || "없음"}`);
+function onRiot(data) {
+  const r = JSON.parse(data), w = RT.wait[r.id]; if (!w) return;
+  delete RT.wait[r.id]; clearTimeout(w.t);
+  if (r.status) w.ok({ status: r.status, me: r.me, json: r.status === 200 && r.body ? JSON.parse(r.body) : null }); else w.no(new RiotErr(r.why));
+}
+async function riot(slot, target, path, { method = "GET", body = "", retry = true } = {}) {
+  const { version } = await riotStatic();
+  for (const wait of retry ? [2000, 6000, 0] : [0]) {
+    const r = await new Promise((ok, no) => {
+      const id = "r" + ++RT.n;
+      RT.wait[id] = { ok, no, t: setTimeout(() => { delete RT.wait[id]; no(new RiotErr("timeout")); }, 45000) };
+      window.ValoApp.riotCall(id, slot, method, target, path, version, body);
+    }).catch((e) => { if (e.why === "expired" || e.why === "nologin") RT.slots.delete(slot); throw e; });
+    if (r.status !== 429) return r;
+    RT.blockedAt = Date.now();
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+  }
+  throw new RiotErr("", 429);
+}
+// 요원·맵·티어 이름과 게임 버전. 한 번 받으면 3시간 동안 다시 써요
+function riotStatic() {
+  if (RT.stat && Date.now() - RT.statAt < 3 * 3600000) return RT.stat;
+  RT.statAt = Date.now();
+  RT.stat = (async () => {
+    const get = async (p) => { const r = await fetch(`https://valorant-api.com/v1/${p}`); if (!r.ok) throw new RiotErr("network"); return (await r.json()).data; };
+    const [ver, seasons, ags, mps, tss] = await Promise.all([get("version"), get("seasons").catch(() => []), get("agents?language=ko-KR&isPlayableCharacter=true"), get("maps?language=ko-KR"), get("competitivetiers?language=ko-KR")]);
+    const now = Date.now(), act = seasons.find((x) => /::Act$/.test(x.type || "") && new Date(x.startTime) <= now && now < new Date(x.endTime));
+    return { version: ver.riotClientVersion, act: act?.uuid.toLowerCase(),
+      agents: Object.fromEntries(ags.map((a) => [a.uuid.toLowerCase(), { name: a.displayName, icon: a.displayIcon }])),
+      maps: Object.fromEntries(mps.filter((m) => m.mapUrl).map((m) => [m.mapUrl.toLowerCase(), { name: m.displayName, img: m.listViewIcon || m.splash }])),
+      tiers: Object.fromEntries((tss[tss.length - 1]?.tiers || []).map((t) => [t.tier, { name: t.tierName, icon: t.smallIcon || t.largeIcon, color: "#" + (t.color || "ffffffff").slice(0, 6) }])) };
+  })();
+  RT.stat.catch(() => { RT.stat = null; });
+  return RT.stat;
+}
+const QUEUE_KO = { competitive: "경쟁전", unrated: "일반전", swiftplay: "신속플레이", spikerush: "스파이크 돌격", deathmatch: "데스매치", ggteam: "확전", hurm: "팀 데스매치", premier: "프리미어", onefa: "복제", snowball: "눈싸움 대결", newmap: "새 맵", "": "사용자 설정" };
+const tierOf = (st, n) => n >= 3 ? { tier: n, ...(st.tiers[n] || { name: `${n}티어`, icon: null, color: "#888888" }) } : null;
+// 여러 개를 n개씩 동시에 해요
+async function many(list, n, fn) {
+  const out = []; let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) { const k = i++; out[k] = await fn(list[k]); } }));
+  return out;
+}
+async function riotNames(slot, subs) {
+  const names = {};
+  if (subs.length) {
+    const r = await riot(slot, "pd", "/name-service/v2/players", { method: "PUT", body: JSON.stringify(subs) }).catch(() => null);
+    for (const x of r?.json || []) { names[x.Subject] = { name: x.GameName || "", tag: x.TagLine || "" }; if (x.GameName) RT.ids[`${x.GameName}#${x.TagLine}`.toLowerCase()] = x.Subject; }
+  }
+  return names;
+}
+async function riotRank(slot, sub, st) {
+  const r = await riot(slot, "pd", `/mmr/v1/players/${sub}`);
+  if (r.status !== 200) throw new RiotErr("", r.status);
+  const lu = r.json?.LatestCompetitiveUpdate || {}, t = tierOf(st, lu.TierAfterUpdate || 0);
+  return t && { ...t, rr: lu.RankedRatingAfterUpdate, old: !!(st.act && lu.SeasonID && lu.SeasonID.toLowerCase() !== st.act) };
+}
+// 게임에서 이름을 숨긴 사람은 나중에 전적에서도 이름을 안 보여줘요 (이 폰에만 기억해요)
+const hiddenIn = (mid) => (JSON.parse(localStorage.getItem("hiddenPlayers") || "{}")[mid]) || [];
+function rememberHidden(mid, subs) {
+  const all = JSON.parse(localStorage.getItem("hiddenPlayers") || "{}"); delete all[mid]; all[mid] = subs;
+  try { localStorage.setItem("hiddenPlayers", JSON.stringify(Object.fromEntries(Object.entries(all).slice(-100)))); } catch {}
+}
+// 이 계정이 게임 중인지: { state: "game" | "select" | "none", mid, me }
+async function riotWhere(slot) {
+  const ask = async (kind) => {
+    const r = await riot(slot, "glz", `/${kind}/v1/players/{me}`);
+    if (r.status !== 200 && r.status !== 404) throw new RiotErr("", r.status);
+    return { mid: r.json?.MatchID, me: r.me };
+  };
+  const g = await ask("core-game"); if (g.mid) return { state: "game", ...g };
+  return { state: (await ask("pregame")).mid ? "select" : "none", me: g.me };
+}
+async function riotGame(slot, { mid, me }) {
+  const st = await riotStatic(), r = await riot(slot, "glz", `/core-game/v1/matches/${mid}`);
+  if (r.status === 404) return null; // 막 끝난 게임
+  if (r.status !== 200) throw new RiotErr("", r.status);
+  const m = r.json, ps = (m.Players || []).filter((p) => p.Subject && !p.IsCoach), hid = (p) => !!p.PlayerIdentity?.Incognito && p.Subject !== me;
+  rememberHidden(mid, ps.filter(hid).map((p) => p.Subject));
+  // 이름을 숨긴 사람은 이름을 아예 물어보지 않아요
+  const [names, ranks] = await Promise.all([riotNames(slot, ps.filter((p) => !hid(p)).map((p) => p.Subject)), many(ps, 5, (p) => riotRank(slot, p.Subject, st).catch(() => ({ failed: true })))]);
+  const myTeam = (m.Players || []).find((p) => p.Subject === me)?.TeamID, two = ps.every((p) => p.TeamID === "Blue" || p.TeamID === "Red");
+  const players = ps.map((p, i) => {
+    const ag = st.agents[(p.CharacterID || "").toLowerCase()] || {}, nm = (!hid(p) && names[p.Subject]) || {};
+    return { name: nm.name || "", tag: nm.tag || "", hidden: hid(p), me: p.Subject === me, team: !two ? "all" : p.TeamID === myTeam ? "ally" : "enemy", agent: ag.name, agent_icon: ag.icon, rank: ranks[i] };
+  }).sort((a, b) => (a.team === "enemy") - (b.team === "enemy") || (b.rank?.tier || 0) - (a.rank?.tier || 0));
+  const q = m.MatchmakingData?.QueueID || "", map = st.maps[(m.MapID || "").toLowerCase()] || {};
+  return { state: "game", final: true, mid, account: slot, updated_at: new Date().toISOString(), queue: m.ProvisioningFlow === "CustomGame" ? "사용자 설정" : q ? QUEUE_KO[q] || q : "", map: map.name || "", players };
+}
+// 고른 계정부터 보고, 게임 중이 아니면 이 폰에 로그인해 둔 다른 계정도 봐요. show 로 중간 화면을 보여줘요
+async function directLive(slot, show) {
+  const checked = [];
+  for (const n of [slot, ...AC.slots.filter((x) => x !== slot)]) {
+    if (!direct(n)) { checked.push({ slot: n, state: "error", why: "이 폰에서 로그인하지 않았어요" }); continue; }
+    try {
+      let w = await riotWhere(n);
+      for (let t0 = Date.now(), gone = 0; w.state === "select" || (gone && gone < 4 && w.state === "none"); ) {
+        // 요원 선택 중: 창을 열어 둔 동안 게임이 시작되기를 기다려요 (넘어가는 순간에는 잠깐 둘 다 없어요)
+        show({ state: "select", final: false, account: n });
+        await new Promise((r) => setTimeout(r, 3000));
+        if (!$("#liveBox") || AC.cur !== slot || Date.now() - t0 > 360000) return null;
+        w = await riotWhere(n); gone = w.state === "none" ? gone + 1 : 1;
+      }
+      const g = w.state === "game" && await riotGame(n, w);
+      if (g) return g;
+      checked.push({ slot: n, state: "none" });
+    } catch (e) {
+      if (n === slot) throw e;
+      checked.push(e.why === "expired" ? { slot: n, state: "expired" } : { slot: n, state: "error", why: riotWhy(e) });
+    }
+  }
+  return { state: "none", final: true, updated_at: new Date().toISOString(), checked };
+}
+function riotDetail(slot, mid) {
+  if (!RT.det[mid]) {
+    const keys = Object.keys(RT.det); if (keys.length > 150) delete RT.det[keys[0]];
+    RT.det[mid] = riot(slot, "pd", `/match-details/v1/matches/${mid}`).then((r) => { if (r.status !== 200) throw new RiotErr("", r.status); return r.json; });
+    RT.det[mid].catch(() => { delete RT.det[mid]; });
+  }
+  return RT.det[mid];
+}
+// check_matches.py 의 summarize 와 같은 모양으로 만들어요
+function sumMatch(d, sub, st, names) {
+  const info = d.matchInfo || {}, ps = d.players || [], me = ps.find((p) => p.subject === sub); if (!me) return null;
+  const teams = d.teams || [], my = teams.find((t) => t.teamId === me.teamId) || {}, others = teams.filter((t) => t.teamId !== me.teamId), hide = hiddenIn(info.matchId);
+  const row = (p) => {
+    const s = p.stats || {}, ag = st.agents[(p.characterId || "").toLowerCase()] || {}, secret = p.subject !== sub && hide.includes(p.subject), nm = names[p.subject] || {};
+    return { name: secret ? "" : p.gameName || nm.name || "", tag: secret ? "" : p.tagLine || nm.tag || "", hidden: secret, team: p.teamId, agent: ag.name, agent_icon: ag.icon,
+      k: s.kills || 0, d: s.deaths || 0, a: s.assists || 0, acs: Math.round((s.score || 0) / Math.max(1, s.roundsPlayed || me.stats?.roundsPlayed || 1)), rank: tierOf(st, p.competitiveTier || 0), me: p.subject === sub, sub: p.subject };
+  };
+  const players = ps.map(row).sort((a, b) => (a.team !== me.teamId) - (b.team !== me.teamId) || b.acs - a.acs), mine = players.find((p) => p.me), map = st.maps[(info.mapId || "").toLowerCase()] || {}, q = info.queueID || "";
+  return { id: info.matchId, start: info.gameStartMillis, length_min: Math.round((info.gameLengthMillis || 0) / 60000), queue: QUEUE_KO[q] || q, map: map.name || "알 수 없는 맵", map_img: map.img,
+    result: !teams.length ? "-" : my.won ? "승" : others.some((t) => t.won) ? "패" : "무", score: teams.length === 2 ? `${my.roundsWon || 0}:${Math.max(0, ...others.map((t) => t.roundsWon || 0))}` : "",
+    agent: mine.agent, agent_icon: mine.agent_icon, k: mine.k, d: mine.d, a: mine.a, acs: mine.acs, rank: mine.rank, players };
+}
+async function findSub(id) {
+  const k = id.toLowerCase(); if (RT.ids[k]) return RT.ids[k];
+  const ids = (await readData("matches/ids.json").catch(() => ({}))).json || {};
+  return RT.ids[k] = ids[k] || MT.data[idKey(id)]?.puuid;
+}
+// 전적을 바로 가져와요. 누군지 모르면 null (그때는 GitHub 로 찾아요)
+async function directMatches(slot, id, count) {
+  const st = await riotStatic(), sub = id ? await findSub(id) : "{me}"; if (!sub) return null;
+  const [hist, rank] = await Promise.all([riot(slot, "pd", `/match-history/v1/history/${sub}?startIndex=0&endIndex=${count}`), riotRank(slot, sub, st).catch(() => null)]);
+  if (hist.status !== 200) throw new RiotErr("", hist.status);
+  const me = id ? sub : hist.me, list = hist.json?.History || [];
+  const dets = (await many(list, 4, (h) => riotDetail(slot, h.MatchID).catch(() => null))).filter(Boolean);
+  if (list.length && !dets.length) throw new RiotErr("network");
+  const ask = new Set([me]); for (const d of dets) { const hide = hiddenIn(d.matchInfo?.matchId); for (const p of d.players || []) if (p.subject && !hide.includes(p.subject)) ask.add(p.subject); }
+  const names = await riotNames(slot, [...ask]), mine = names[me];
+  return { riot_id: id, puuid: me, display: mine?.name ? `${mine.name}#${mine.tag}` : id, rank, updated_at: new Date().toISOString(), error: null, direct: true, pre: count < 10, matches: dets.map((d) => sumMatch(d, me, st, names)).filter(Boolean) };
+}
+// 경쟁전이 아닌 경기의 "당시 티어": 그 사람의 경쟁전 기록에서 이 경기 바로 전 것을 찾아요. 시간이 걸려서 전적을 먼저 보여주고 채워요
+async function fillRanks(slot, d) {
+  const st = await riotStatic(), rows = d.matches.flatMap((m) => m.players.filter((p) => !p.rank && p.sub).map((p) => ({ m, p })));
+  let stop = false;
+  await many([...new Set(rows.map((r) => r.p.sub))], 5, async (sub) => {
+    if (stop) return;
+    try {
+      const r = await riot(slot, "pd", `/mmr/v1/players/${sub}/competitiveupdates?startIndex=0&endIndex=20&queue=competitive`, { retry: false });
+      const ups = (r.json?.Matches || []).sort((a, b) => b.MatchStartTime - a.MatchStartTime);
+      for (const { m, p } of rows) if (p.sub === sub) { const u = ups.find((u) => u.MatchStartTime < m.start); if (u) { p.rank = tierOf(st, u.TierAfterUpdate); if (p.me) m.rank = p.rank; } }
+    } catch { stop = true; } // 라이엇이 막으면 더 묻지 않아요
+  });
+}
+// 화면에 결과가 나온 뒤에, 만난 사람들의 전적을 조용히 미리 찾아 둬요
+async function directPre(slot, players) {
+  const seen = new Set(), todo = players.filter((p) => { const id = `${p.name}#${p.tag}`; if (!p.name || p.me || seen.has(id)) return false; seen.add(id); const d = MT.data[idKey(id)]; return !d || Date.now() - new Date(d.updated_at) > 15 * 60000; }).slice(0, 15);
+  await many(todo, 2, async (p) => {
+    const id = `${p.name}#${p.tag}`, key = idKey(id);
+    if (!direct(slot) || Date.now() - RT.blockedAt < 120000 || MT.busy[key]) return;
+    const d = await directMatches(slot, id, 5).catch(() => null);
+    if (d && !(MT.data[key]?.direct && !MT.data[key].pre)) MT.data[key] = d;
+  });
+}
+// 앱을 열어 둔 동안 20초마다 게임이 시작됐는지 보고, 시작됐으면 미리 가져와 둬요. 그래서 버튼을 누르면 바로 떠요
+async function watchLive() {
+  if (document.hidden || LV.busy || RT.watching || !RT.slots.size || Date.now() - RT.blockedAt < 120000) return;
+  RT.watching = true; const cur = AC.cur; let found = false;
+  try {
+    for (const n of [cur, ...AC.slots.filter((x) => x !== cur)].filter((x) => direct(x))) {
+      const w = await riotWhere(n); if (w.state !== "game") continue;
+      const have = LV.data?.state === "game" && LV.data.mid === w.mid, g = have ? null : await riotGame(n, w);
+      if (LV.busy || AC.cur !== cur) return;
+      found = have || !!g; if (found) LV.at = Date.now();
+      if (g) { LV.data = g; LV.err = ""; renderLive(); popLive(w.mid); directPre(n, g.players); }
+      if (found) break;
+    }
+    if (!found && !LV.busy && AC.cur === cur && LV.data?.state === "game" && !$("#liveBox")) LV.data = null; // 게임이 끝났어요
+  } catch (e) { console.warn(e); }
+  finally { RT.watching = false; liveBtn(); }
+}
+// 앱을 막 열었을 때 게임 중이면 티어 창을 저절로 열어요. 같은 게임은 한 번만, 다른 창을 보고 있으면 안 열어요
+let shownAt = Date.now();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) shownAt = Date.now(); });
+function popLive(mid) {
+  if (Date.now() - shownAt > 30000 || !$("#modal").classList.contains("hidden") || localStorage.getItem("liveShown") === mid) return;
+  try { localStorage.setItem("liveShown", mid); } catch {}
+  openLive();
+}
+function liveBtn() {
+  const d = LV.data?.state === "game" && LV.data;
+  $("#liveBtn").textContent = d && RT.slots.size ? `🎮 지금 게임 바로 보기${d.map ? ` · ${d.map}` : ""}` : "🎮 지금 게임 보기 (양 팀 티어)";
+}
+setInterval(watchLive, 20000);
+document.addEventListener("visibilitychange", watchLive);
+async function onConnect(slot, res) {
+  if (res !== "ok") return toast(res ? "로그인 정보를 저장하지 못했어요. 다시 눌러 주세요" : "로그인을 마치지 않았어요", 4000);
+  RT.slots.add(slot); toast("⏳ 로그인 확인 중이에요…");
+  try {
+    const r = await riot(slot, "glz", "/core-game/v1/players/{me}"), known = (await readData(`matches/${slot > 1 ? `me-${slot}` : "me"}.json`).catch(() => ({}))).json?.puuid;
+    if (known && known !== r.me) { RT.slots.delete(slot); window.ValoApp.riotForget(slot); return toast(`${accName(slot)}에 등록한 계정과 다른 계정이에요. 같은 계정으로 로그인해 주세요`, 6000); }
+    toast(`⚡ ${accName(slot)}은(는) 이제 폰에서 바로 가져와요`, 4000);
+  } catch (e) { return toast(`확인하지 못했어요 (${riotWhy(e)})`, 5000); }
+  if ($("#liveBox") && AC.cur === slot && !LV.busy) requestLive();
+}
+
 // ── 🎮 지금 게임: 하고 있는 게임의 우리 팀 / 상대 팀 티어 창 ──
 const LV = { data: null, busy: false, err: "", at: 0 };
 function openLive() {
   openSheet(`<div id="liveBox"></div>`, "#ff4655");
   // 방금 가져온 게임이면 그대로 보여주고, 아니면 새로 가져와요
-  if (!LV.busy && !(LV.data?.state === "game" && Date.now() - LV.at < 5 * 60000)) requestLive();
+  if (!LV.busy && !(LV.data?.state === "game" && Date.now() - LV.at < (direct() ? 30000 : 5 * 60000))) requestLive();
   renderLive();
 }
 async function requestLive() {
   if (LV.busy) return;
-  LV.err = "";
+  LV.err = ""; LV.fast = direct();
+  if (LV.fast) {
+    const slot = AC.cur, show = (d) => { if (AC.cur === slot) { LV.data = d; renderLive(); } };
+    LV.busy = true; LV.data = null; renderLive();
+    let d = null, failed = false;
+    try { d = await directLive(slot, show); } catch (e) { console.warn(e); failed = true; if (e.why === "expired") toast("이 폰의 로그인이 풀려서 GitHub로 가져올게요", 4000); }
+    LV.busy = false;
+    if (AC.cur !== slot) return $("#liveBox") ? requestLive() : undefined;
+    if (!failed) {
+      LV.data = d; LV.at = Date.now(); renderLive();
+      if (d?.state === "game") directPre(d.account, d.players);
+      return;
+    }
+    LV.fast = false; // 바로 가져오지 못하면 예전처럼 GitHub 로 가져와요
+  }
   if (!cfg.token) { LV.err = "설정 탭에서 GitHub 토큰을 먼저 넣어 주세요."; return renderLive(); }
   const req = Math.random().toString(36).slice(2, 10), slot = AC.cur;
   LV.busy = true; LV.data = null; renderLive();
@@ -1158,6 +1410,7 @@ function liveRow(p) {
   return `<div class="pl ${p.me ? "me" : ""} ${p.team === "enemy" ? "red" : "blue"}" ${p.me || !p.name ? "" : `data-player="${esc(p.name + "#" + p.tag)}"`}>${img(p.agent_icon, "ag", p.agent)}<div class="nm">${name}${tier}</div><div class="kda">${esc(p.agent || "")}</div></div>`;
 }
 function renderLive() {
+  liveBtn();
   const box = $("#liveBox"); if (!box) return; // 창을 닫았으면 그리지 않아요
   const d = LV.data, note = (t) => `<div class="empty" style="margin-top:12px">${t}</div>`;
   let title = "🎮 지금 게임", sub = "", body = "";
@@ -1167,11 +1420,12 @@ function renderLive() {
     const part = (t, label) => { const ps = d.players.filter((p) => p.team === t); return ps.length ? `<div class="sub">${label}</div>${ps.map(liveRow).join("")}` : ""; };
     body = part("ally", "🔵 우리 팀") + part("enemy", "🔴 상대 팀") + part("all", "참가자") + `<p class="help">💡 이름을 누르면 그 사람 전적을 볼 수 있어요. 게임에서 이름을 숨긴 사람은 요원 이름으로만 보여요.</p>`;
   } else if (d?.state === "select") body = note("⏳ 요원 선택 중이에요.<br>게임이 시작되면 양 팀 티어가 여기에 바로 나와요.");
-  else if (LV.busy) body = note("⏳ 지금 게임을 찾는 중이에요… (1분쯤)");
+  else if (LV.busy) body = note(`⏳ 지금 게임을 찾는 중이에요… (${LV.fast ? "몇 초" : "1분쯤"})`);
   else if (d?.state === "none") body = note("지금 하고 있는 게임을 찾지 못했어요.<br>요원 선택 화면이나 게임 중에 눌러 주세요.")
     + (d.checked?.length ? `<div class="sub">확인한 계정</div>${d.checked.map((c) => `<div class="row"><span>👤 ${esc(accName(c.slot))}</span><span>${{ none: "게임 중 아님", expired: "⚠️ 로그인 만료 · 다시 로그인해 주세요", error: `⚠️ 확인 실패${c.why ? ` (${esc(c.why)})` : ""}` }[c.state] || ""}</span></div>`).join("")}<p class="help">💡 여기 없는 계정으로 게임하고 있으면 👤 계정에서 먼저 등록해 주세요.</p>` : "");
   else if (d?.error) body = `<div class="warn" style="margin-top:12px">⚠️ ${esc(d.error)}</div>`;
-  box.innerHTML = sheetHead(title, sub) + body + `<button class="primary" id="liveRefresh" ${LV.busy ? "disabled" : ""}>${LV.busy ? "가져오는 중…" : "🔄 다시 가져오기"}</button>`;
+  const connect = RT.can && !direct() ? `<div class="empty" style="margin-top:12px">⚡ 이 폰에서 ${esc(accName(AC.cur))} 계정으로 한 번만 로그인하면<br>1분 대신 몇 초 만에 나와요.<br><button class="primary" id="phoneLogin">🔑 이 폰에서 로그인</button></div>` : "";
+  box.innerHTML = sheetHead(title, sub) + body + connect + `<button class="primary" id="liveRefresh" ${LV.busy ? "disabled" : ""}>${LV.busy ? "가져오는 중…" : "🔄 다시 가져오기"}</button>`;
 }
 
 // ── 🏆 대회 ──
@@ -1296,7 +1550,7 @@ async function refreshEsports() {
 
 // ── 👤 계정: 여러 계정을 등록해 두고 골라 봐요 ──
 // 새 앱(VALO 상점)에서는 라이엇 로그인 창을 띄우고, 받은 쿠키를 바로 잠가서 GitHub 비밀값(RIOT_COOKIES_번호)에 넣어요.
-// 쿠키는 이 폰이나 저장소에 저장하지 않아요. 브라우저나 예전 앱에서는 비밀값을 직접 넣어요.
+// 새 앱 2.1은 폰에서 바로 물어보려고 로그인 정보를 잠가서 앱 안에도 둬요 (RiotClient.java). 저장소에는 올리지 않아요. 브라우저나 예전 앱에서는 비밀값을 직접 넣어요.
 $("#accBtn").addEventListener("click", () => openAccounts());
 document.addEventListener("click", (e) => {
   const p = e.target.closest("[data-accpick]"); if (p) { closeDetail(); return pickAccount(+p.dataset.accpick); }
@@ -1334,7 +1588,7 @@ function openAccountForm(slot) {
   const loginUrl = "https://auth.riotgames.com/authorize?redirect_uri=https%3A%2F%2Fplayvalorant.com%2Fopt_in&client_id=play-valorant-web-prod&response_type=token%20id_token&nonce=1&scope=account%20openid";
   const name = `<label for="accNameInput">앱에서 부를 이름 (이 폰에만 저장돼요)</label><input type="text" id="accNameInput" maxlength="12" placeholder="예: 부계정" value="${esc(AC.names[slot] || "")}">`;
   const back = `<p style="text-align:center"><button class="ghost" id="accBack">‹ 계정 목록</button></p>`;
-  const open = `<p class="help">⚠️ 저장소가 공개라서, 넣은 계정의 상점·보유 스킨과 전적(닉네임 포함)은 주소를 아는 사람도 볼 수 있어요. 비밀번호는 라이엇 페이지에만 입력되고, 로그인 정보는 잠가서 GitHub 비밀값에만 넣어요.</p>`;
+  const open = `<p class="help">⚠️ 저장소가 공개라서, 넣은 계정의 상점·보유 스킨과 전적(닉네임 포함)은 주소를 아는 사람도 볼 수 있어요. 비밀번호는 라이엇 페이지에만 입력되고, 로그인 정보는 잠가서 GitHub 비밀값${RT.can ? "과 이 폰 안" : ""}에만 넣어요.</p>`;
   if (!add) {
     openSheet(sheetHead("✏️ 계정 설정") + name + `<button class="primary" id="accSave">이름 저장</button>`
       + (IN_APP ? `<label>로그인이 풀렸을 때</label><div id="accMsg"></div><button class="primary" id="accLogin"></button><p class="help">이 자리에 등록했던 <b>같은 계정</b>으로 로그인해 주세요.</p>` : "") + back, "#ff4655");
@@ -1391,7 +1645,8 @@ async function riotLogin(slot) {
   window.ValoApp.riotLogin(slot);
 }
 // 앱이 부르는 함수예요. login: 로그인 결과(취소하면 null), move: 예전 앱에서 넘어온 설정
-window.onValoApp = (kind, slot, data) => kind === "login" ? onRiotLogin(slot, data) : kind === "move" ? onMove(data) : null;
+window.onValoApp = (kind, slot, data) => kind === "login" ? onRiotLogin(slot, data) : kind === "move" ? onMove(data) : kind === "riot" ? onRiot(data) : kind === "connect" ? onConnect(slot, data)
+  : kind === "phone" ? (RT.slots = new Set(JSON.parse(data)), renderLive(), watchLive()) : null;
 async function onRiotLogin(slot, cookies) {
   if (!cookies) return accFail("로그인을 마치지 않았어요. 다시 눌러 주세요.");
   if (![1, 2, 3, 4, 5].includes(slot)) return accFail("계정 번호가 올바르지 않아요.");
@@ -1560,7 +1815,7 @@ document.addEventListener("visibilitychange", () => {
 });
 setInterval(() => { timer($("#dailyTimer"), state.store?.daily_ends); timer($("#nightTimer"), state.store?.night_ends); }, 30000);
 init();
-if (IN_APP) window.ValoApp.ready();
+if (IN_APP) { window.ValoApp.ready(); if (RT.can) window.ValoApp.riotStatus(); }
 else if (/; wv\)/.test(navigator.userAgent)) $("#moveBox").classList.remove("hidden"); // 예전 앱
 if (sessionStorage.getItem("moved")) { sessionStorage.removeItem("moved"); toast("✅ 예전 앱의 설정을 가져왔어요", 4000); }
 </script>
