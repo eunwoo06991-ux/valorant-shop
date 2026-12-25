@@ -7,12 +7,14 @@
 결과: docs/data/live.json
   state = "game"(게임 중) / "select"(요원 선택 중, 시작을 기다리는 중) / "none"(게임 중 아님) / "error"
   final = true 면 이번 요청은 끝난 거예요.
+  account = 게임 중인 계정 번호. 앱에서 고른 계정이 게임 중이 아니면 등록된 다른 계정도 찾아봐요.
 게임에서 이름을 숨긴 사람은 이름을 저장하지 않아요 (저장소가 공개라서 식별 번호도 저장하지 않아요).
 """
 
 import base64
 import json
 import os
+import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -44,8 +46,9 @@ def publish(data):
         (cs.DATA / "live.json").write_text(text, "utf-8")
         return
     url = f"https://api.github.com/repos/{repo}/contents/docs/data/live.json"
-    h = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
-    for i in range(5):
+    h = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+         "User-Agent": "valo-shop"}  # GitHub 는 User-Agent 가 없는 요청을 403 으로 거절해요 (curl_cffi 는 저절로 안 넣어 줘요)
+    for i in range(3):
         old = requests.get(url, headers=h, timeout=30)
         body = {"message": "지금 게임 갱신 [skip ci]", "content": base64.b64encode(text.encode()).decode()}
         if old.status_code == 200:
@@ -55,12 +58,36 @@ def publish(data):
             return
         print("저장 재시도:", r.status_code, r.text[:200])
         time.sleep(1 + i)
+    push_file(text)
+
+
+def push_file(text):
+    """위 방법이 안 될 때는 다른 작업들처럼 git 으로 올려요."""
+    def git(*args):
+        r = subprocess.run(["git", *args], cwd=cs.ROOT, capture_output=True, text=True)
+        if r.returncode:
+            print("git", args[0], "실패:", (r.stderr or r.stdout)[-200:])
+        return r.returncode == 0
+    (cs.DATA / "live.json").write_text(text, "utf-8")
+    git("config", "user.name", "valorant-shop-bot")
+    git("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
+    git("add", "docs/data/live.json")
+    git("commit", "-m", "지금 게임 갱신")
+    for i in range(4):
+        if git("pull", "--rebase", "-X", "theirs") and git("push"):
+            return
+        git("rebase", "--abort")
+        time.sleep(1 + i)
     raise RuntimeError("결과를 저장소에 올리지 못했어요")
 
 
-def login():
+class LiveError(Exception):
+    """앱 화면에 그대로 보여줄 오류 (저장소가 공개라서 짧은 이유만 적어요)."""
+
+
+def login(slot=0):
     session = new_session()
-    logged = cs.login(session, cs.picked_slot() or 1)
+    logged = cs.login(session, slot or cs.picked_slot() or 1)
     return (session, *logged) if logged else None
 
 
@@ -91,8 +118,45 @@ def find_match(session, hosts, h, kind, puuid):
         if r.status_code == 200 and r.json().get("MatchID"):
             return host, r.json()["MatchID"]
         if r.status_code not in (200, 404):
-            raise RuntimeError(f"{kind} 조회 HTTP {r.status_code}: {r.text[:200]}")
+            print(f"{kind} 조회 HTTP {r.status_code}: {r.text[:200]}")
+            raise LiveError(f"라이엇 {kind} 응답 {r.status_code}")
     return None
+
+
+def look(slot, version):
+    """이 계정이 게임 중이거나 요원 선택 중인지 봐요. 로그인이 안 되면 state = "expired"."""
+    logged = login(slot)
+    if not logged:
+        return {"slot": slot, "state": "expired"}
+    session, access, ent, puuid, shard = logged
+    h = riot_headers(access, ent, version)
+    hosts = [f"https://glz-{r}-1.{shard}.a.pvp.net" for r in REGIONS.get(shard, [shard])]
+    found = find_match(session, hosts, h, "core-game", puuid)
+    state = "game" if found else "select" if find_match(session, hosts, h, "pregame", puuid) else "none"
+    print(f"계정 {slot}: {state}")
+    return {"slot": slot, "state": state, "session": session, "h": h, "puuid": puuid, "shard": shard, "hosts": hosts, "found": found}
+
+
+def safe_look(slot, version):
+    try:
+        return look(slot, version)
+    except Exception as e:  # noqa: BLE001
+        print(f"계정 {slot} 확인 오류: {e}")
+        return {"slot": slot, "state": "error", "why": str(e) if isinstance(e, LiveError) else type(e).__name__}
+
+
+def pick_account(pool, version):
+    """앱에서 고른 계정을 먼저 보고, 게임 중이 아니면 등록된 다른 계정을 한꺼번에 봐요."""
+    first = cs.picked_slot() or 1
+    looks = [safe_look(first, version)]
+    if looks[0]["state"] not in ("game", "select"):
+        rest = [n for n in range(1, cs.MAX_ACCOUNTS + 1) if n != first and cs.secret_of(n)]
+        looks += pool.map(lambda n: safe_look(n, version), rest)
+    for want in ("game", "select"):
+        for x in looks:
+            if x["state"] == want:
+                return x, looks
+    return None, looks
 
 
 def current_rank(pd, h, sub, tiers, act):
@@ -141,20 +205,19 @@ def build(match, puuid, names, ranks, agents, maps):
 def run():
     pool = ThreadPoolExecutor(max_workers=10)
     static = pool.submit(load_static)
-    logged = login()
-    if not logged:
-        publish({"state": "error", "final": True, "error": "라이엇 로그인 쿠키가 만료됐어요. 가이드의 '쿠키 다시 등록하기'를 해 주세요."})
-        return
-    session, access, ent, puuid, shard = logged
     version, act, (agents, maps, tiers) = static.result()
-    h = riot_headers(access, ent, version)
-    pd = f"https://pd.{shard}.a.pvp.net"
-    hosts = [f"https://glz-{r}-1.{shard}.a.pvp.net" for r in REGIONS.get(shard, [shard])]
+    who, looks = pick_account(pool, version)
+    # 어느 계정을 봤고 왜 못 찾았는지 앱에 보여줘요
+    checked = [{k: x[k] for k in ("slot", "state", "why") if k in x} for x in looks]
+    if not who:
+        publish({"state": "none", "final": True, "checked": checked})
+        return
+    slot, session, h, puuid, hosts, found = (who[k] for k in ("slot", "session", "h", "puuid", "hosts", "found"))
+    pd = f"https://pd.{who['shard']}.a.pvp.net"
 
-    found = find_match(session, hosts, h, "core-game", puuid)
-    if not found and find_match(session, hosts, h, "pregame", puuid):
+    if not found:
         # 요원 선택 중: 상대 팀은 아직 알 수 없어서, 게임이 시작되면 바로 가져와요
-        publish({"state": "select", "final": False})
+        publish({"state": "select", "final": False, "account": slot})
         end, gone = time.time() + WAIT_SELECT, 0
         while not found and time.time() < end and gone < 5:
             time.sleep(3)
@@ -162,16 +225,17 @@ def run():
             if not found:  # 누가 나가서 취소되면 둘 다 없어져요 (넘어가는 순간일 수도 있어서 몇 번 더 봐요)
                 gone = 0 if find_match(session, hosts, h, "pregame", puuid) else gone + 1
     if not found:
-        publish({"state": "none", "final": True})
+        publish({"state": "none", "final": True, "checked": [{"slot": slot, "state": "none"}]})
         return
 
     host, match_id = found
     r = cm.call(session, "GET", f"{host}/core-game/v1/matches/{match_id}", h)
     if r.status_code == 404:  # 막 끝난 게임
-        publish({"state": "none", "final": True})
+        publish({"state": "none", "final": True, "checked": [{"slot": slot, "state": "none"}]})
         return
     if not r.ok:
-        raise RuntimeError(f"게임 정보 HTTP {r.status_code}: {r.text[:200]}")
+        print(f"게임 정보 HTTP {r.status_code}: {r.text[:200]}")
+        raise LiveError(f"라이엇 게임 정보 응답 {r.status_code}")
     match = r.json()
     players = [p for p in match.get("Players") or [] if p.get("Subject") and not p.get("IsCoach")]
     # 이름을 숨긴 사람은 이름을 아예 물어보지 않아요
@@ -183,7 +247,7 @@ def run():
         names = {x.get("Subject"): {"name": x.get("GameName", ""), "tag": x.get("TagLine", "")} for x in (r.json() if r.ok else [])}
     except Exception as e:  # noqa: BLE001
         print("닉네임 조회 오류:", e)
-    publish(build(match, puuid, names, {s: j.result() for s, j in jobs.items()}, agents, maps))
+    publish({**build(match, puuid, names, {s: j.result() for s, j in jobs.items()}, agents, maps), "account": slot})
     print(f"플레이어 {len(players)}명 저장")
 
     # 여기부터는 화면에 티어가 나온 뒤에 하는 일이라, 실패해도 티어 창에는 영향이 없어요
@@ -199,7 +263,8 @@ def main():
         run()
     except Exception as e:  # noqa: BLE001
         print("오류:", e)
-        publish({"state": "error", "final": True, "error": "지금 게임 정보를 가져오지 못했어요. 잠시 뒤 다시 눌러 주세요."})
+        publish({"state": "error", "final": True, "error": "지금 게임 정보를 가져오지 못했어요. 잠시 뒤 다시 눌러 주세요."
+                 f" ({e if isinstance(e, LiveError) else type(e).__name__})"})
         sys.exit(1)
 
 
