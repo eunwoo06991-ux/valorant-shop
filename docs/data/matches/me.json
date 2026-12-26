@@ -1,7 +1,7 @@
 {
  "riot_id": "",
- "req": "o3w055vo",
- "updated_at": "2026-12-25T23:47:02.456618+00:00",
+ "req": "65uapl0p",
+ "updated_at": "2026-12-26T05:37:06.086892+00:00",
  "puuid": "d551b17a-e4fb-5c10-9797-94f29383e109",
  "display": "안경잡이#12302",
  "rank": null,
@@ -21,7 +21,13 @@
    "d": 8,
    "a": 5,
    "acs": 196,
-   "rank": null,
+   "rank": {
+    "tier": 9,
+    "name": "실버 1",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+    "color": "#bbc2c2",
+    "src": "history"
+   },
    "players": [
     {
      "name": "아딱이임",
@@ -54,7 +60,13 @@
      "d": 8,
      "a": 5,
      "acs": 196,
-     "rank": null,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": true
     },
     {
@@ -68,7 +80,13 @@
      "d": 5,
      "a": 2,
      "acs": 215,
-     "rank": null,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -82,13 +100,7 @@
      "d": 9,
      "a": 2,
      "acs": 205,
-     "rank": {
-      "tier": 12,
-      "name": "골드 1",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/12/smallicon.png",
-      "color": "#eccf56",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -130,13 +142,7 @@
      "d": 9,
      "a": 3,
      "acs": 177,
-     "rank": {
-      "tier": 11,
-      "name": "실버 3",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/11/smallicon.png",
-      "color": "#bbc2c2",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -232,7 +238,13 @@
      "d": 8,
      "a": 4,
      "acs": 105,
-     "rank": null,
+     "rank": {
+      "tier": 12,
+      "name": "골드 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/12/smallicon.png",
+      "color": "#eccf56",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -580,8 +592,8 @@
      "me": true
     },
     {
-     "name": "아브르따브르",
-     "tag": "아잉아잉",
+     "name": "",
+     "tag": "",
      "hidden": false,
      "team": "Blue",
      "agent": "소바",
@@ -640,8 +652,8 @@
      "me": false
     },
     {
-     "name": "김아란그게누군데체급맞춰와",
-     "tag": "2011",
+     "name": "",
+     "tag": "",
      "hidden": false,
      "team": "Red",
      "agent": "페이드",
@@ -981,7 +993,13 @@
    "d": 8,
    "a": 1,
    "acs": 1143,
-   "rank": null,
+   "rank": {
+    "tier": 9,
+    "name": "실버 1",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+    "color": "#bbc2c2",
+    "src": "history"
+   },
    "players": [
     {
      "name": "안경잡이",
@@ -994,7 +1012,13 @@
      "d": 8,
      "a": 1,
      "acs": 1143,
-     "rank": null,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": true
     },
     {
@@ -1028,13 +1052,7 @@
      "d": 20,
      "a": 3,
      "acs": 9598,
-     "rank": {
-      "tier": 19,
-      "name": "다이아몬드 2",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
-      "color": "#b489c4",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -1052,8 +1070,8 @@
      "me": false
     },
     {
-     "name": "CR YeNo",
-     "tag": "CHZZK",
+     "name": "",
+     "tag": "",
      "hidden": false,
      "team": "1a0b2fb2-72c9-561a-bda7-874b3641be99",
      "agent": "케이/오",
@@ -1158,13 +1176,7 @@
      "d": 8,
      "a": 2,
      "acs": 795,
-     "rank": {
-      "tier": 15,
-      "name": "플래티넘 1",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/smallicon.png",
-      "color": "#59a9b6",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -1178,7 +1190,13 @@
      "d": 6,
      "a": 1,
      "acs": 40,
-     "rank": null,
+     "rank": {
+      "tier": 8,
+      "name": "브론즈 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/8/smallicon.png",
+      "color": "#a5855d",
+      "src": "history"
+     },
      "me": false
     }
    ]
@@ -1198,7 +1216,13 @@
    "d": 22,
    "a": 5,
    "acs": 257,
-   "rank": null,
+   "rank": {
+    "tier": 9,
+    "name": "실버 1",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+    "color": "#bbc2c2",
+    "src": "history"
+   },
    "players": [
     {
      "name": "덜컹덜컹시골버스",
@@ -1225,7 +1249,13 @@
      "d": 22,
      "a": 5,
      "acs": 257,
-     "rank": null,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": true
     },
     {
@@ -1249,8 +1279,8 @@
      "me": false
     },
     {
-     "name": "후다닥",
-     "tag": "KR 1",
+     "name": "",
+     "tag": "",
      "hidden": false,
      "team": "Red",
      "agent": "세이지",
@@ -1287,7 +1317,13 @@
      "d": 15,
      "a": 6,
      "acs": 383,
-     "rank": null,
+     "rank": {
+      "tier": 12,
+      "name": "골드 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/12/smallicon.png",
+      "color": "#eccf56",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -1369,7 +1405,13 @@
    "d": 14,
    "a": 6,
    "acs": 284,
-   "rank": null,
+   "rank": {
+    "tier": 9,
+    "name": "실버 1",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+    "color": "#bbc2c2",
+    "src": "history"
+   },
    "players": [
     {
      "name": "안경잡이",
@@ -1382,7 +1424,13 @@
      "d": 14,
      "a": 6,
      "acs": 284,
-     "rank": null,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": true
     },
     {
@@ -1396,7 +1444,13 @@
      "d": 14,
      "a": 5,
      "acs": 219,
-     "rank": null,
+     "rank": {
+      "tier": 7,
+      "name": "브론즈 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/7/smallicon.png",
+      "color": "#a5855d",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -1468,8 +1522,8 @@
      "me": false
     },
     {
-     "name": "지현대장님",
-     "tag": "1014",
+     "name": "",
+     "tag": "",
      "hidden": false,
      "team": "Red",
      "agent": "세이지",
@@ -1492,13 +1546,7 @@
      "d": 10,
      "a": 4,
      "acs": 186,
-     "rank": {
-      "tier": 12,
-      "name": "골드 1",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/12/smallicon.png",
-      "color": "#eccf56",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -1532,7 +1580,13 @@
      "d": 12,
      "a": 2,
      "acs": 90,
-     "rank": null,
+     "rank": {
+      "tier": 5,
+      "name": "아이언 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/5/smallicon.png",
+      "color": "#868986",
+      "src": "history"
+     },
      "me": false
     }
    ]
@@ -1552,7 +1606,13 @@
    "d": 10,
    "a": 0,
    "acs": 114,
-   "rank": null,
+   "rank": {
+    "tier": 9,
+    "name": "실버 1",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+    "color": "#bbc2c2",
+    "src": "history"
+   },
    "players": [
     {
      "name": "안경잡이",
@@ -1565,7 +1625,13 @@
      "d": 10,
      "a": 0,
      "acs": 114,
-     "rank": null,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": true
     },
     {
@@ -1605,7 +1671,13 @@
    "d": 10,
    "a": 0,
    "acs": 51,
-   "rank": null,
+   "rank": {
+    "tier": 9,
+    "name": "실버 1",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+    "color": "#bbc2c2",
+    "src": "history"
+   },
    "players": [
     {
      "name": "안경잡이",
@@ -1618,7 +1690,13 @@
      "d": 10,
      "a": 0,
      "acs": 51,
-     "rank": null,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": true
     },
     {
@@ -1658,7 +1736,13 @@
    "d": 16,
    "a": 6,
    "acs": 6392,
-   "rank": null,
+   "rank": {
+    "tier": 9,
+    "name": "실버 1",
+    "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+    "color": "#bbc2c2",
+    "src": "history"
+   },
    "players": [
     {
      "name": "안경잡이",
@@ -1671,7 +1755,13 @@
      "d": 16,
      "a": 6,
      "acs": 6392,
-     "rank": null,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": true
     },
     {
@@ -1705,7 +1795,13 @@
      "d": 15,
      "a": 3,
      "acs": 6143,
-     "rank": null,
+     "rank": {
+      "tier": 10,
+      "name": "실버 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/10/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -1767,7 +1863,13 @@
      "d": 21,
      "a": 8,
      "acs": 5264,
-     "rank": null,
+     "rank": {
+      "tier": 12,
+      "name": "골드 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/12/smallicon.png",
+      "color": "#eccf56",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -1829,13 +1931,7 @@
      "d": 16,
      "a": 1,
      "acs": 2339,
-     "rank": {
-      "tier": 7,
-      "name": "브론즈 2",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/7/smallicon.png",
-      "color": "#a5855d",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
