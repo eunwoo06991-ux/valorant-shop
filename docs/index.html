@@ -97,11 +97,11 @@
   .setbox { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-top:14px; overflow:hidden; }
   .sethead { display:flex; align-items:center; gap:10px; }
   .sethead b { flex:1; font-size:16px; }
-  .sethead span { font-size:12px; font-weight:700; color:var(--muted); background:var(--bg); padding:5px 11px; border-radius:12px; }
+  .sethead > span { font-size:12px; font-weight:700; color:var(--muted); background:var(--bg); padding:5px 11px; border-radius:12px; }
   .ico { width:36px; height:36px; border-radius:11px; flex:none; display:flex; align-items:center; justify-content:center; background:rgba(255,70,85,.18); color:var(--red); }
   .ico svg { width:20px; height:20px; }
   .ico.bd { background:rgba(167,125,255,.2); color:#a77dff; }
-  .setrow { display:flex; gap:10px; overflow-x:auto; margin:12px -14px 0; padding:0 14px; scrollbar-width:none; }
+  .setrow { display:flex; align-items:flex-start; gap:10px; overflow-x:auto; margin:12px -14px 0; padding:0 14px; scrollbar-width:none; }
   .setitem { flex:none; width:140px; padding:0; border:0; background:none; color:var(--muted); font:inherit; font-size:12px; line-height:1.35; text-align:left; cursor:pointer; }
   .setitem i { display:flex; align-items:center; justify-content:center; height:94px; margin-bottom:7px; border-radius:14px; background:var(--bg); border-bottom:2px solid var(--tier,#555); }
   .setitem img { width:82%; height:70%; object-fit:contain; }
@@ -115,6 +115,7 @@
   .modes { display:flex; gap:4px; padding:4px; margin-bottom:8px; background:var(--card); border:1px solid var(--line); border-radius:12px; }
   .modes button { flex:1; padding:9px 0; border:0; border-radius:9px; background:none; color:var(--muted); font:inherit; font-size:13px; font-weight:700; }
   .modes button.on { background:var(--red); color:#fff; }
+  .ver { display:inline-block; margin-left:4px; padding:2px 9px; border-radius:9px; background:var(--red); color:#fff; font-size:13px; font-weight:800; line-height:1.4; vertical-align:1px; }
   .setcard { grid-column:1/-1; }
   .setcard .bimg { height:auto; margin:0 0 8px; object-fit:cover; }
   .setcard .bimg.plain { object-fit:contain; padding:22px; }
@@ -198,6 +199,8 @@
   .mrow.win .res b { color:#3ec28f; } .mrow.lose .res b { color:var(--red); }
   .rk { width:18px; height:18px; vertical-align:-4px; }
   .tierchip { font-size:12px; font-weight:600; margin-top:2px; }
+  .party { display:table; margin:0 0 3px auto; padding:1px 7px; border-radius:8px; color:#0f1923; font-size:11px; font-weight:800; }
+  .party.pme { background:#f5c451; } .party.p0 { background:#b294ff; } .party.p1 { background:#6edca0; } .party.p2 { background:#ffaa64; } .party.p3 { background:#f08cd2; }
   .pl { display:flex; align-items:center; gap:8px; padding:8px 4px; border-bottom:1px solid var(--line); font-size:13px; }
   .pl img.ag { width:30px; height:30px; border-radius:6px; }
   .pl .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -393,7 +396,7 @@ async function loadAccounts() {
 }
 
 async function loadCatalog() {
-  const cached = JSON.parse(localStorage.getItem("catalog5") || "null");
+  const cached = JSON.parse(localStorage.getItem("catalog6") || "null");
   if (cached && Date.now() - cached.at < 3 * 864e5) return cached.data;
   const [skinsR, tiersR, contracts, bundles, buddies, cards, sprays, flexes] = await Promise.all([
     fetch("https://valorant-api.com/v1/weapons?language=ko-KR"),
@@ -430,8 +433,8 @@ async function loadCatalog() {
   linkBundles(data, bundles?.data || [], extras);
   const out = { skins: data, extras };
   try {
-    localStorage.removeItem("catalog"); localStorage.removeItem("catalog2"); localStorage.removeItem("catalog3"); localStorage.removeItem("catalog4");
-    if (contracts && bundles && buddies && cards && sprays && flexes) localStorage.setItem("catalog5", JSON.stringify({ at: Date.now(), data: out }));
+    localStorage.removeItem("catalog"); localStorage.removeItem("catalog2"); localStorage.removeItem("catalog3"); localStorage.removeItem("catalog4"); localStorage.removeItem("catalog5");
+    if (contracts && bundles && buddies && cards && sprays && flexes) localStorage.setItem("catalog6", JSON.stringify({ at: Date.now(), data: out }));
   } catch {}
   return out;
 }
@@ -465,8 +468,20 @@ function linkBundles(data, bundles, extras) {
       if (t?.length === 1) x.theme = t[0];
     }
   }
+  markVersions(Object.values(sets));
   for (const it of [...data, ...extras]) delete it.code;
 }
+// 이름이 같은 세트가 여러 번 나온 경우(약탈자 1·2·3탄 등) 몇 번째인지 표시해요. 내부 코드명 끝 숫자가 나온 순서예요 (Soulstealer → Soulstealer2 → Soulstealer3)
+// 이름만 같고 서로 상관없는 세트는 번호가 겹치거나 모두 1이라서 표시하지 않아요
+function markVersions(sets) {
+  const groups = {};
+  for (const list of sets) (groups[noVer(setName(list))] ||= []).push({ list, ver: Number(list[0].code.match(/\d+$/)?.[0] || 1) });
+  for (const g of Object.values(groups))
+    if (g.length > 1 && new Set(g.map((x) => x.ver)).size === g.length) for (const x of g) for (const it of x.list) it.ver = x.ver;
+}
+// "프라임//2.0"처럼 이름에 붙은 번호는 떼고, 다른 세트와 똑같이 2.0 표시로 보여줘요
+const noVer = (name) => name.replace(/\/\/\d\.0$/, "");
+const verBadge = (ver) => ver ? ` <span class="ver">${ver}.0</span>` : "";
 // 세트 이름 = 스킨 이름들의 앞부분에서 공통인 단어 (블랙스파이어 팬텀, 블랙스파이어 아레스 → 블랙스파이어)
 function setName(list) {
   const words = list.map((it) => it.name.split(" "));
@@ -477,8 +492,13 @@ function setName(list) {
 function buildSets() {
   const by = {};
   for (const it of state.catalog) if (it.theme) (by[it.theme] ||= []).push(it);
-  state.sets = Object.keys(by).map((id) => ({ id, name: setName(by[id]), bundle: by[id][0].bundle, skins: sameSet(id), extras: state.extras.filter((x) => x.theme === id) }))
-    .sort((a, b) => !a.bundle - !b.bundle || a.name.localeCompare(b.name, "ko"));
+  state.sets = Object.keys(by).map((id) => ({ id, name: setTitle(by[id]), ver: by[id][0].ver || 0, bundle: by[id][0].bundle, skins: sameSet(id), extras: state.extras.filter((x) => x.theme === id) }))
+    .sort((a, b) => !a.bundle - !b.bundle || a.name.localeCompare(b.name, "ko") || a.ver - b.ver);
+}
+// 스킨 이름에서 뽑은 이름이 중간에 끊기면("가이아의") 번들 이름("가이아의 복수")을 써요
+function setTitle(list) {
+  const name = setName(list), b = list[0].bundle?.name || "";
+  return noVer(b.startsWith(name) ? b : name);
 }
 const EXTRA_NAME = { buddy: "총기 장식", card: "플레이어 카드", spray: "스프레이", flex: "플렉스" };
 const extraArt = (x, art) => `https://media.valorant-api.com/${{ buddy: "buddies", card: "playercards", spray: "sprays", flex: "flex" }[x.kind]}/${x.id}/${art || "displayicon.png"}`;
@@ -488,7 +508,7 @@ function extraCard(x) {
 function setCard(s) {
   const src = s.bundle?.img || s.skins[0].icon, count = (k) => s.extras.filter((x) => x.kind === k).length;
   const meta = [s.skins.map((it) => it.weapon).join(", "), ...Object.keys(EXTRA_NAME).filter(count).map((k) => EXTRA_NAME[k])].join(" · ");
-  return `<div class="card setcard" data-set="${esc(s.id)}" style="--tier:${esc(s.skins[0].tier_color)}"><img class="bimg ${s.bundle ? "" : "plain"}" loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(src)}" alt=""><div class="name">${esc(s.name)}</div><div class="meta">${esc(meta)}</div></div>`;
+  return `<div class="card setcard" data-set="${esc(s.id)}" style="--tier:${esc(s.skins[0].tier_color)}"><img class="bimg ${s.bundle ? "" : "plain"}" loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)" src="${esc(src)}" alt=""><div class="name">${esc(s.name)}${verBadge(s.ver)}</div><div class="meta">${esc(meta)}</div></div>`;
 }
 function sameSet(theme) {
   const rank = (it) => { const i = WEAPON_ORDER.indexOf(it.weapon); return i < 0 ? 99 : i; };
@@ -719,7 +739,7 @@ function renderStore() {
   $("#night").innerHTML = (s.night || []).map((d, i) => storeCard(d, "night", i)).join("");
   updateRevealHint();
   timer($("#dailyTimer"), s.daily_ends); timer($("#nightTimer"), s.night_ends);
-  $("#updated").textContent = s.updated_at ? `마지막 확인: ${new Date(s.updated_at).toLocaleString("ko-KR")}` : "";
+  $("#updated").textContent = s.updated_at ? `마지막 확인: ${new Date(s.updated_at).toLocaleString("ko-KR")} · 매시간 자동 갱신` : "";
 }
 
 function renderWish() {
@@ -744,7 +764,7 @@ function renderFind() {
   $("#weaponChips").innerHTML = chips.map((w) => `<button class="chip ${w === picked ? "on" : ""}" data-w="${esc(w)}">${esc(w)}</button>`).join("");
   const hit = (...names) => !q || names.some((n) => n && n.toLowerCase().includes(q));
   let res, draw, empty = "검색 결과가 없어요.";
-  if (mode === "set") { res = state.sets.filter((s) => hit(s.name, s.bundle?.name)); draw = setCard; }
+  if (mode === "set") { res = state.sets.filter((s) => hit(s.name, s.bundle?.name, s.ver && `${s.name} ${s.ver}.0`)); draw = setCard; }
   else if (mode === "extra") { res = state.extras.filter((x) => (picked === "전체" || EXTRA_NAME[x.kind] === picked) && hit(x.name)); draw = extraCard; }
   else {
     res = state.catalog.filter((c) => (picked === "전체" || c.weapon === picked) && hit(c.name)); draw = (it) => card(it, { heart: true, price: false });
@@ -893,10 +913,10 @@ function setHtml() {
   const me = state.bySkin[dv.skin] || state.bySkin[String(dv.data?.uuid || "").toLowerCase()];
   if (!me) return "";
   const others = sameSet(me.theme).filter((it) => it !== me);
-  return (others.length ? `<div class="setbox"><div class="sethead"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div><b>같은 세트 스킨</b><span>${others.length}</span></div>
+  return (others.length ? `<div class="setbox"><div class="sethead"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div><b>같은 세트 스킨${verBadge(me.ver)}</b><span>${others.length}</span></div>
     <div class="setrow">${others.map((it) => `<button class="setitem" data-open="${esc(it.skin)}" style="--tier:${esc(it.tier_color)}"><i>${img(it.icon)}</i>${esc(it.name)}</button>`).join("")}</div></div>` : "")
     + extrasRow(state.extras.filter((x) => x.theme && x.theme === me.theme))
-    + (me.bundle ? `<button class="setbox bundle" data-set="${esc(me.theme)}">${img(me.bundle.img, "bimg")}<div class="cap"><div class="ico bd"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v5H3zM4 10.5h16V20H4zM9 13v2h6v-2z" fill-rule="evenodd"/></svg></div><div><small>번들</small>${esc(me.bundle.name)}</div><em>›</em></div></button>` : "");
+    + (me.bundle ? `<button class="setbox bundle" data-set="${esc(me.theme)}">${img(me.bundle.img, "bimg")}<div class="cap"><div class="ico bd"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v5H3zM4 10.5h16V20H4zM9 13v2h6v-2z" fill-rule="evenodd"/></svg></div><div><small>번들</small>${esc(noVer(me.bundle.name))}${verBadge(me.ver)}</div><em>›</em></div></button>` : "");
 }
 function extrasRow(list) {
   return list.length ? `<div class="setbox"><div class="sethead"><div class="ico">🎁</div><b>같은 세트 장식</b><span>${list.length}</span></div>
@@ -906,7 +926,7 @@ function openSet(id) {
   const s = state.sets.find((x) => x.id === id);
   if (!s) return;
   const part = (kind) => { const l = s.extras.filter((x) => x.kind === kind); return l.length ? `<div class="section-title"><h2>${EXTRA_NAME[kind]}</h2><span>${l.length}개</span></div><div class="grid">${l.map(extraCard).join("")}</div>` : ""; };
-  openSheet(sheetHead(esc(s.name), `${s.bundle ? "번들" : "세트"} · 스킨 ${s.skins.length}개${s.extras.length ? ` · 장식 ${s.extras.length}개` : ""}`) + `<div id="setMedia"></div>`
+  openSheet(sheetHead(esc(s.name) + verBadge(s.ver), `${s.bundle ? "번들" : "세트"} · 스킨 ${s.skins.length}개${s.extras.length ? ` · 장식 ${s.extras.length}개` : ""}`) + `<div id="setMedia"></div>`
     + `<div class="grid" style="margin-top:12px">${s.skins.map((it) => card(it, { price: false })).join("")}</div>` + Object.keys(EXTRA_NAME).map(part).join(""), s.skins[0].tier_color);
   dv.set = id;
   const show = () => { dv.cine = s.skins.map((it) => cinematics.bundles[cinematics.skins[it.skin]]).find(Boolean) || null; renderSetMedia(); };
@@ -1133,7 +1153,7 @@ function openMatch(i) {
 // ── ⚡ 폰에서 라이엇에 바로 물어보기 (새 앱 2.1부터) ──
 // GitHub 컴퓨터가 켜지기를 기다리지 않아서 몇 초면 나와요. 로그인 정보와 토큰은 앱이 갖고 있고 이 페이지는 결과만 받아요.
 // 여기서 가져온 것은 저장소에 올리지 않아요. 안 되면 예전처럼 GitHub 로 가져와요.
-const RT = { can: typeof window.ValoApp?.riotCall === "function", slots: new Set(), n: 0, wait: {}, ids: {}, det: {}, stat: null, blockedAt: 0 };
+const RT = { party: {}, can: typeof window.ValoApp?.riotCall === "function", slots: new Set(), n: 0, wait: {}, ids: {}, det: {}, stat: null, blockedAt: 0 };
 class RiotErr extends Error { constructor(why, status = 0) { super(why); this.why = why; this.status = status; } }
 const direct = (slot = AC.cur) => RT.can && RT.slots.has(slot);
 const riotWhy = (e) => ({ expired: "로그인이 풀렸어요", nologin: "이 폰에서 로그인하지 않았어요", network: "인터넷 연결 문제", timeout: "라이엇이 답하지 않아요", busy: "로그인 창이 열려 있어요" }[e?.why] || `라이엇 응답 ${e?.status || e?.why || e?.message || "없음"}`);
@@ -1217,14 +1237,16 @@ async function riotGame(slot, { mid, me }) {
   const m = r.json, ps = (m.Players || []).filter((p) => p.Subject && !p.IsCoach), hid = (p) => !!p.PlayerIdentity?.Incognito && p.Subject !== me;
   rememberHidden(mid, ps.filter(hid).map((p) => p.Subject));
   // 이름을 숨긴 사람은 이름을 아예 물어보지 않아요
-  const [names, ranks] = await Promise.all([riotNames(slot, ps.filter((p) => !hid(p)).map((p) => p.Subject)), many(ps, 5, (p) => riotRank(slot, p.Subject, st).catch(() => ({ failed: true })))]);
+  const custom = m.ProvisioningFlow === "CustomGame";
+  const [mine, names, ranks] = await Promise.all([custom ? null : myParty(slot, me).catch(() => null), riotNames(slot, ps.filter((p) => !hid(p)).map((p) => p.Subject)), many(ps, 5, (p) => riotRank(slot, p.Subject, st).catch(() => ({ failed: true })))]);
   const myTeam = (m.Players || []).find((p) => p.Subject === me)?.TeamID, two = ps.every((p) => p.TeamID === "Blue" || p.TeamID === "Red");
   const players = ps.map((p, i) => {
     const ag = st.agents[(p.CharacterID || "").toLowerCase()] || {}, nm = (!hid(p) && names[p.Subject]) || {};
-    return { name: nm.name || "", tag: nm.tag || "", hidden: hid(p), me: p.Subject === me, team: !two ? "all" : p.TeamID === myTeam ? "ally" : "enemy", agent: ag.name, agent_icon: ag.icon, rank: ranks[i] };
+    return { sub: hid(p) ? null : p.Subject, name: nm.name || "", tag: nm.tag || "", hidden: hid(p), me: p.Subject === me, team: !two ? "all" : p.TeamID === myTeam ? "ally" : "enemy", agent: ag.name, agent_icon: ag.icon, rank: ranks[i] };
   }).sort((a, b) => (a.team === "enemy") - (b.team === "enemy") || (b.rank?.tier || 0) - (a.rank?.tier || 0));
   const q = m.MatchmakingData?.QueueID || "", map = st.maps[(m.MapID || "").toLowerCase()] || {};
-  return { state: "game", final: true, mid, account: slot, updated_at: new Date().toISOString(), queue: m.ProvisioningFlow === "CustomGame" ? "사용자 설정" : q ? QUEUE_KO[q] || q : "", map: map.name || "", players };
+  const g = { state: "game", final: true, mid, mine, parties: two && !custom, account: slot, updated_at: new Date().toISOString(), queue: custom ? "사용자 설정" : q ? QUEUE_KO[q] || q : "", map: map.name || "", players };
+  findParties(g); return g;
 }
 // 고른 계정부터 보고, 게임 중이 아니면 이 폰에 로그인해 둔 다른 계정도 봐요. show 로 중간 화면을 보여줘요
 async function directLive(slot, show) {
@@ -1250,10 +1272,37 @@ async function directLive(slot, show) {
   }
   return { state: "none", final: true, updated_at: new Date().toISOString(), checked };
 }
+// 라이엇은 내 파티만 알려줘요. 다른 사람들은 지난 경기에서 같은 파티였는지를 보고 추정해요 (앱 2.2부터 경기 정보에 파티가 들어 있어요)
+function keepParty(mid, d) {
+  if (!d?.matchInfo?.queueID) return; // 사용자 설정 게임은 모두 한 파티라서 빼요
+  const by = Object.fromEntries((d.players || []).filter((p) => p.partyId).map((p) => [p.subject, p.partyId]));
+  if (Object.keys(by).length) RT.party[mid] = { start: d.matchInfo.gameStartMillis || 0, by };
+}
+async function myParty(slot, me) {
+  const one = (await riot(slot, "glz", "/parties/v1/players/{me}", { retry: false })).json?.CurrentPartyID; if (!one) return null;
+  const subs = ((await riot(slot, "glz", `/parties/v1/parties/${one}`, { retry: false })).json?.Members || []).map((m) => m.Subject);
+  return subs.includes(me) ? subs : null;
+}
+// 둘이 가장 최근에 같이 한 경기에서 같은 파티였으면 지금도 파티라고 봐요. 이름을 숨긴 사람은 sub 가 없어서 빠져요. party: "me" 는 확인된 내 파티, 숫자는 추정
+function findParties(g) {
+  if (g?.state !== "game" || !g.parties) return;
+  const ps = g.players.filter((p) => p.sub), past = Object.values(RT.party).sort((a, b) => b.start - a.start), group = ps.map((_, i) => i);
+  ps.forEach((a, i) => ps.slice(i + 1).forEach((b, k) => {
+    if (a.team !== b.team) return;
+    const inA = g.mine?.includes(a.sub), inB = g.mine?.includes(b.sub), m = past.find((x) => x.by[a.sub] && x.by[b.sub]);
+    if (inA || inB ? inA && inB : m && m.by[a.sub] === m.by[b.sub]) { const from = group[i + 1 + k], to = group[i]; group.forEach((x, n) => { if (x === from) group[n] = to; }); }
+  }));
+  let no = 0; const label = {};
+  ps.forEach((p, i) => {
+    const mates = ps.filter((_, n) => group[n] === group[i]);
+    if (mates.length > 1 && !label[group[i]]) label[group[i]] = g.mine && mates.some((x) => x.me) ? "me" : ++no;
+    p.party = label[group[i]] || null;
+  });
+}
 function riotDetail(slot, mid) {
   if (!RT.det[mid]) {
     const keys = Object.keys(RT.det); if (keys.length > 150) delete RT.det[keys[0]];
-    RT.det[mid] = riot(slot, "pd", `/match-details/v1/matches/${mid}`).then((r) => { if (r.status !== 200) throw new RiotErr("", r.status); return r.json; });
+    RT.det[mid] = riot(slot, "pd", `/match-details/v1/matches/${mid}`).then((r) => { if (r.status !== 200) throw new RiotErr("", r.status); keepParty(mid, r.json); return r.json; });
     RT.det[mid].catch(() => { delete RT.det[mid]; });
   }
   return RT.det[mid];
@@ -1310,6 +1359,7 @@ async function directPre(slot, players) {
     if (!direct(slot) || Date.now() - RT.blockedAt < 120000 || MT.busy[key]) return;
     const d = await directMatches(slot, id, 5).catch(() => null);
     if (d && !(MT.data[key]?.direct && !MT.data[key].pre)) MT.data[key] = d;
+    if (d && LV.data?.players === players) { findParties(LV.data); renderLive(); }
   });
 }
 // 앱을 열어 둔 동안 20초마다 게임이 시작됐는지 보고, 시작됐으면 미리 가져와 둬요. 그래서 버튼을 누르면 바로 떠요
@@ -1401,13 +1451,15 @@ async function requestLive() {
   if (AC.cur !== slot && $("#liveBox")) return requestLive(); // 다른 계정으로 바꾸고 다시 연 창이에요
   renderLive();
 }
+const partyHelp = () => Object.keys(RT.det).length && !Object.keys(RT.party).length ? "다른 사람들의 파티 표시는 앱을 2.2로 업데이트하면 나와요." : "‘파티 추정’은 최근 경기에서 같은 파티였던 사람들이에요. 틀릴 수 있고, 전적을 찾는 동안 하나씩 나타나요.";
 function liveRow(p) {
   const r = p.rank;
   const tier = r?.failed ? `<div class="tierchip" style="color:var(--muted)">티어를 못 가져왔어요</div>`
     : r ? `<div class="tierchip" style="color:${esc(r.color || "#ccc")}"><small>현재 티어</small> ${img(r.icon, "rk", r.name)} ${esc(r.name)}${r.old ? ` <small>(지난 액트)</small>` : r.rr != null ? ` <small>${esc(r.rr)} RR</small>` : ""}</div>`
     : `<div class="tierchip" style="color:var(--muted)">랭크 없음</div>`;
   const name = p.name ? `<b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>` : `<b>${esc(p.agent || "플레이어")}</b> <small>${p.me ? "나" : p.hidden ? "이름 숨김" : "이름 없음"}</small>`;
-  return `<div class="pl ${p.me ? "me" : ""} ${p.team === "enemy" ? "red" : "blue"}" ${p.me || !p.name ? "" : `data-player="${esc(p.name + "#" + p.tag)}"`}>${img(p.agent_icon, "ag", p.agent)}<div class="nm">${name}${tier}</div><div class="kda">${esc(p.agent || "")}</div></div>`;
+  const party = p.party ? `<span class="party p${p.party === "me" ? "me" : (p.party - 1) % 4}">${p.party === "me" ? "내 파티" : `파티${p.party} 추정`}</span>` : "";
+  return `<div class="pl ${p.me ? "me" : ""} ${p.team === "enemy" ? "red" : "blue"}" ${p.me || !p.name ? "" : `data-player="${esc(p.name + "#" + p.tag)}"`}>${img(p.agent_icon, "ag", p.agent)}<div class="nm">${name}${tier}</div><div class="kda">${party}${esc(p.agent || "")}</div></div>`;
 }
 function renderLive() {
   liveBtn();
@@ -1418,7 +1470,8 @@ function renderLive() {
   else if (d?.state === "game") {
     title = `🎮 ${esc([d.map, d.queue].filter(Boolean).join(" · ") || "지금 게임")}`; sub = `${d.account && AC.slots?.length > 1 ? `👤 ${esc(accName(d.account))} · ` : ""}${esc(ago(d.updated_at))} 확인`;
     const part = (t, label) => { const ps = d.players.filter((p) => p.team === t); return ps.length ? `<div class="sub">${label}</div>${ps.map(liveRow).join("")}` : ""; };
-    body = part("ally", "🔵 우리 팀") + part("enemy", "🔴 상대 팀") + part("all", "참가자") + `<p class="help">💡 이름을 누르면 그 사람 전적을 볼 수 있어요. 게임에서 이름을 숨긴 사람은 요원 이름으로만 보여요.</p>`;
+    body = part("ally", "🔵 우리 팀") + part("enemy", "🔴 상대 팀") + part("all", "참가자") + `<p class="help">💡 이름을 누르면 그 사람 전적을 볼 수 있어요. 게임에서 이름을 숨긴 사람은 요원 이름으로만 보여요.</p>`
+      + (d.parties ? `<p class="help">👥 ${partyHelp()}</p>` : "");
   } else if (d?.state === "select") body = note("⏳ 요원 선택 중이에요.<br>게임이 시작되면 양 팀 티어가 여기에 바로 나와요.");
   else if (LV.busy) body = note(`⏳ 지금 게임을 찾는 중이에요… (${LV.fast ? "몇 초" : "1분쯤"})`);
   else if (d?.state === "none") body = note("지금 하고 있는 게임을 찾지 못했어요.<br>요원 선택 화면이나 게임 중에 눌러 주세요.")
@@ -1813,6 +1866,25 @@ const pageLoadedAt = Date.now();
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && Date.now() - pageLoadedAt > 20 * 60000 && !AC.busy && $("#modal").classList.contains("hidden")) location.reload();
 });
+// 상점은 매시간 1분쯤 저절로 확인돼요. 앱을 켜 두면 새 결과가 올라왔는지 1분마다 보고 화면을 바꿔요
+let storePolling = false;
+async function pollStore() {
+  const s = state.store, slot = AC.cur;
+  if (storePolling || document.hidden || !s?.updated_at || AC.busy || $("#checkNow").disabled) return;
+  if (new Date(s.updated_at) >= Math.floor(Date.now() / 36e5) * 36e5) return; // 이번 시간 것을 이미 보고 있어요
+  storePolling = true;
+  try {
+    const n = (await readData(accPath("store.json"))).json;
+    if (n?.updated_at && AC.cur === slot && state.store === s && (n.updated_at !== s.updated_at || !!n.auth_error !== !!s.auth_error)
+      && !document.querySelector(".charging, .flipping")) {
+      state.store = n; renderStore();
+      if (periodOf(n.daily_ends) !== periodOf(s.daily_ends)) toast("🛒 새 상점이 열렸어요!", 4000);
+    }
+  } catch (e) { console.warn(e); }
+  storePolling = false;
+}
+setInterval(pollStore, 60000);
+document.addEventListener("visibilitychange", pollStore);
 setInterval(() => { timer($("#dailyTimer"), state.store?.daily_ends); timer($("#nightTimer"), state.store?.night_ends); }, 30000);
 init();
 if (IN_APP) { window.ValoApp.ready(); if (RT.can) window.ValoApp.riotStatus(); }
