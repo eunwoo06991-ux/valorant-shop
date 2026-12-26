@@ -1,7 +1,7 @@
 {
  "riot_id": "",
- "req": "2wczbisd",
- "updated_at": "2026-12-25T00:36:01.278850+00:00",
+ "req": "mw2fsmnj",
+ "updated_at": "2026-12-26T05:38:34.959622+00:00",
  "puuid": "b1ac6968-1e00-5ad3-9679-f4451934b244",
  "display": "안경입니다#0205",
  "rank": {
@@ -40,7 +40,13 @@
      "d": 3,
      "a": 3,
      "acs": 311,
-     "rank": null,
+     "rank": {
+      "tier": 5,
+      "name": "아이언 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/5/smallicon.png",
+      "color": "#868986",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -68,7 +74,13 @@
      "d": 11,
      "a": 0,
      "acs": 87,
-     "rank": null,
+     "rank": {
+      "tier": 7,
+      "name": "브론즈 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/7/smallicon.png",
+      "color": "#a5855d",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -82,7 +94,13 @@
      "d": 8,
      "a": 0,
      "acs": 78,
-     "rank": null,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": false
     }
    ]
@@ -129,7 +147,13 @@
      "d": 14,
      "a": 4,
      "acs": 154,
-     "rank": null,
+     "rank": {
+      "tier": 5,
+      "name": "아이언 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/5/smallicon.png",
+      "color": "#868986",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -204,7 +228,13 @@
      "d": 9,
      "a": 2,
      "acs": 20,
-     "rank": null,
+     "rank": {
+      "tier": 5,
+      "name": "아이언 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/5/smallicon.png",
+      "color": "#868986",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -232,13 +262,7 @@
      "d": 10,
      "a": 4,
      "acs": 252,
-     "rank": {
-      "tier": 19,
-      "name": "다이아몬드 2",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
-      "color": "#b489c4",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -252,13 +276,7 @@
      "d": 7,
      "a": 6,
      "acs": 249,
-     "rank": {
-      "tier": 5,
-      "name": "아이언 3",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/5/smallicon.png",
-      "color": "#868986",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -326,7 +344,13 @@
      "d": 8,
      "a": 1,
      "acs": 144,
-     "rank": null,
+     "rank": {
+      "tier": 13,
+      "name": "골드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/13/smallicon.png",
+      "color": "#eccf56",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -394,13 +418,7 @@
      "d": 9,
      "a": 1,
      "acs": 88,
-     "rank": {
-      "tier": 12,
-      "name": "골드 1",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/12/smallicon.png",
-      "color": "#eccf56",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -442,13 +460,7 @@
      "d": 9,
      "a": 2,
      "acs": 47,
-     "rank": {
-      "tier": 5,
-      "name": "아이언 3",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/5/smallicon.png",
-      "color": "#868986",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     }
    ]
@@ -481,7 +493,13 @@
      "d": 9,
      "a": 2,
      "acs": 192,
-     "rank": null,
+     "rank": {
+      "tier": 5,
+      "name": "아이언 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/5/smallicon.png",
+      "color": "#868986",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -509,13 +527,7 @@
      "d": 7,
      "a": 3,
      "acs": 281,
-     "rank": {
-      "tier": 13,
-      "name": "골드 2",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/13/smallicon.png",
-      "color": "#eccf56",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -529,7 +541,13 @@
      "d": 7,
      "a": 3,
      "acs": 244,
-     "rank": null,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -543,13 +561,7 @@
      "d": 4,
      "a": 1,
      "acs": 241,
-     "rank": {
-      "tier": 13,
-      "name": "골드 2",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/13/smallicon.png",
-      "color": "#eccf56",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -603,7 +615,13 @@
      "d": 9,
      "a": 2,
      "acs": 186,
-     "rank": null,
+     "rank": {
+      "tier": 5,
+      "name": "아이언 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/5/smallicon.png",
+      "color": "#868986",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -631,7 +649,13 @@
      "d": 10,
      "a": 1,
      "acs": 160,
-     "rank": null,
+     "rank": {
+      "tier": 9,
+      "name": "실버 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
+      "color": "#bbc2c2",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -685,13 +709,7 @@
      "d": 9,
      "a": 2,
      "acs": 137,
-     "rank": {
-      "tier": 6,
-      "name": "브론즈 1",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/6/smallicon.png",
-      "color": "#a5855d",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -806,7 +824,13 @@
      "d": 20,
      "a": 13,
      "acs": 235,
-     "rank": null,
+     "rank": {
+      "tier": 5,
+      "name": "아이언 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/5/smallicon.png",
+      "color": "#868986",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -820,13 +844,7 @@
      "d": 15,
      "a": 1,
      "acs": 211,
-     "rank": {
-      "tier": 13,
-      "name": "골드 2",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/13/smallicon.png",
-      "color": "#eccf56",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -854,13 +872,7 @@
      "d": 16,
      "a": 5,
      "acs": 373,
-     "rank": {
-      "tier": 13,
-      "name": "골드 2",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/13/smallicon.png",
-      "color": "#eccf56",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -908,7 +920,13 @@
      "d": 20,
      "a": 7,
      "acs": 164,
-     "rank": null,
+     "rank": {
+      "tier": 15,
+      "name": "플래티넘 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/smallicon.png",
+      "color": "#59a9b6",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -969,7 +987,13 @@
      "d": 18,
      "a": 7,
      "acs": 11920,
-     "rank": null,
+     "rank": {
+      "tier": 15,
+      "name": "플래티넘 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/smallicon.png",
+      "color": "#59a9b6",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -983,13 +1007,7 @@
      "d": 19,
      "a": 3,
      "acs": 9176,
-     "rank": {
-      "tier": 13,
-      "name": "골드 2",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/13/smallicon.png",
-      "color": "#eccf56",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -1867,13 +1885,7 @@
      "d": 19,
      "a": 6,
      "acs": 12242,
-     "rank": {
-      "tier": 21,
-      "name": "초월자 1",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/21/smallicon.png",
-      "color": "#6ae2af",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -1887,7 +1899,13 @@
      "d": 21,
      "a": 5,
      "acs": 9494,
-     "rank": null,
+     "rank": {
+      "tier": 24,
+      "name": "불멸 1",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/smallicon.png",
+      "color": "#bb3d65",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -1901,13 +1919,7 @@
      "d": 28,
      "a": 6,
      "acs": 8384,
-     "rank": {
-      "tier": 20,
-      "name": "다이아몬드 3",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/20/smallicon.png",
-      "color": "#b489c4",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -1921,13 +1933,7 @@
      "d": 27,
      "a": 5,
      "acs": 8039,
-     "rank": {
-      "tier": 15,
-      "name": "플래티넘 1",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/smallicon.png",
-      "color": "#59a9b6",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -1975,7 +1981,13 @@
      "d": 26,
      "a": 8,
      "acs": 6330,
-     "rank": null,
+     "rank": {
+      "tier": 17,
+      "name": "플래티넘 3",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/17/smallicon.png",
+      "color": "#59a9b6",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -1989,7 +2001,13 @@
      "d": 13,
      "a": 3,
      "acs": 5937,
-     "rank": null,
+     "rank": {
+      "tier": 19,
+      "name": "다이아몬드 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/19/smallicon.png",
+      "color": "#b489c4",
+      "src": "history"
+     },
      "me": false
     },
     {
@@ -2003,13 +2021,7 @@
      "d": 25,
      "a": 5,
      "acs": 3236,
-     "rank": {
-      "tier": 16,
-      "name": "플래티넘 2",
-      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/16/smallicon.png",
-      "color": "#59a9b6",
-      "src": "history"
-     },
+     "rank": null,
      "me": false
     },
     {
@@ -2037,7 +2049,13 @@
      "d": 14,
      "a": 4,
      "acs": 1641,
-     "rank": null,
+     "rank": {
+      "tier": 4,
+      "name": "아이언 2",
+      "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/4/smallicon.png",
+      "color": "#868986",
+      "src": "history"
+     },
      "me": false
     }
    ]
