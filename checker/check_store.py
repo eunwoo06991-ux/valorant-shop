@@ -1,11 +1,12 @@
 """발로란트 일일 상점 확인 + 디스코드 알림.
 
-GitHub Actions 에서 매일 실행됩니다. 필요한 환경 변수(= GitHub Secrets):
+GitHub Actions 에서 매시간 실행됩니다. 필요한 환경 변수(= GitHub Secrets):
   RIOT_COOKIES         라이엇 로그인 쿠키 (Cookie-Editor JSON 내보내기 또는 "ssid=...; clid=..." 형식)
   RIOT_COOKIES_2 ~ _5  (선택) 더 등록한 계정의 쿠키
   DISCORD_WEBHOOK_URL  디스코드 웹훅 주소
   ACCOUNT              (선택) 이 번호의 계정만 확인. 비우면 등록된 계정 모두
   REQ                  (선택) 웹앱이 결과를 알아보려고 넣는 요청 번호
+  HOURLY               (선택) 매시간 확인이면 1. 실패해도 GitHub 실패 메일이 매시간 오지 않게 해요
 결과: 계정 1 은 docs/data/, 계정 2~5 는 docs/data/accounts/<번호>/ 의 store.json, owned.json
       docs/data/accounts.json 에는 등록된 계정 번호만 적어요 (이름과 쿠키는 저장하지 않아요)
 """
@@ -328,7 +329,7 @@ def check(slot: int, many: bool) -> str:
     # 1) 로그인
     logged = login(session, slot)
     if not logged:
-        today = datetime.now(KST).date().isoformat()
+        today = (datetime.now(KST) - timedelta(hours=9)).date().isoformat()  # 하루는 오전 9시에 시작해요
         if prev.get("auth_error_notified") != today or not prev.get("auth_error"):
             if prev.get("auth_error_notified") != today:
                 name = "RIOT_COOKIES" if slot == 1 else f"RIOT_COOKIES_{slot}"
@@ -445,16 +446,18 @@ def check(slot: int, many: bool) -> str:
         it["wished"] = is_wished(it, wishlist)
     hits = [it for it in daily + night if it["wished"]]
 
-    today = datetime.now(KST).date().isoformat()
-    hit_key = sorted(it["level"] for it in hits)
+    # 매시간 확인하므로 달력 날짜 대신 상점이 열린 날짜로 봐요. 자정이 지나도 같은 상점은 다시 알리지 않아요
+    today = store_day(daily_ends) if daily else (datetime.now(KST) - timedelta(hours=9)).date().isoformat()
+    hit_key = {it["level"] for it in hits}
     notified = {} if changed else prev.get("notified", {})
-    already = notified.get("date") == today and notified.get("items") == hit_key
+    told = set(notified.get("items") or []) if notified.get("date") == today else set()
+    already = hit_key <= told  # 새로 뜬 찜이 있을 때만 알려요
     summary_date = None if changed else prev.get("daily_summary_date")
 
     if hits and not already:
         discord({"content": f"🎯 {who}**찜한 스킨이 상점에 떴어요!**",
                  "embeds": [embed(it, night=bool(it.get("discount"))) for it in hits][:10]})
-        notified = {"date": today, "items": hit_key}
+        notified = {"date": today, "items": sorted(told | hit_key)}
     elif settings.get("notify_daily") and summary_date != today:
         discord({"content": f"🛒 {who}오늘의 발로란트 상점 ({today})",
                  "embeds": [embed(it, color=0x2B2D31) for it in daily]})
@@ -508,7 +511,7 @@ def main():
         "slots": [n for n in slots if n not in same], "same": sorted(same),
         "results": {str(n): r for n, r in results.items()}}, indent=1), "utf-8")
     print("결과:", results)
-    if any(r in ("expired", "error") for r in results.values()):
+    if any(r in ("expired", "error") for r in results.values()) and not os.environ.get("HOURLY"):
         sys.exit(1)
 
 
