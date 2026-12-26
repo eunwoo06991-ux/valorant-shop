@@ -1,49 +1,49 @@
 {
  "account": "c1e88587a467c501",
- "updated_at": "2026-12-25T10:51:27.015502+00:00",
+ "updated_at": "2026-12-26T00:46:52.710237+00:00",
  "daily": [
   {
-   "level": "65d832e3-4b34-b4b9-fde0-9d897d5fe51b",
-   "skin": "e7ba6cec-495f-e08e-f8eb-6e90228bdf9e",
-   "name": "결속된 세계 오퍼레이터",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/65d832e3-4b34-b4b9-fde0-9d897d5fe51b/displayicon.png",
-   "tier": "Premium",
-   "tier_color": "#d1548d",
-   "price": 1775,
-   "wished": false
-  },
-  {
-   "level": "dbdc4d0a-4472-49bf-e560-c49c860e7e73",
-   "skin": "38844557-4c0f-7a43-f758-f5a9e09f40c3",
-   "name": "파열 고스트",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/dbdc4d0a-4472-49bf-e560-c49c860e7e73/displayicon.png",
-   "tier": "Select",
-   "tier_color": "#5a9fe2",
-   "price": 875,
-   "wished": false
-  },
-  {
-   "level": "a5796d39-4071-3f56-0b06-0a89abdd130b",
-   "skin": "1a097db1-4778-7049-b62e-6fa071ad7193",
-   "name": "미스트블룸 아웃로",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/a5796d39-4071-3f56-0b06-0a89abdd130b/displayicon.png",
+   "level": "49a65cb3-4bcb-13c1-10b1-d1a4957edeea",
+   "skin": "34560475-4eaa-d2be-b37f-908463413482",
+   "name": "프리모디움 팬텀",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/49a65cb3-4bcb-13c1-10b1-d1a4957edeea/displayicon.png",
    "tier": "Exclusive",
    "tier_color": "#f5955b",
    "price": 2175,
    "wished": false
   },
   {
-   "level": "d0fda3cb-454c-e81d-94e4-42942c99f02d",
-   "skin": "845a6945-414c-c916-6041-e4a3ef1108cd",
-   "name": "윈터원더랜드 고스트",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/d0fda3cb-454c-e81d-94e4-42942c99f02d/displayicon.png",
+   "level": "e2c84381-4fa6-29b4-37b9-21bba8ae24bf",
+   "skin": "1cd6f578-483b-37a1-a7ef-9a907fac416a",
+   "name": "벚꽃 스팅어",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/e2c84381-4fa6-29b4-37b9-21bba8ae24bf/displayicon.png",
    "tier": "Deluxe",
    "tier_color": "#009587",
    "price": 1275,
    "wished": false
+  },
+  {
+   "level": "82c1d0c9-42a8-626c-8392-6eaaf0734b7c",
+   "skin": "46e46c47-45e6-cf2d-0fae-32ad3ab7e92c",
+   "name": "Hi-DR0 팬텀",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/82c1d0c9-42a8-626c-8392-6eaaf0734b7c/displayicon.png",
+   "tier": "Deluxe",
+   "tier_color": "#009587",
+   "price": 1275,
+   "wished": false
+  },
+  {
+   "level": "c6c7ffc4-4892-6393-38b3-1b92837a8038",
+   "skin": "0f4b0478-4759-911d-c44b-2a907534789d",
+   "name": "아이온 아레스",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/c6c7ffc4-4892-6393-38b3-1b92837a8038/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1775,
+   "wished": false
   }
  ],
- "daily_ends": "2026-12-26T00:00:00.015502+00:00",
+ "daily_ends": "2026-12-27T00:00:00.710237+00:00",
  "night": [
   {
    "level": "c5dd6298-4928-5d64-5cd0-7fa41ea89d81",
@@ -118,7 +118,7 @@
    "wished": false
   }
  ],
- "night_ends": "2026-12-29T00:00:00.015502+00:00",
+ "night_ends": "2026-12-29T00:00:00.710237+00:00",
  "history": {
   "2026-12-21": [
    "c97cd8a3-44ef-8425-5bf6-11bf72128606",
@@ -149,12 +149,18 @@
    "38844557-4c0f-7a43-f758-f5a9e09f40c3",
    "1a097db1-4778-7049-b62e-6fa071ad7193",
    "845a6945-414c-c916-6041-e4a3ef1108cd"
+  ],
+  "2026-12-26": [
+   "34560475-4eaa-d2be-b37f-908463413482",
+   "1cd6f578-483b-37a1-a7ef-9a907fac416a",
+   "46e46c47-45e6-cf2d-0fae-32ad3ab7e92c",
+   "0f4b0478-4759-911d-c44b-2a907534789d"
   ]
  },
  "wallet": {
   "vp": 403,
   "rp": 130,
-  "kc": 3832
+  "kc": 4489
  },
  "hits": [],
  "notified": {
