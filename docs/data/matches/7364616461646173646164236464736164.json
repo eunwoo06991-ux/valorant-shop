@@ -1,7 +1,7 @@
 {
  "riot_id": "sdadadasdad#ddsad",
  "req": "",
- "updated_at": "2026-12-25T23:48:07.265138+00:00",
+ "updated_at": "2026-12-26T05:38:13.226087+00:00",
  "pre": true,
  "puuid": "181d47e8-48f8-57ca-91b9-3a2e8d969677",
  "display": "sdadadasdad#ddsad",
@@ -10,7 +10,7 @@
   "name": "실버 1",
   "icon": "https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/9/smallicon.png",
   "color": "#bbc2c2",
-  "rr": 10
+  "rr": 0
  },
  "matches": [
   {
@@ -157,8 +157,8 @@
      "me": false
     },
     {
-     "name": "deepblte123",
-     "tag": "7642",
+     "name": "",
+     "tag": "",
      "hidden": false,
      "team": "Blue",
      "agent": "오멘",
@@ -197,8 +197,8 @@
      "me": false
     },
     {
-     "name": "재벌 10세 항한수",
-     "tag": "한수 벙신",
+     "name": "",
+     "tag": "",
      "hidden": false,
      "team": "Blue",
      "agent": "소바",
@@ -627,8 +627,8 @@
      "me": false
     },
     {
-     "name": "할 닉네임 없음",
-     "tag": "할 태그없",
+     "name": "",
+     "tag": "",
      "hidden": false,
      "team": "Red",
      "agent": "브림스톤",
@@ -975,8 +975,8 @@
      "me": true
     },
     {
-     "name": "저팔계",
-     "tag": "4681",
+     "name": "",
+     "tag": "",
      "hidden": false,
      "team": "Blue",
      "agent": "체임버",
@@ -1015,8 +1015,8 @@
      "me": false
     },
     {
-     "name": "YUSUNG",
-     "tag": "777",
+     "name": "",
+     "tag": "",
      "hidden": false,
      "team": "Blue",
      "agent": "클로브",
