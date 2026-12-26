@@ -1,49 +1,49 @@
 {
  "account": "b8ee883a1407d05b",
- "updated_at": "2026-12-25T00:48:28.131215+00:00",
+ "updated_at": "2026-12-26T00:47:39.948663+00:00",
  "daily": [
   {
-   "level": "0ced11da-4b75-2e79-0b5b-b4b0c910033b",
-   "skin": "57bfa350-4f93-e82a-714c-d2a01853b587",
-   "name": "컴뱃 크래프트 불독",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/0ced11da-4b75-2e79-0b5b-b4b0c910033b/displayicon.png",
+   "level": "0215edbb-4d4c-ef7a-3b4f-aba2e0c1014a",
+   "skin": "b3cdf3a4-4547-f73a-f8aa-f390c1d3f42c",
+   "name": "프리즘//리로디드 아웃로",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/0215edbb-4d4c-ef7a-3b4f-aba2e0c1014a/displayicon.png",
    "tier": "Deluxe",
    "tier_color": "#009587",
    "price": 1275,
    "wished": false
   },
   {
-   "level": "991e28d1-49a9-be2b-980a-5e8202df84cb",
-   "skin": "59032dea-4759-1768-74c9-3796a69a0e32",
-   "name": "EX.O 밴달",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/991e28d1-49a9-be2b-980a-5e8202df84cb/displayicon.png",
-   "tier": "Exclusive",
-   "tier_color": "#f5955b",
-   "price": 2375,
-   "wished": false
-  },
-  {
-   "level": "b0c41f3b-4fa8-3768-4436-a29fbef94a68",
-   "skin": "9ad4308f-4ffb-03a8-25c3-7a80b60579de",
-   "name": "레디언트 엔터테인먼트 시스템 고스트",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/b0c41f3b-4fa8-3768-4436-a29fbef94a68/displayicon.png",
+   "level": "e6b64b6e-41cb-a99f-dceb-c0bc95b93d0d",
+   "skin": "fa1c05fd-49fc-ad93-17d8-f0aaf11874cd",
+   "name": "에보리 꿈날개 오딘",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/e6b64b6e-41cb-a99f-dceb-c0bc95b93d0d/displayicon.png",
    "tier": "Ultra",
    "tier_color": "#fad663",
-   "price": 2975,
+   "price": 2475,
    "wished": false
   },
   {
-   "level": "2b555f97-46bb-5949-3531-979f5bc817f0",
-   "skin": "83778c03-45a3-67a2-3c89-6b8598327d58",
-   "name": "아이온 셰리프",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/2b555f97-46bb-5949-3531-979f5bc817f0/displayicon.png",
+   "level": "b39aed48-4bb5-089b-3f60-17aa27e45733",
+   "skin": "780a93e6-46aa-50c7-5e73-b885c5f6a141",
+   "name": "레디언트 크라이시스 001 스펙터",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/b39aed48-4bb5-089b-3f60-17aa27e45733/displayicon.png",
    "tier": "Premium",
    "tier_color": "#d1548d",
    "price": 1775,
    "wished": false
+  },
+  {
+   "level": "b8bc5d1b-44aa-aa83-0246-b1a6bb496177",
+   "skin": "2f9f4637-4377-b55f-97a1-1e8974e29b27",
+   "name": "갤러리아 클래식",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/b8bc5d1b-44aa-aa83-0246-b1a6bb496177/displayicon.png",
+   "tier": "Select",
+   "tier_color": "#5a9fe2",
+   "price": 875,
+   "wished": false
   }
  ],
- "daily_ends": "2026-12-26T00:00:00.131215+00:00",
+ "daily_ends": "2026-12-26T23:59:59.948663+00:00",
  "night": [
   {
    "level": "ef67d6cb-4f7f-28ce-2973-cf90a97ae54d",
@@ -118,13 +118,19 @@
    "wished": false
   }
  ],
- "night_ends": "2026-12-29T00:00:00.131215+00:00",
+ "night_ends": "2026-12-28T23:59:59.948663+00:00",
  "history": {
   "2026-12-25": [
    "57bfa350-4f93-e82a-714c-d2a01853b587",
    "59032dea-4759-1768-74c9-3796a69a0e32",
    "9ad4308f-4ffb-03a8-25c3-7a80b60579de",
    "83778c03-45a3-67a2-3c89-6b8598327d58"
+  ],
+  "2026-12-26": [
+   "b3cdf3a4-4547-f73a-f8aa-f390c1d3f42c",
+   "fa1c05fd-49fc-ad93-17d8-f0aaf11874cd",
+   "780a93e6-46aa-50c7-5e73-b885c5f6a141",
+   "2f9f4637-4377-b55f-97a1-1e8974e29b27"
   ]
  },
  "wallet": {
