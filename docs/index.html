@@ -1136,24 +1136,26 @@ function openMatch(i) {
   const d = MT.data[idKey(MT.cur)], m = d?.matches?.[i];
   if (!m) return;
   const myTeam = (m.players.find((p) => p.me) || {}).team;
-  const teams = [...new Set(m.players.map((p) => p.team))];
+  const teams = [...new Set(m.players.map((p) => p.team))], mine = m.players.find((p) => p.me)?.party, count = (n) => m.players.filter((p) => p.party === n).length;
+  const badge = (p) => p.party ? `<span class="party p${p.party === mine ? "me" : (p.party - 1) % 4}">${p.party === mine ? (idKey(MT.cur).startsWith("me") ? "내 파티" : "같은 파티") : `파티${p.party}`} · ${count(p.party)}인</span>` : "";
   // 이름이 없는 예전 파일이면 요원 이름을 대신 보여주고, 눌러서 전적 보기는 막아요 (새로고침하면 이름이 채워져요)
   const rows = (ps) => ps.map((p) => `<div class="pl ${p.me ? "me" : ""} ${p.team === myTeam ? "blue" : "red"}" ${p.me || !p.name ? "" : `data-player="${esc(p.name + "#" + p.tag)}"`}>${img(p.agent_icon, "ag", p.agent)}
-      <div class="nm">${p.name ? `<b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>` : `<b>${esc(p.agent || "")}</b> <small>${p.me ? "나" : p.hidden ? "이름 숨김" : "이름 없음"}</small>`}${p.rank ? `<div class="tierchip" style="color:${esc(p.rank.color || "#ccc")}"><small>당시 티어</small> ${img(p.rank.icon, "rk", p.rank.name)} ${esc(p.rank.name)}</div>` : ""}</div><div class="kda">${p.k}/${p.d}/${p.a}<br>ACS ${p.acs}</div></div>`).join("");
+      <div class="nm">${p.name ? `<b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>` : `<b>${esc(p.agent || "")}</b> <small>${p.me ? "나" : p.hidden ? "이름 숨김" : "이름 없음"}</small>`}${p.rank ? `<div class="tierchip" style="color:${esc(p.rank.color || "#ccc")}"><small>당시 티어</small> ${img(p.rank.icon, "rk", p.rank.name)} ${esc(p.rank.name)}</div>` : ""}</div><div class="kda">${badge(p)}${p.k}/${p.d}/${p.a}<br>ACS ${p.acs}</div></div>`).join("");
   // 티어는 그 경기 당시 티어예요 (경쟁전은 경기 정보, 다른 모드는 그 사람의 그 전 경쟁전 결과). 모르면 안 보여요.
   let body = teams.length === 2
     ? teams.map((t) => `<div class="sub">${t === myTeam ? "🔵 우리 팀" : "🔴 상대 팀"}</div>${rows(m.players.filter((p) => p.team === t))}`).join("")
     : rows(m.players);
   openSheet(sheetHead(`${esc(m.map)} · ${esc(m.result)} ${esc(m.score)}`, `${esc(m.queue)} · ${m.length_min}분 · ${m.start ? new Date(m.start).toLocaleString("ko-KR") : ""}`)
     + (m.map_img ? `<div class="media" style="aspect-ratio:auto;height:90px">${img(m.map_img)}</div>` : "")
-    + body + `<p class="help">💡 이름 아래 티어는 이 경기 당시 티어예요. 경쟁전 기록이 없어서 모르면 안 보여요. 다른 사람 이름을 누르면 그 사람 전적을 볼 수 있어요.</p>`,
+    + body + `<p class="help">💡 이름 아래 티어는 이 경기 당시 티어예요. 경쟁전 기록이 없어서 모르면 안 보여요. 다른 사람 이름을 누르면 그 사람 전적을 볼 수 있어요.</p>
+      <p class="help">👥 ${m.partied ? "색이 같은 사람끼리 이 경기를 파티로 했어요. 라이엇 경기 기록에 있는 정보라 추정이 아니에요. 표시가 없으면 파티가 확인되지 않은 사람이에요." : m.queue === "사용자 설정" ? "사용자 설정 게임은 파티를 나눠 보여주지 않아요." : "이 기록에는 파티 정보가 없어요. 전적에서 🔄 새로고침을 누르면 나와요."}</p>`,
     m.result === "승" ? "#3ec28f" : m.result === "패" ? "#ff4655" : "#555");
 }
 
 // ── ⚡ 폰에서 라이엇에 바로 물어보기 (새 앱 2.1부터) ──
 // GitHub 컴퓨터가 켜지기를 기다리지 않아서 몇 초면 나와요. 로그인 정보와 토큰은 앱이 갖고 있고 이 페이지는 결과만 받아요.
 // 여기서 가져온 것은 저장소에 올리지 않아요. 안 되면 예전처럼 GitHub 로 가져와요.
-const RT = { party: {}, can: typeof window.ValoApp?.riotCall === "function", slots: new Set(), n: 0, wait: {}, ids: {}, det: {}, stat: null, blockedAt: 0 };
+const RT = { secret: [], party: {}, hist: {}, can: typeof window.ValoApp?.riotCall === "function", slots: new Set(), n: 0, wait: {}, ids: {}, det: {}, stat: null, blockedAt: 0 };
 class RiotErr extends Error { constructor(why, status = 0) { super(why); this.why = why; this.status = status; } }
 const direct = (slot = AC.cur) => RT.can && RT.slots.has(slot);
 const riotWhy = (e) => ({ expired: "로그인이 풀렸어요", nologin: "이 폰에서 로그인하지 않았어요", network: "인터넷 연결 문제", timeout: "라이엇이 답하지 않아요", busy: "로그인 창이 열려 있어요" }[e?.why] || `라이엇 응답 ${e?.status || e?.why || e?.message || "없음"}`);
@@ -1215,7 +1217,7 @@ async function riotRank(slot, sub, st) {
   return t && { ...t, rr: lu.RankedRatingAfterUpdate, old: !!(st.act && lu.SeasonID && lu.SeasonID.toLowerCase() !== st.act) };
 }
 // 게임에서 이름을 숨긴 사람은 나중에 전적에서도 이름을 안 보여줘요 (이 폰에만 기억해요)
-const hiddenIn = (mid) => (JSON.parse(localStorage.getItem("hiddenPlayers") || "{}")[mid]) || [];
+const hiddenIn = (mid) => [...((JSON.parse(localStorage.getItem("hiddenPlayers") || "{}")[mid]) || []), ...RT.secret]; // 지금 게임에서 숨긴 사람은 다른 경기에서도 가려요
 function rememberHidden(mid, subs) {
   const all = JSON.parse(localStorage.getItem("hiddenPlayers") || "{}"); delete all[mid]; all[mid] = subs;
   try { localStorage.setItem("hiddenPlayers", JSON.stringify(Object.fromEntries(Object.entries(all).slice(-100)))); } catch {}
@@ -1235,7 +1237,7 @@ async function riotGame(slot, { mid, me }) {
   if (r.status === 404) return null; // 막 끝난 게임
   if (r.status !== 200) throw new RiotErr("", r.status);
   const m = r.json, ps = (m.Players || []).filter((p) => p.Subject && !p.IsCoach), hid = (p) => !!p.PlayerIdentity?.Incognito && p.Subject !== me;
-  rememberHidden(mid, ps.filter(hid).map((p) => p.Subject));
+  RT.secret = ps.filter(hid).map((p) => p.Subject); rememberHidden(mid, RT.secret);
   // 이름을 숨긴 사람은 이름을 아예 물어보지 않아요
   const custom = m.ProvisioningFlow === "CustomGame";
   const [mine, names, ranks] = await Promise.all([custom ? null : myParty(slot, me).catch(() => null), riotNames(slot, ps.filter((p) => !hid(p)).map((p) => p.Subject)), many(ps, 5, (p) => riotRank(slot, p.Subject, st).catch(() => ({ failed: true })))]);
@@ -1276,7 +1278,7 @@ async function directLive(slot, show) {
 function keepParty(mid, d) {
   if (!d?.matchInfo?.queueID) return; // 사용자 설정 게임은 모두 한 파티라서 빼요
   const by = Object.fromEntries((d.players || []).filter((p) => p.partyId).map((p) => [p.subject, p.partyId]));
-  if (Object.keys(by).length) RT.party[mid] = { start: d.matchInfo.gameStartMillis || 0, by };
+  if (Object.keys(by).length) RT.party[mid] = { id: mid, start: d.matchInfo.gameStartMillis || 0, by };
 }
 async function myParty(slot, me) {
   const one = (await riot(slot, "glz", "/parties/v1/players/{me}", { retry: false })).json?.CurrentPartyID; if (!one) return null;
@@ -1286,18 +1288,35 @@ async function myParty(slot, me) {
 // 둘이 가장 최근에 같이 한 경기에서 같은 파티였으면 지금도 파티라고 봐요. 이름을 숨긴 사람은 sub 가 없어서 빠져요. party: "me" 는 확인된 내 파티, 숫자는 추정
 function findParties(g) {
   if (g?.state !== "game" || !g.parties) return;
-  const ps = g.players.filter((p) => p.sub), past = Object.values(RT.party).sort((a, b) => b.start - a.start), group = ps.map((_, i) => i);
+  const ps = g.players.filter((p) => p.sub), past = Object.values(RT.party).sort((a, b) => b.start - a.start), group = ps.map((_, i) => i), sure = new Set();
   ps.forEach((a, i) => ps.slice(i + 1).forEach((b, k) => {
     if (a.team !== b.team) return;
     const inA = g.mine?.includes(a.sub), inB = g.mine?.includes(b.sub), m = past.find((x) => x.by[a.sub] && x.by[b.sub]);
-    if (inA || inB ? inA && inB : m && m.by[a.sub] === m.by[b.sub]) { const from = group[i + 1 + k], to = group[i]; group.forEach((x, n) => { if (x === from) group[n] = to; }); }
+    if (inA || inB ? inA && inB : m && m.by[a.sub] === m.by[b.sub]) {
+      // 둘 다 바로 전 판이 그 경기이고 방금 끝났으면 거의 확실해요
+      if (m && RT.hist[a.sub]?.[0] === m.id && RT.hist[b.sub]?.[0] === m.id && Date.now() - m.start < 3 * 3600000) sure.add(a.sub).add(b.sub);
+      const from = group[i + 1 + k], to = group[i]; group.forEach((x, n) => { if (x === from) group[n] = to; }); }
   }));
   let no = 0; const label = {};
   ps.forEach((p, i) => {
     const mates = ps.filter((_, n) => group[n] === group[i]);
     if (mates.length > 1 && !label[group[i]]) label[group[i]] = g.mine && mates.some((x) => x.me) ? "me" : ++no;
-    p.party = label[group[i]] || null;
+    p.party = label[group[i]] || null; p.sure = mates.every((x) => sure.has(x.sub));
   });
+}
+// 최근 5경기 안에 같이 한 적이 없는 사람들은, 최근 20경기 목록에서 가장 최근에 겹치는 경기를 찾아 그 경기만 더 확인해요
+async function moreParties(slot, g) {
+  if (!g.parties) return;
+  const ps = g.players.filter((p) => p.sub && RT.hist[p.sub]), need = {};
+  ps.forEach((a, i) => ps.slice(i + 1).forEach((b) => {
+    if (a.team !== b.team || g.mine?.includes(a.sub) || g.mine?.includes(b.sub)) return;
+    const mid = RT.hist[a.sub].find((x) => RT.hist[b.sub].includes(x)); if (mid && !RT.party[mid]) need[mid] = (need[mid] || 0) + 1;
+  }));
+  await many(Object.keys(need).sort((a, b) => need[b] - need[a]).slice(0, 15), 2, async (mid) => {
+    if (!direct(slot) || LV.data !== g || Date.now() - RT.blockedAt < 120000) return;
+    await riotDetail(slot, mid).catch(() => null);
+  });
+  if (LV.data === g) { findParties(g); renderLive(); }
 }
 function riotDetail(slot, mid) {
   if (!RT.det[mid]) {
@@ -1307,6 +1326,13 @@ function riotDetail(slot, mid) {
   }
   return RT.det[mid];
 }
+// 끝난 경기에는 누가 파티였는지 들어 있어요. 두 명 이상인 파티에 번호를 붙여요 (사용자 설정 게임은 모두 한 파티라서 빼요)
+function pastParties(players, queue) {
+  const size = {}, no = {}; let n = 0; const known = !!queue && players.some((p) => p.pid);
+  if (known) for (const p of players) if (p.pid) size[p.pid] = (size[p.pid] || 0) + 1;
+  for (const p of players) { if (known && size[p.pid] > 1) p.party = no[p.pid] = no[p.pid] || ++n; delete p.pid; }
+  return known;
+}
 // check_matches.py 의 summarize 와 같은 모양으로 만들어요
 function sumMatch(d, sub, st, names) {
   const info = d.matchInfo || {}, ps = d.players || [], me = ps.find((p) => p.subject === sub); if (!me) return null;
@@ -1314,12 +1340,12 @@ function sumMatch(d, sub, st, names) {
   const row = (p) => {
     const s = p.stats || {}, ag = st.agents[(p.characterId || "").toLowerCase()] || {}, secret = p.subject !== sub && hide.includes(p.subject), nm = names[p.subject] || {};
     return { name: secret ? "" : p.gameName || nm.name || "", tag: secret ? "" : p.tagLine || nm.tag || "", hidden: secret, team: p.teamId, agent: ag.name, agent_icon: ag.icon,
-      k: s.kills || 0, d: s.deaths || 0, a: s.assists || 0, acs: Math.round((s.score || 0) / Math.max(1, s.roundsPlayed || me.stats?.roundsPlayed || 1)), rank: tierOf(st, p.competitiveTier || 0), me: p.subject === sub, sub: p.subject };
+      pid: secret ? null : p.partyId, k: s.kills || 0, d: s.deaths || 0, a: s.assists || 0, acs: Math.round((s.score || 0) / Math.max(1, s.roundsPlayed || me.stats?.roundsPlayed || 1)), rank: tierOf(st, p.competitiveTier || 0), me: p.subject === sub, sub: p.subject };
   };
-  const players = ps.map(row).sort((a, b) => (a.team !== me.teamId) - (b.team !== me.teamId) || b.acs - a.acs), mine = players.find((p) => p.me), map = st.maps[(info.mapId || "").toLowerCase()] || {}, q = info.queueID || "";
+  const players = ps.map(row).sort((a, b) => (a.team !== me.teamId) - (b.team !== me.teamId) || b.acs - a.acs), partied = pastParties(players, info.queueID), mine = players.find((p) => p.me), map = st.maps[(info.mapId || "").toLowerCase()] || {}, q = info.queueID || "";
   return { id: info.matchId, start: info.gameStartMillis, length_min: Math.round((info.gameLengthMillis || 0) / 60000), queue: QUEUE_KO[q] || q, map: map.name || "알 수 없는 맵", map_img: map.img,
     result: !teams.length ? "-" : my.won ? "승" : others.some((t) => t.won) ? "패" : "무", score: teams.length === 2 ? `${my.roundsWon || 0}:${Math.max(0, ...others.map((t) => t.roundsWon || 0))}` : "",
-    agent: mine.agent, agent_icon: mine.agent_icon, k: mine.k, d: mine.d, a: mine.a, acs: mine.acs, rank: mine.rank, players };
+    agent: mine.agent, agent_icon: mine.agent_icon, k: mine.k, d: mine.d, a: mine.a, acs: mine.acs, rank: mine.rank, partied, players };
 }
 async function findSub(id) {
   const k = id.toLowerCase(); if (RT.ids[k]) return RT.ids[k];
@@ -1329,9 +1355,10 @@ async function findSub(id) {
 // 전적을 바로 가져와요. 누군지 모르면 null (그때는 GitHub 로 찾아요)
 async function directMatches(slot, id, count) {
   const st = await riotStatic(), sub = id ? await findSub(id) : "{me}"; if (!sub) return null;
-  const [hist, rank] = await Promise.all([riot(slot, "pd", `/match-history/v1/history/${sub}?startIndex=0&endIndex=${count}`), riotRank(slot, sub, st).catch(() => null)]);
+  const [hist, rank] = await Promise.all([riot(slot, "pd", `/match-history/v1/history/${sub}?startIndex=0&endIndex=20`), riotRank(slot, sub, st).catch(() => null)]);
   if (hist.status !== 200) throw new RiotErr("", hist.status);
-  const me = id ? sub : hist.me, list = hist.json?.History || [];
+  const me = id ? sub : hist.me, all = hist.json?.History || [], list = all.slice(0, count);
+  RT.hist[me] = all.map((h) => h.MatchID);
   const dets = (await many(list, 4, (h) => riotDetail(slot, h.MatchID).catch(() => null))).filter(Boolean);
   if (list.length && !dets.length) throw new RiotErr("network");
   const ask = new Set([me]); for (const d of dets) { const hide = hiddenIn(d.matchInfo?.matchId); for (const p of d.players || []) if (p.subject && !hide.includes(p.subject)) ask.add(p.subject); }
@@ -1361,6 +1388,7 @@ async function directPre(slot, players) {
     if (d && !(MT.data[key]?.direct && !MT.data[key].pre)) MT.data[key] = d;
     if (d && LV.data?.players === players) { findParties(LV.data); renderLive(); }
   });
+  if (LV.data?.players === players) await moreParties(slot, LV.data);
 }
 // 앱을 열어 둔 동안 20초마다 게임이 시작됐는지 보고, 시작됐으면 미리 가져와 둬요. 그래서 버튼을 누르면 바로 떠요
 async function watchLive() {
@@ -1451,14 +1479,14 @@ async function requestLive() {
   if (AC.cur !== slot && $("#liveBox")) return requestLive(); // 다른 계정으로 바꾸고 다시 연 창이에요
   renderLive();
 }
-const partyHelp = () => Object.keys(RT.det).length && !Object.keys(RT.party).length ? "다른 사람들의 파티 표시는 앱을 2.2로 업데이트하면 나와요." : "‘파티 추정’은 최근 경기에서 같은 파티였던 사람들이에요. 틀릴 수 있고, 전적을 찾는 동안 하나씩 나타나요.";
+const partyHelp = () => Object.keys(RT.det).length && !Object.keys(RT.party).length ? "다른 사람들의 파티 표시는 앱을 2.2로 업데이트하면 나와요." : "‘유력’은 바로 전 판도 같은 파티로 한 사람들, ‘추정’은 최근 20경기 안에서 같은 파티였던 사람들이에요. 틀릴 수 있고, 전적을 찾는 동안 하나씩 나타나요.";
 function liveRow(p) {
   const r = p.rank;
   const tier = r?.failed ? `<div class="tierchip" style="color:var(--muted)">티어를 못 가져왔어요</div>`
     : r ? `<div class="tierchip" style="color:${esc(r.color || "#ccc")}"><small>현재 티어</small> ${img(r.icon, "rk", r.name)} ${esc(r.name)}${r.old ? ` <small>(지난 액트)</small>` : r.rr != null ? ` <small>${esc(r.rr)} RR</small>` : ""}</div>`
     : `<div class="tierchip" style="color:var(--muted)">랭크 없음</div>`;
   const name = p.name ? `<b>${esc(p.name)}</b> <small>#${esc(p.tag)}</small>` : `<b>${esc(p.agent || "플레이어")}</b> <small>${p.me ? "나" : p.hidden ? "이름 숨김" : "이름 없음"}</small>`;
-  const party = p.party ? `<span class="party p${p.party === "me" ? "me" : (p.party - 1) % 4}">${p.party === "me" ? "내 파티" : `파티${p.party} 추정`}</span>` : "";
+  const party = p.party ? `<span class="party p${p.party === "me" ? "me" : (p.party - 1) % 4}">${p.party === "me" ? "내 파티" : `파티${p.party} ${p.sure ? "유력" : "추정"}`}</span>` : "";
   return `<div class="pl ${p.me ? "me" : ""} ${p.team === "enemy" ? "red" : "blue"}" ${p.me || !p.name ? "" : `data-player="${esc(p.name + "#" + p.tag)}"`}>${img(p.agent_icon, "ag", p.agent)}<div class="nm">${name}${tier}</div><div class="kda">${party}${esc(p.agent || "")}</div></div>`;
 }
 function renderLive() {
