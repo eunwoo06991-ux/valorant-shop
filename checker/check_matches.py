@@ -170,6 +170,11 @@ def summarize(detail, puuid, agents, maps, tiers, names=None, rank_at=None, hidd
     m = maps.get((info.get("mapId") or "").lower(), {})
     rounds = max(1, (me.get("stats") or {}).get("roundsPlayed") or 1)
 
+    # 끝난 경기에는 누가 파티였는지 들어 있어요. 두 명 이상인 파티에 번호만 붙여요 (파티 id 는 저장하지 않아요).
+    # 이름을 숨긴 사람은 빼고, 모두 한 파티로 나오는 사용자 설정 게임은 나누지 않아요.
+    party_ids = [p.get("partyId") for p in players if queue and p.get("partyId") and p.get("subject") not in hide]
+    party_no = {pid: i + 1 for i, pid in enumerate(x for x in dict.fromkeys(party_ids) if party_ids.count(x) > 1)}
+
     def row(p):
         st = p.get("stats") or {}
         ag = agents.get((p.get("characterId") or "").lower(), {})
@@ -181,7 +186,8 @@ def summarize(detail, puuid, agents, maps, tiers, names=None, rank_at=None, hidd
                 "agent": ag.get("name"), "agent_icon": ag.get("icon"),
                 "k": st.get("kills", 0), "d": st.get("deaths", 0), "a": st.get("assists", 0),
                 "acs": round((st.get("score") or 0) / max(1, st.get("roundsPlayed") or rounds)),
-                "rank": player_rank(p), "me": p.get("subject") == puuid}
+                "rank": player_rank(p), "me": p.get("subject") == puuid,
+                "party": None if p.get("subject") in hide else party_no.get(p.get("partyId"))}
 
     def player_rank(p):
         # 경쟁전이면 경기 정보에 그때 티어가 들어 있어요. 아니면 그 사람의 경쟁전 기록에서 이 경기 직전 티어를 찾아요.
@@ -204,7 +210,7 @@ def summarize(detail, puuid, agents, maps, tiers, names=None, rank_at=None, hidd
         "map": m.get("name", "알 수 없는 맵"), "map_img": m.get("img"),
         "result": result, "score": f"{my_team.get('roundsWon', 0)}:{enemy_rounds}" if len(teams) == 2 else "",
         **{k: me_row[k] for k in ("agent", "agent_icon", "k", "d", "a", "acs", "rank")},
-        "players": roster,
+        "partied": bool(party_ids), "players": roster,
     }
 
 
