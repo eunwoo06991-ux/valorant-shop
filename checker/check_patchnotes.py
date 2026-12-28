@@ -1,6 +1,7 @@
 """발로란트 공식 패치노트에서 바뀐 점만 짧게 뽑아 둬요. 로그인은 필요 없어요.
 
-- 전체 글이나 그림은 복사하지 않아요. 항목마다 앞의 몇 줄만 짧게 담고, 나머지는 공식 글로 연결해요.
+- 바뀐 점 목록만 담아요. 개발자 설명글과 그림은 복사하지 않고 공식 글로 연결해요.
+- 앱에서는 항목마다 앞의 몇 줄(show)만 보이고, 누르면 나머지가 펼쳐져요.
 - 공식 글에 영상이 있으면 영상 주소만 담아요 (앱에서 유튜브 플레이어로 재생해요).
 - 발로란트 공식 유튜브(한국 채널 먼저, 없으면 영어 채널)에서 제목에 그 패치 번호가 있는 영상도 찾아요. 쇼츠는 빼요.
 - 이미 담아 둔 패치는 다시 읽지 않아요. 가장 최신 패치만 나중에 고쳐질 수 있어서 매번 확인해요.
@@ -20,9 +21,10 @@ OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "patchnotes.jso
 SITE = "https://playvalorant.com"
 LIST = SITE + "/ko-kr/news/tags/patch-notes/"
 KEEP = 12        # 보여줄 패치 수
-MAX_ITEMS = 6    # 항목마다 보여줄 줄 수
+MAX_ITEMS = 6    # 펼치기 전에 보여줄 줄 수
 MAX_BUGS = 3     # 버그 수정은 더 짧게
-MAX_LEN = 90
+MAX_LEN = 90     # 소개글과 영상 제목 길이
+MAX_ITEM_LEN = 400
 KST = timezone(timedelta(hours=9))
 
 
@@ -30,9 +32,9 @@ def clean(s):
     return re.sub(r"\s+", " ", (s or "").replace(">>>", "→")).strip()
 
 
-def short(s):
+def short(s, limit=MAX_LEN):
     s = clean(s)
-    return s if len(s) <= MAX_LEN else s[:MAX_LEN - 1].rstrip() + "…"
+    return s if len(s) <= limit else s[:limit - 1].rstrip() + "…"
 
 
 class Article(HTMLParser):
@@ -132,7 +134,7 @@ def parse(html):
         if not s["name"] or not (items or s["videos"]):
             continue
         n = MAX_BUGS if "버그" in s["name"] else MAX_ITEMS
-        out.append({"name": s["name"], "scope": s["scope"], "items": [short(x) for x in items[:n]], "more": max(0, len(items) - n)}
+        out.append({"name": s["name"], "scope": s["scope"], "show": n, "items": [short(x, MAX_ITEM_LEN) for x in items]}
                    | ({"videos": s["videos"]} if s["videos"] else {}))
     return a, out
 
@@ -231,7 +233,8 @@ def main():
     newest = list(links)[:KEEP]  # 목록은 최신 글부터 나와요 (번호로 고르면 만우절 '20.04 패치' 가 끼어들어요)
     failed = 0
     for v in newest:
-        if v != newest[0] and have.get(v, {}).get("sections"):
+        done = have.get(v, {}).get("sections")
+        if v != newest[0] and done and all("show" in s for s in done):  # show 가 없으면 줄여서 담던 예전 자료라 다시 읽어요
             continue
         try:
             html = get(links[v])
