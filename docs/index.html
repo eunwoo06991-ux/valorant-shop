@@ -226,6 +226,28 @@
   .vodbtns a.big { flex-basis:100%; background:var(--red); border-color:var(--red); font-weight:700; }
   .mapsc { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
   .mapsc span { font-size:12px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:5px 8px; }
+  /* ── 패치노트 ── */
+  .pn { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:10px; overflow:hidden; }
+  .pn summary { list-style:none; cursor:pointer; padding:14px; display:flex; align-items:center; gap:10px; }
+  .pn summary::-webkit-details-marker { display:none; }
+  .pn summary .v { flex:none; font-size:18px; font-weight:800; min-width:56px; }
+  .pn summary .d { flex:1; min-width:0; font-size:13px; line-height:1.45; }
+  .pn summary .d small { display:block; color:var(--muted); font-size:12px; }
+  .pn summary .ar { flex:none; color:var(--muted); transition:transform .15s; }
+  .pn[open] summary .ar { transform:rotate(180deg); }
+  .pn .in { padding:0 14px 14px; border-top:1px solid var(--line); }
+  .pn h3 { font-size:14px; margin:14px 0 4px; display:flex; align-items:center; gap:6px; }
+  .pn h3 span { font-size:11px; font-weight:400; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:1px 6px; }
+  .pn ul { margin:0; padding-left:18px; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+  .pn li.more { list-style:none; color:var(--muted); font-size:12px; }
+  .pn .d em { font-style:normal; color:var(--gold); }
+  .pn .media { width:100%; padding:0; position:relative; margin-top:10px; color:inherit; }
+  .pn .media img { width:100%; height:100%; max-width:none; max-height:none; object-fit:cover; }
+  .pn .media i { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-style:normal; font-size:14px; font-weight:700; white-space:nowrap; background:var(--red); color:#fff; border-radius:24px; padding:10px 18px; }
+  .pn .pnv .cap { font-size:13px; line-height:1.45; margin:6px 2px 0; color:var(--muted); }
+  .pn .none { color:var(--muted); font-size:13px; margin:12px 0 0; line-height:1.6; }
+  .pn .vodbtns { margin-top:14px; }
+  nav button.new div::after { content:""; position:absolute; width:8px; height:8px; border-radius:50%; background:var(--red); }
   table.st { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
   table.st th { color:var(--muted); font-weight:400; text-align:right; padding:5px 3px; border-bottom:1px solid var(--line); }
   table.st td { text-align:right; padding:6px 3px; border-bottom:1px solid var(--line); }
@@ -294,6 +316,13 @@
     <p class="help" id="esUpdated"></p>
   </section>
 
+  <!-- 패치노트 -->
+  <section id="tab-patch" class="hidden">
+    <div class="section-title"><h2>패치노트</h2><span>눌러서 펼치기</span></div>
+    <div id="pnView"></div>
+    <p class="help">바뀐 점만 짧게 보여줘요. 정확한 전체 내용은 공식 패치노트에서 확인해 주세요. 새 패치가 나왔는지는 6시간마다 저절로 확인해요.</p>
+  </section>
+
   <!-- 설정 -->
   <section id="tab-settings" class="hidden">
     <div class="section-title"><h2>설정</h2></div>
@@ -323,6 +352,7 @@
   <button data-tab="owned"><div>🎒</div>보유</button>
   <button data-tab="match"><div>📊</div>전적</button>
   <button data-tab="esports"><div>🏆</div>대회</button>
+  <button data-tab="patch"><div>📰</div>패치</button>
   <button data-tab="settings"><div>⚙️</div>설정</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -841,6 +871,7 @@ function showTab(name) {
   $("#savebar").classList.toggle("hidden", !(state.dirty && name === "wish"));
   if (name === "match" && MT.cur === null) showMatches("");
   if (name === "esports") loadEsports();
+  if (name === "patch") loadPatch(true); else stopPatchVideo();
   window.scrollTo(0, 0);
 }
 
@@ -1826,6 +1857,53 @@ async function pickAccount(slot) {
   renderStore(); renderOwned(); renderWish();
 }
 
+// ── 패치노트 (data/patchnotes.json) ── 안 읽은 새 패치가 있으면 탭에 빨간 점을 보여줘요
+const PN = { data: null, at: 0 };
+async function loadPatch(open) {
+  if (!PN.data || Date.now() - PN.at > 10 * 60000) {
+    const r = await readData("patchnotes.json").catch(() => null);
+    if (r?.json) { PN.data = r.json; PN.at = Date.now(); }
+    renderPatch();
+  }
+  const top = PN.data?.patches?.[0]?.ver, tab = document.querySelector('nav [data-tab="patch"]');
+  try {
+    if (open && top) localStorage.setItem("patchSeen", top);
+    tab.classList.toggle("new", !!top && localStorage.getItem("patchSeen") !== top);
+  } catch {}
+}
+// 영상은 누르기 전엔 사진만 보여주고, 누르면 그 자리에서 재생해요
+function pnVideo(v) {
+  const id = /^[\w-]{11}$/.test(v.yt || "") ? v.yt : "", src = /^https:\/\//.test(v.src || "") ? v.src : "";
+  return id || src ? `<div class="pnv" data-yt="${id}" data-src="${esc(src)}" data-title="${esc(v.title || "")}" data-len="${esc(v.len || "")}">${pnClosed({ yt: id, title: v.title, len: v.len })}</div>` : "";
+}
+const pnClosed = (d) => pnThumb(d.yt) + (d.title ? `<div class="cap">${esc(d.title)}${d.len ? ` · ${esc(d.len)}` : ""}</div>` : "");
+function pnVideos(list) {
+  const big = (list || []).filter((v) => !v.short); // 쇼츠는 안 보여줘요
+  return big.length ? `<h3>🎬 ${big[0].main ? "패치노트 하이라이트" : "공식 영상"}</h3>${big.map(pnVideo).join("")}` : "";
+}
+const pnThumb = (id) => `<button class="media" data-pnplay="1">${id ? `<img loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="">` : ""}<i>▶ 영상 보기</i></button>`;
+function playPatchVideo(box) {
+  stopPatchVideo();
+  const { yt, src } = box.dataset;
+  box.innerHTML = `<div class="media">${yt ? cineFrame({ id: yt }) : `<video src="${esc(src)}" controls autoplay playsinline></video>`}</div>`
+    + (yt ? `<p class="help">영상이 안 나오면 <a href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener" style="color:var(--gold)">유튜브 앱에서 보기</a></p>` : "");
+}
+function stopPatchVideo(root = document) {
+  for (const b of root.querySelectorAll(".pnv")) if (b.querySelector("iframe, video")) b.innerHTML = pnClosed(b.dataset);
+}
+$("#pnView").addEventListener("click", (e) => { const b = e.target.closest("[data-pnplay]"); if (b) playPatchVideo(b.closest(".pnv")); });
+$("#pnView").addEventListener("toggle", (e) => { if (!e.target.open) stopPatchVideo(e.target); }, true); // 접으면 영상도 멈춰요
+function renderPatch() {
+  const list = PN.data?.patches || [];
+  if (!list.length) { $("#pnView").innerHTML = `<div class="empty">아직 패치노트가 없어요.<br>잠시 뒤 다시 열어 주세요.</div>`; return; }
+  const date = (d) => { const [y, m, n] = String(d || "").split("-"); return n ? `${+y}년 ${+m}월 ${+n}일` : ""; };
+  $("#pnView").innerHTML = list.map((p, i) => `<details class="pn" ${i ? "" : "open"}>
+    <summary><span class="v">${esc(p.ver)}</span><span class="d"><small>${date(p.date)}${i ? "" : " · 최신"}${(p.videos || []).some((v) => !v.short) || (p.sections || []).some((s) => (s.videos || []).length) ? " · <em>🎬 영상 있음</em>" : ""}</small>${esc(p.desc || "")}</span><span class="ar">▼</span></summary>
+    <div class="in">${pnVideos(p.videos)}${(p.sections || []).map((s) => `<h3>${esc(s.name)}${s.scope ? `<span>${esc(s.scope)}</span>` : ""}</h3>
+      <ul>${s.items.map((t) => `<li>${esc(t)}</li>`).join("")}${s.more ? `<li class="more">그 밖에 ${+s.more}개 더</li>` : ""}</ul>${(s.videos || []).map(pnVideo).join("")}`).join("") || `<p class="none">자세한 내용은 공식 패치노트에서 볼 수 있어요.</p>`}
+      <div class="vodbtns"><a class="big" href="${/^https:\/\/playvalorant\.com\//.test(p.url) ? esc(p.url) : "https://playvalorant.com/ko-kr/news/tags/patch-notes/"}" target="_blank" rel="noopener">공식 패치노트 전체 보기</a></div></div>
+  </details>`).join("");
+}
 document.querySelector("nav").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
 document.addEventListener("click", (e) => {
   const cv = e.target.closest(".cover[data-reveal]"); if (cv) return reveal(cv);
@@ -1888,6 +1966,7 @@ async function init() {
     state.bySkin = Object.fromEntries(state.catalog.map((c) => [c.skin, c]));
   } catch (e) { toast("스킨 목록을 불러오지 못했어요"); }
   renderWish(); renderOwned();
+  loadPatch(!$("#tab-patch").classList.contains("hidden"));
 }
 // 앱을 오래 켜 둔 채 다시 열면(백그라운드 → 앞으로) 새 화면·새 데이터로 한 번 새로고침해요
 const pageLoadedAt = Date.now();
