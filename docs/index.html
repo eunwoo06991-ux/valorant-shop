@@ -240,6 +240,8 @@
   .pn h3 span { font-size:11px; font-weight:400; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:1px 6px; }
   .pn ul { margin:0; padding-left:18px; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
   .pn li.more { list-style:none; color:var(--muted); font-size:12px; }
+  .pn ul:not(.all) li.x, .pn ul:not(.all) .full, .pn ul.all .cut { display:none; }
+  .pn .morebtn { display:block; width:100%; margin-top:8px; padding:10px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--gold); font-size:13px; }
   .pn .d em { font-style:normal; color:var(--gold); }
   .pn .media { width:100%; padding:0; position:relative; margin-top:10px; color:inherit; }
   .pn .media img { width:100%; height:100%; max-width:none; max-height:none; object-fit:cover; }
@@ -320,7 +322,7 @@
   <section id="tab-patch" class="hidden">
     <div class="section-title"><h2>패치노트</h2><span>눌러서 펼치기</span></div>
     <div id="pnView"></div>
-    <p class="help">바뀐 점만 짧게 보여줘요. 정확한 전체 내용은 공식 패치노트에서 확인해 주세요. 새 패치가 나왔는지는 6시간마다 저절로 확인해요.</p>
+    <p class="help">바뀐 점만 모아서 보여줘요. 정확한 전체 내용은 공식 패치노트에서 확인해 주세요. 새 패치가 나왔는지는 6시간마다 저절로 확인해요.</p>
   </section>
 
   <!-- 설정 -->
@@ -1877,6 +1879,19 @@ function pnVideo(v) {
   return id || src ? `<div class="pnv" data-yt="${id}" data-src="${esc(src)}" data-title="${esc(v.title || "")}" data-len="${esc(v.len || "")}">${pnClosed({ yt: id, title: v.title, len: v.len })}</div>` : "";
 }
 const pnClosed = (d) => pnThumb(d.yt) + (d.title ? `<div class="cap">${esc(d.title)}${d.len ? ` · ${esc(d.len)}` : ""}</div>` : "");
+// 항목마다 앞의 몇 줄만 보이고, 버튼을 누르면 그 자리에서 전부 펼쳐져요
+function pnItems(s) {
+  const n = +s.show || s.items.length, rest = s.items.length - n, LEN = 90;
+  const cut = (t) => t.length > LEN ? `<span class="cut">${esc(t.slice(0, LEN - 1).trimEnd())}…</span><span class="full">${esc(t)}</span>` : esc(t);
+  const label = rest > 0 ? `그 밖에 ${rest}개 더 보기 ▼` : s.items.some((t) => t.length > LEN) ? "줄인 글 펼치기 ▼" : "";
+  return `<ul>${s.items.map((t, i) => `<li class="${i < n ? "" : "x"}">${cut(t)}</li>`).join("")}${s.more ? `<li class="more">그 밖에 ${+s.more}개 더</li>` : ""}</ul>`
+    + (label ? `<button class="morebtn" data-label="${label}">${label}</button>` : "");
+}
+function togglePatchItems(b) {
+  const all = b.previousElementSibling.classList.toggle("all");
+  b.textContent = all ? "접기 ▲" : b.dataset.label;
+  if (!all) b.previousElementSibling.previousElementSibling.scrollIntoView({ block: "center" });
+}
 function pnVideos(list) {
   const big = (list || []).filter((v) => !v.short); // 쇼츠는 안 보여줘요
   return big.length ? `<h3>🎬 ${big[0].main ? "패치노트 하이라이트" : "공식 영상"}</h3>${big.map(pnVideo).join("")}` : "";
@@ -1891,7 +1906,7 @@ function playPatchVideo(box) {
 function stopPatchVideo(root = document) {
   for (const b of root.querySelectorAll(".pnv")) if (b.querySelector("iframe, video")) b.innerHTML = pnClosed(b.dataset);
 }
-$("#pnView").addEventListener("click", (e) => { const b = e.target.closest("[data-pnplay]"); if (b) playPatchVideo(b.closest(".pnv")); });
+$("#pnView").addEventListener("click", (e) => { const b = e.target.closest("[data-pnplay]"); if (b) return playPatchVideo(b.closest(".pnv")); const m = e.target.closest(".morebtn"); if (m) togglePatchItems(m); });
 $("#pnView").addEventListener("toggle", (e) => { if (!e.target.open) stopPatchVideo(e.target); }, true); // 접으면 영상도 멈춰요
 function renderPatch() {
   const list = PN.data?.patches || [];
@@ -1900,7 +1915,7 @@ function renderPatch() {
   $("#pnView").innerHTML = list.map((p, i) => `<details class="pn" ${i ? "" : "open"}>
     <summary><span class="v">${esc(p.ver)}</span><span class="d"><small>${date(p.date)}${i ? "" : " · 최신"}${(p.videos || []).some((v) => !v.short) || (p.sections || []).some((s) => (s.videos || []).length) ? " · <em>🎬 영상 있음</em>" : ""}</small>${esc(p.desc || "")}</span><span class="ar">▼</span></summary>
     <div class="in">${pnVideos(p.videos)}${(p.sections || []).map((s) => `<h3>${esc(s.name)}${s.scope ? `<span>${esc(s.scope)}</span>` : ""}</h3>
-      <ul>${s.items.map((t) => `<li>${esc(t)}</li>`).join("")}${s.more ? `<li class="more">그 밖에 ${+s.more}개 더</li>` : ""}</ul>${(s.videos || []).map(pnVideo).join("")}`).join("") || `<p class="none">자세한 내용은 공식 패치노트에서 볼 수 있어요.</p>`}
+      ${pnItems(s)}${(s.videos || []).map(pnVideo).join("")}`).join("") || `<p class="none">자세한 내용은 공식 패치노트에서 볼 수 있어요.</p>`}
       <div class="vodbtns"><a class="big" href="${/^https:\/\/playvalorant\.com\//.test(p.url) ? esc(p.url) : "https://playvalorant.com/ko-kr/news/tags/patch-notes/"}" target="_blank" rel="noopener">공식 패치노트 전체 보기</a></div></div>
   </details>`).join("");
 }
