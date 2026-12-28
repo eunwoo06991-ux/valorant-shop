@@ -1,49 +1,49 @@
 {
  "account": "c1e88587a467c501",
- "updated_at": "2026-12-27T22:38:11.114709+00:00",
+ "updated_at": "2026-12-28T00:01:01.705101+00:00",
  "daily": [
   {
-   "level": "f3ca2221-4c3a-75bc-8526-a1a0ff38493b",
-   "skin": "81c37ac1-48d4-9747-7fd6-56932358a3fe",
-   "name": "약탈자 버터플라이 나이프",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/f3ca2221-4c3a-75bc-8526-a1a0ff38493b/displayicon.png",
+   "level": "9f09d408-4e55-b9bb-580a-9fa37e3730b5",
+   "skin": "91130713-44e6-8436-d34c-e3badaf241b7",
+   "name": "RGX 11z 프로 카람빗",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/9f09d408-4e55-b9bb-580a-9fa37e3730b5/displayicon.png",
    "tier": "Exclusive",
    "tier_color": "#f5955b",
-   "price": 5350,
+   "price": 4350,
    "wished": false
   },
   {
-   "level": "97855211-4064-4fa5-996c-cc840c587cc8",
-   "skin": "2ef9ee97-4735-e7d9-069f-fb80541468b5",
-   "name": "오라 바이 원탭 밴달",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/97855211-4064-4fa5-996c-cc840c587cc8/displayicon.png",
-   "tier": "Ultra",
-   "tier_color": "#fad663",
-   "price": 2475,
+   "level": "475ff2f2-4a02-1334-c1bf-d5b82fd3af3d",
+   "skin": "fb86d3b7-45f2-6a97-c468-51ab29cb4a04",
+   "name": "레베리 팬텀",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/475ff2f2-4a02-1334-c1bf-d5b82fd3af3d/displayicon.png",
+   "tier": "Select",
+   "tier_color": "#5a9fe2",
+   "price": 875,
    "wished": false
   },
   {
-   "level": "1ef0a872-48cf-2ae2-2bbb-979869970b33",
-   "skin": "320c4baa-41e8-ac8f-91eb-0fbc7bf3c145",
-   "name": "녹터넘 팬텀",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/1ef0a872-48cf-2ae2-2bbb-979869970b33/displayicon.png",
-   "tier": "Exclusive",
-   "tier_color": "#f5955b",
-   "price": 2175,
+   "level": "68564c51-4f7e-67d1-fd0d-4e9d216356e8",
+   "skin": "cb98b0d6-4e26-973c-c10d-a38637d04b65",
+   "name": "럭스 고스트",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/68564c51-4f7e-67d1-fd0d-4e9d216356e8/displayicon.png",
+   "tier": "Select",
+   "tier_color": "#5a9fe2",
+   "price": 875,
    "wished": false
   },
   {
-   "level": "5c273d0e-47fa-bb8c-d914-728de95da30e",
-   "skin": "d722313d-43cb-b38d-7841-75880a3ed2cb",
-   "name": "엘더플레임 오퍼레이터",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/5c273d0e-47fa-bb8c-d914-728de95da30e/displayicon.png",
-   "tier": "Ultra",
-   "tier_color": "#fad663",
-   "price": 2475,
+   "level": "81658642-4f78-cbb4-9e40-b8856a904bc7",
+   "skin": "c612138e-4007-6d0c-64ad-3690c65ee4a7",
+   "name": "포세이큰 클래식",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/81658642-4f78-cbb4-9e40-b8856a904bc7/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1775,
    "wished": false
   }
  ],
- "daily_ends": "2026-12-28T00:00:00.114709+00:00",
+ "daily_ends": "2026-12-29T00:00:00.705101+00:00",
  "night": [
   {
    "level": "c5dd6298-4928-5d64-5cd0-7fa41ea89d81",
@@ -118,7 +118,7 @@
    "wished": false
   }
  ],
- "night_ends": "2026-12-29T00:00:00.114709+00:00",
+ "night_ends": "2026-12-29T00:00:00.705101+00:00",
  "history": {
   "2026-12-21": [
    "c97cd8a3-44ef-8425-5bf6-11bf72128606",
@@ -161,6 +161,12 @@
    "2ef9ee97-4735-e7d9-069f-fb80541468b5",
    "320c4baa-41e8-ac8f-91eb-0fbc7bf3c145",
    "d722313d-43cb-b38d-7841-75880a3ed2cb"
+  ],
+  "2026-12-28": [
+   "91130713-44e6-8436-d34c-e3badaf241b7",
+   "fb86d3b7-45f2-6a97-c468-51ab29cb4a04",
+   "cb98b0d6-4e26-973c-c10d-a38637d04b65",
+   "c612138e-4007-6d0c-64ad-3690c65ee4a7"
   ]
  },
  "wallet": {
