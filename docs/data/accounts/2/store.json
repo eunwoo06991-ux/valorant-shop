@@ -1,6 +1,6 @@
 {
  "account": "b8ee883a1407d05b",
- "updated_at": "2026-12-30T07:04:06.518535+00:00",
+ "updated_at": "2026-12-30T08:11:23.141914+00:00",
  "daily": [
   {
    "level": "b6467a97-4f1d-539e-1ae8-b8a1dfb5fd3c",
@@ -43,7 +43,7 @@
    "wished": false
   }
  ],
- "daily_ends": "2026-12-31T00:00:00.518535+00:00",
+ "daily_ends": "2026-12-31T00:00:00.141914+00:00",
  "night": [],
  "night_ends": null,
  "history": {
@@ -87,7 +87,7 @@
  "wallet": {
   "vp": 0,
   "rp": 210,
-  "kc": 8000
+  "kc": 2632
  },
  "hits": [],
  "notified": {},
