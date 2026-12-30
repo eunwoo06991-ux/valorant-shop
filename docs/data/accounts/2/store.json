@@ -1,49 +1,49 @@
 {
  "account": "b8ee883a1407d05b",
- "updated_at": "2026-12-29T22:37:56.374340+00:00",
+ "updated_at": "2026-12-30T00:00:42.013903+00:00",
  "daily": [
   {
-   "level": "82da0235-41c6-4a04-8296-e9baaa8f12a0",
-   "skin": "f2531d6f-40d8-ad18-4e74-ed812e0a6b1f",
-   "name": "메이지펑크 팬텀",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/82da0235-41c6-4a04-8296-e9baaa8f12a0/displayicon.png",
-   "tier": "Premium",
-   "tier_color": "#d1548d",
-   "price": 1775,
-   "wished": false
-  },
-  {
-   "level": "8b829b66-44ad-c5d3-4e03-f5bc3c6f5d12",
-   "skin": "759bca71-4764-19f8-8890-239eedb78fa3",
-   "name": "도깨비 아레스",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/8b829b66-44ad-c5d3-4e03-f5bc3c6f5d12/displayicon.png",
-   "tier": "Premium",
-   "tier_color": "#d1548d",
-   "price": 1775,
-   "wished": false
-  },
-  {
-   "level": "b6d046a8-44f6-4c5c-2429-f3b63b9a5ae8",
-   "skin": "2b89c4cc-4517-c2db-a08f-c484f0f614d7",
-   "name": "죽음의 풍선껌 팬텀",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/b6d046a8-44f6-4c5c-2429-f3b63b9a5ae8/displayicon.png",
+   "level": "b6467a97-4f1d-539e-1ae8-b8a1dfb5fd3c",
+   "skin": "970e24f7-41df-3ebb-c668-61a180d9d2f2",
+   "name": "녹터넘 불독",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/b6467a97-4f1d-539e-1ae8-b8a1dfb5fd3c/displayicon.png",
    "tier": "Exclusive",
    "tier_color": "#f5955b",
    "price": 2175,
    "wished": false
   },
   {
-   "level": "4491f330-4d30-04f7-d609-4face7e5bd5f",
-   "skin": "279a54f8-4344-cd72-1d5b-15aa0e86a630",
-   "name": "팀 에이스 오퍼레이터",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/4491f330-4d30-04f7-d609-4face7e5bd5f/displayicon.png",
+   "level": "4cc9f079-4622-caf7-0cb6-89bbce28d7a1",
+   "skin": "6c9206df-444d-8c81-789f-02af9b99ad61",
+   "name": "MK 7 리버티 저지",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/4cc9f079-4622-caf7-0cb6-89bbce28d7a1/displayicon.png",
    "tier": "Deluxe",
    "tier_color": "#009587",
    "price": 1275,
    "wished": false
+  },
+  {
+   "level": "96fe45cd-448d-890f-f3f6-86b25516c1a0",
+   "skin": "1b8de6d7-4f37-7170-acd7-e78829f7959a",
+   "name": "시작점",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/96fe45cd-448d-890f-f3f6-86b25516c1a0/displayicon.png",
+   "tier": "Exclusive",
+   "tier_color": "#f5955b",
+   "price": 4350,
+   "wished": false
+  },
+  {
+   "level": "56c5c2cf-4213-6d98-f5d0-79954573930c",
+   "skin": "d6c7ff28-467e-bb3f-3c0c-c5b9445e55ca",
+   "name": "싱귤래러티 밴달",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/56c5c2cf-4213-6d98-f5d0-79954573930c/displayicon.png",
+   "tier": "Exclusive",
+   "tier_color": "#f5955b",
+   "price": 2175,
+   "wished": false
   }
  ],
- "daily_ends": "2026-12-30T00:00:00.374340+00:00",
+ "daily_ends": "2026-12-31T00:00:00.013903+00:00",
  "night": [],
  "night_ends": null,
  "history": {
@@ -76,6 +76,12 @@
    "759bca71-4764-19f8-8890-239eedb78fa3",
    "2b89c4cc-4517-c2db-a08f-c484f0f614d7",
    "279a54f8-4344-cd72-1d5b-15aa0e86a630"
+  ],
+  "2026-12-30": [
+   "970e24f7-41df-3ebb-c668-61a180d9d2f2",
+   "6c9206df-444d-8c81-789f-02af9b99ad61",
+   "1b8de6d7-4f37-7170-acd7-e78829f7959a",
+   "d6c7ff28-467e-bb3f-3c0c-c5b9445e55ca"
   ]
  },
  "wallet": {
