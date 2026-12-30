@@ -1,6 +1,6 @@
 {
  "account": "b8ee883a1407d05b",
- "updated_at": "2026-12-30T14:00:43.772370+00:00",
+ "updated_at": "2026-12-30T15:00:51.256836+00:00",
  "daily": [
   {
    "level": "b6467a97-4f1d-539e-1ae8-b8a1dfb5fd3c",
@@ -43,7 +43,7 @@
    "wished": false
   }
  ],
- "daily_ends": "2026-12-30T23:59:59.772370+00:00",
+ "daily_ends": "2026-12-31T00:00:00.256836+00:00",
  "night": [],
  "night_ends": null,
  "history": {
