@@ -306,15 +306,17 @@
   .er i { flex:none; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#0b131b; font-style:normal; font-size:20px; }
   .er div { flex:1; min-width:0; } .er b { display:block; color:var(--red); font-size:13px; overflow-wrap:anywhere; } .er small { display:block; margin-top:3px; color:var(--muted); font-size:12px; font-weight:400; line-height:1.45; } .er em { font-style:normal; font-size:22px; color:var(--muted); }
   .pins svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-  .pins line { stroke:#fff; stroke-width:1.5; stroke-dasharray:4 4; opacity:.45; vector-effect:non-scaling-stroke; } .pins line.on { stroke:var(--gold); stroke-width:2.5; opacity:1; } .pins line.off { stroke:var(--red); stroke-dasharray:none; opacity:.8; }
   .pin { width:38px; height:38px; margin:-19px 0 0 -19px; } .pin b { min-width:19px; font-size:11px; line-height:19px; top:-8px; right:-9px; }
-  .pin.who { border-color:#3ec28f; background:#26323e; } .pin.who b { background:#3ec28f; color:#0f1923; } .pin.skill { border-radius:11px; } .pin.skill img.a { padding:5px; }
-  #luBar:empty { display:none; } #luBar { display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px; border:1px solid var(--gold); border-radius:12px; background:var(--card); font-size:14px; font-weight:700; }
-  #luBar span { flex:1; min-width:0; } #luBar small { display:block; margin-top:2px; color:var(--muted); font-size:12px; font-weight:400; line-height:1.4; } #luBar .go { flex:none; padding:10px 12px; border:0; border-radius:10px; background:var(--red); color:#fff; font:inherit; font-size:13px; }
   .legend { display:flex; justify-content:center; gap:18px; margin-top:10px; font-size:13px; } .legend span { display:flex; align-items:center; gap:7px; } .legend i { display:flex; align-items:center; justify-content:center; width:28px; height:28px; border:2px solid var(--red); border-radius:8px; background:#0f1923; font-style:normal; } .legend i.who { border-color:#3ec28f; border-radius:50%; } .legend i img { width:100%; height:100%; border-radius:50%; } .legend i img.a { padding:3px; border-radius:0; } .legend .many { width:auto; height:auto; margin:0; border:0; background:none; font-size:15px; }
   .fr { white-space:nowrap; } .fr img { width:20px; height:20px; margin-right:4px; border-radius:50%; vertical-align:-5px; } .fr .many { display:inline; width:auto; border:0; background:none; font-size:14px; }
-  .spotmap { position:relative; aspect-ratio:1; } .spotmap .bg { display:block; width:100%; height:100%; opacity:.85; } .spotmap .pin { pointer-events:none; }
   .legend { align-items:center; justify-content:flex-start; gap:12px; font-size:12px; } .legend .zoom { position:static; display:flex; flex-direction:row; gap:8px; margin-left:auto; } .legend .zoom button { width:42px; height:42px; }
+  .pins line { stroke:var(--red); stroke-width:1.5; opacity:.8; vector-effect:non-scaling-stroke; } .pin { border-radius:11px; } .pin img.a { padding:5px; }
+  #luPlay { position:fixed; inset:0; z-index:30; display:flex; flex-direction:column; background:#05090d; visibility:hidden; pointer-events:none; } #luPlay.on { visibility:visible; pointer-events:auto; }
+  #luPlay .hd { display:flex; align-items:center; gap:12px; padding:calc(10px + env(safe-area-inset-top)) 12px 10px; } #lpTitle { flex:1; min-width:0; font-size:15px; font-weight:700; line-height:1.35; } #lpTitle small { display:block; margin-top:2px; color:var(--muted); font-size:12px; font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #lpTitle small.lm { color:var(--gold); }
+  #luPlay .st { position:relative; flex:1; min-height:0; } #luPlay .bx { position:absolute; inset:0; margin:auto; width:100%; aspect-ratio:16/9; max-width:100%; max-height:100%; overflow:hidden; background:#000; } #luPlay.tall .bx { width:auto; height:100%; aspect-ratio:9/16; }
+  #lpStage, #lpStage iframe { width:100%; height:100%; border:0; display:block; } #lpCover { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#000 center/cover; pointer-events:none; } #lpCover.hidden { display:none; }
+  #lpCover::before { content:""; width:38px; height:38px; border:4px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:lpspin .8s linear infinite; } @keyframes lpspin { to { transform:rotate(360deg); } } #lpMsg { max-width:85%; padding:6px 12px; border-radius:14px; background:rgba(0,0,0,.7); font-size:13px; text-align:center; }
+  #luPlay .ft { display:flex; gap:8px; padding:10px 12px calc(12px + env(safe-area-inset-bottom)); } #luPlay .ft > * { flex:1; padding:13px 4px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); font:inherit; font-size:14px; font-weight:700; text-align:center; text-decoration:none; white-space:nowrap; } #luPlay .ft :disabled { opacity:.35; }
   nav button.new div::after { content:""; position:absolute; width:8px; height:8px; border-radius:50%; background:var(--red); }
   table.st { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
   table.st th { color:var(--muted); font-weight:400; text-align:right; padding:5px 3px; border-bottom:1px solid var(--line); }
@@ -465,6 +467,7 @@
   <button data-tab="settings"><div>⚙️</div>설정</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div id="luPlay"><div class="hd"><button class="ghost" id="lpClose" aria-label="닫기">✕</button><div id="lpTitle"></div></div><div class="st"><div class="bx"><div id="lpStage"></div><div id="lpCover" class="hidden"><span id="lpMsg"></span></div></div></div><div class="ft"><button id="lpPrev">‹ 이전</button><button id="lpAgain">↻ 다시</button><a id="lpLink" target="_blank" rel="noopener">유튜브</a><button id="lpNext">다음 ›</button></div></div>
 <div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
 
 <!-- 쿠키를 GitHub 비밀값으로 잠그는 데 써요: TweetNaCl.js 1.0.3 (퍼블릭 도메인) -->
@@ -1129,6 +1132,7 @@ function closeDetail(fromBack) {
   if (!fromBack && history.state?.detail) history.go(-steps);
 }
 window.addEventListener("popstate", () => {
+  if (LP.open) return stopLuVideo(); // 영상 창만 닫고 목록은 그대로 둬요
   const prev = !$("#modal").classList.contains("hidden") && trail.pop();
   if (!prev) return closeDetail(true);
   if (prev.cal) { openCalendar(prev.cal.day); dv.cal = prev.cal; renderCalendar(); $("#sheet").scrollTop = prev.top; }
@@ -2054,7 +2058,7 @@ const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); }
 
 // ── 🗺️ 라인업 (lineups.json) ── 쇼츠(sh)와 긴 영상의 구간(by)이 있어요. 유튜브 영상의 구간 정보(시작·끝 시간, 구간 제목)만 갖고 있고, 영상은 유튜브 플레이어로 재생해요
 // 구간: [영상번호, 시작초, 끝초, 구간제목, 1공격 2수비 0둘다, 스킬번호, 목표위치, 던지는위치]
-const LU = { data: null, busy: false, err: false, zoom: 1, focus: "", list: [], stars: loadJson("luStars", []), ...loadJson("luPick", { map: 0, side: 1, agent: 0, ab: -1 }) };
+const LU = { data: null, busy: false, err: false, zoom: 1, list: [], stars: loadJson("luStars", []), ...loadJson("luPick", { map: 0, side: 1, agent: 0, ab: -1 }) };
 LU.kind ||= "sh"; LU.lm ||= false; // 쇼츠를 먼저 보여줘요. lm: LineupMaster 채널 것만
 const MEDIA = "https://media.valorant-api.com/";
 const agPic = (i) => LU.data.agents[i].id ? img(`${MEDIA}agents/${LU.data.agents[i].id}/displayicon.png`, "", LU.data.agents[i].name) : `<span class="many">👥</span>`;
@@ -2091,26 +2095,13 @@ function renderLineups() {
     return n ? `<button class="chip ${LU.ab === k ? "on" : ""}" data-lub="${k}">${img(abImg(LU.agent, k))}${esc(b[0])} ${n}</button>` : "";
   }).join("") : "";
   renderLuMap();
+  if (here.length) warmPlayer(D.videos[here[0][0]][0]);
 }
-// 지도 표시: 요원 사진 = 서서 쏘는 자리, 스킬 그림 = 스킬이 닿는 자리. 둘 다 알면 점선으로 이어요
-// 직접 찍은 자리(luSpots)가 있으면 그 자리를 쓰고, 없으면 영상 제목에 나온 구역의 가운데에 둬요
-LU.spots = loadJson("luSpots", {}); LU.focus = "";
-function luPos(r, i) {
-  const mine = LU.spots[luKey(r, LU.map, LU.agent)]?.[i === 6 ? "t" : "f"];
-  if (mine) return { x: mine[0], y: mine[1], id: mine.join(), name: "내가 찍은 자리" };
-  const l = LU.data.maps[LU.map].loc[r[i]]; return l ? { x: l[0], y: l[1], id: String(r[i]), name: l[2] } : null;
-}
-const luHasPin = (r) => !!(luPos(r, 6) || luPos(r, 7));
-// 스킬 그림은 (닿는 자리 + 스킬)마다, 요원 사진은 서는 자리마다 하나씩
+// 지도 표시: 스킬이 닿는 자리에 스킬 그림을 놔요. (닿는 자리 + 스킬)마다 하나씩
 function luGroups(rows) {
-  const pins = {}, links = {};
-  const put = (key, base, r) => { (pins[key] ||= { key, ...base, rows: [], to: new Set() }).rows.push(r); return pins[key]; };
-  for (const r of rows) {
-    const t = luPos(r, 6), f = luPos(r, 7);
-    const T = t && put(`t${t.id}/${r[5]}`, { ...t, ab: r[5] }, r), F = f && put(`f${f.id}`, { ...f, agent: true }, r);
-    if (T && F) { T.to.add(F.key); F.to.add(T.key); links[`${F.key}>${T.key}`] = [F.key, T.key]; }
-  }
-  return { pins: Object.values(pins), links: Object.values(links) };
+  const pins = {}, L = LU.data.maps[LU.map].loc;
+  for (const r of rows) if (r[6] >= 0) { const [x, y, name] = L[r[6]], key = `${r[6]}/${r[5]}`; (pins[key] ||= { key, x, y, name, ab: r[5], rows: [] }).rows.push(r); }
+  return Object.values(pins);
 }
 // 겹치는 표시는 서로 밀어내서 떨어뜨려요 (w: 지금 지도 너비 px)
 function luSpread(pins, w) {
@@ -2129,35 +2120,13 @@ function luSpread(pins, w) {
   }
 }
 function drawLuPins() {
-  const box = $("#luView .lumap"), w = (box.clientWidth || 360) * LU.zoom, G = LU.groups = luGroups(luFiltered());
-  const cur = G.pins.find((p) => p.key === LU.focus); if (!cur) LU.focus = "";
-  // 하나를 고르면 그것과 이어진 것만 보여줘요
-  if (cur) { G.pins = G.pins.filter((p) => p === cur || cur.to.has(p.key)); G.links = G.links.filter((l) => l.includes(cur.key)); }
-  // 표시가 많으면 닿는 자리만 먼저 보여주고, 누르면 쏘는 자리가 나와요
-  LU.crowded = !cur && G.pins.length > 12 && G.links.length > 0;
-  if (LU.crowded) { G.pins = G.pins.filter((p) => !p.agent || p.rows.some((r) => !luPos(r, 6))); G.links = []; }
-  luSpread(G.pins, w);
-  const at = Object.fromEntries(G.pins.map((p) => [p.key, p])), pc = (v) => (v / w * 100).toFixed(2);
-  const line = (x1, y1, x2, y2, c) => `<line x1="${pc(x1)}" y1="${pc(y1)}" x2="${pc(x2)}" y2="${pc(y2)}" class="${c}"/>`;
-  $("#luView .pins").innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${G.links.map(([f, t]) => line(at[f].px, at[f].py, at[t].px, at[t].py, cur ? "on" : "")).join("")}${G.pins.filter((p) => Math.hypot(p.px - p.x * w, p.py - p.y * w) > 12).map((p) => line(p.x * w, p.y * w, p.px, p.py, "off")).join("")}</svg>`
-    + G.pins.map((p) => {
-      const n = cur && p !== cur ? p.rows.filter((r) => cur.rows.includes(r)).length : p.rows.length;
-      const pic = p.agent ? agPic(LU.agent) : p.ab >= 0 ? img(abImg(LU.agent, p.ab), "a") : `<span class="many">🎯</span>`;
-      return `<button class="pin ${p.agent ? "who" : "skill"}" style="left:${pc(p.px)}%;top:${pc(p.py)}%" data-lupin="${esc(p.key)}" aria-label="${p.agent ? "서는 자리" : "닿는 자리"} ${esc(p.name)} ${n}개">${pic}${n > 1 ? `<b>${n}</b>` : ""}</button>`;
-    }).join("");
+  const w = ($("#luView .lumap").clientWidth || 360) * LU.zoom, P = LU.pins = luGroups(luFiltered()), pc = (v) => (v / w * 100).toFixed(2);
+  luSpread(P, w);
+  $("#luView .pins").innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${P.filter((p) => Math.hypot(p.px - p.x * w, p.py - p.y * w) > 12).map((p) => `<line x1="${pc(p.x * w)}" y1="${pc(p.y * w)}" x2="${pc(p.px)}" y2="${pc(p.py)}"/>`).join("")}</svg>`
+    + P.map((p, i) => `<button class="pin" style="left:${pc(p.px)}%;top:${pc(p.py)}%" data-lupin="${i}" aria-label="${luPinTitle(p)} ${p.rows.length}개">${p.ab >= 0 ? img(abImg(LU.agent, p.ab), "a") : `<span class="many">🎯</span>`}${p.rows.length > 1 ? `<b>${p.rows.length}</b>` : ""}</button>`).join("");
   $("#luView [data-luz='1']").disabled = LU.zoom >= LU_MAX; $("#luView [data-luz='-1']").disabled = LU.zoom <= 1;
-  $("#luBar").innerHTML = cur ? `<button class="ghost" id="luClear">✕</button><span>${luPinTitle(cur)}<small>${cur.agent ? "여기서 쏘면 닿는 자리예요" : "여기로 쏘는 자리예요"}. 이어진 표시를 누르면 영상이 나와요.</small></span><button class="go" id="luOpen">${cur.rows.length}개 보기</button>`
-    : LU.crowded ? `<span>👆 스킬 그림을 눌러 보세요<small>그곳으로 쏘는 자리가 요원 사진으로 나와요.</small></span>` : "";
 }
-const luAbName = (k) => k >= 0 ? LU.data.agents[LU.agent].ab[k][0] : "";
-const luPinTitle = (p) => p.agent ? `${esc(p.name)}에서 쏘기` : `${esc(p.name)}${p.ab >= 0 ? ` · ${esc(luAbName(p.ab))}` : ""}`;
-function tapLuPin(key) {
-  const p = LU.groups.pins.find((x) => x.key === key), cur = LU.focus && LU.groups.pins.find((x) => x.key === LU.focus);
-  if (!p) return;
-  if (cur && p !== cur) return openLuList(p.agent ? `${p.name} → ${cur.name}` : `${cur.name} → ${p.name}`, p.rows.filter((r) => cur.rows.includes(r)));
-  if (!cur && p.to.size > (LU.crowded ? 0 : 1)) { LU.focus = key; return drawLuPins(); }
-  openLuList(luPinTitle(p), p.rows);
-}
+const luPinTitle = (p) => `${esc(p.name)}${p.ab >= 0 ? ` · ${esc(LU.data.agents[LU.agent].ab[p.ab][0])}` : ""}`;
 // 확대: (cx, cy)는 지도 창 안에서 손가락이 있는 곳이에요. 그 자리가 움직이지 않게 맞춰요
 const LU_MAX = 5;
 function setLuZoom(z, cx, cy) {
@@ -2180,13 +2149,11 @@ function luTouch(box) {
   box.addEventListener("touchend", end); box.addEventListener("touchcancel", end);
 }
 function renderLuMap() {
-  const M = LU.data.maps[LU.map], rows = luFiltered(), etc = rows.filter((r) => !luHasPin(r)), A = LU.data.agents[LU.agent], pinned = rows.length > etc.length;
+  const M = LU.data.maps[LU.map], rows = luFiltered(), etc = rows.filter((r) => r[6] < 0), A = LU.data.agents[LU.agent], pinned = rows.length > etc.length;
   const box = $("#luView .lumap"), at = box && [box.scrollLeft, box.scrollTop];
   const full = LU.kind === "sh" ? [] : M.full[LU.agent] || [];
   $("#luView").innerHTML = (rows.length ? `<div class="lumapbox ${pinned ? "" : "hidden"}"><div class="lumap"><div style="width:${LU.zoom * 100}%"><img class="bg" src="${MEDIA}maps/${M.id}/displayicon.png" alt="${esc(M.name)} 지도"><div class="pins"></div></div></div></div>
-      <div id="luBar"></div>
-      <div class="legend ${pinned ? "" : "hidden"}"><span><i class="who">${agPic(LU.agent)}</i>서서 쏘는 자리</span><span><i>${A.ab.length ? img(abImg(LU.agent, Math.max(0, LU.ab)), "a") : "🎯"}</i>스킬이 닿는 자리</span><div class="zoom"><button data-luz="1" aria-label="확대">＋</button><button data-luz="-1" aria-label="축소">−</button></div></div>
-      ${pinned && !rows.some((r) => luPos(r, 7)) ? `<p class="help">이 영상들은 제목에 쏘는 자리가 안 나와서 닿는 자리만 표시했어요. 영상을 열고 <b>📍 자리 찍기</b>를 누르면 요원 사진을 직접 놓을 수 있어요.</p>` : ""}
+      <div class="legend ${pinned ? "" : "hidden"}"><span><i>${A.ab.length ? img(abImg(LU.agent, Math.max(0, LU.ab)), "a") : "🎯"}</i>스킬이 닿는 자리</span><div class="zoom"><button data-luz="1" aria-label="확대">＋</button><button data-luz="-1" aria-label="축소">−</button></div></div>
       <div class="vbtn" style="display:flex;gap:8px;margin-top:10px"><button class="ghost" style="flex:1;padding:12px" id="luAll">☰ 전체 목록 ${rows.length}</button>${etc.length ? `<button class="ghost" style="flex:1;padding:12px" id="luEtc">위치 표시 없는 것 ${etc.length}</button>` : ""}</div>`
     : `<div class="empty">${esc(M.name)}에서 ${esc(A.name)}의 ${LU.side === 1 ? "공격" : "수비"} ${LU.kind === "sh" ? "쇼츠가" : "라인업이"} 아직 없어요.${luRows().length ? "<br>위에서 공격/수비를 바꿔 보세요." : ""}${LU.kind === "sh" && LU.lm ? `<br><button class="ghost" id="luAllCh" style="margin-top:10px">다른 채널 쇼츠도 보기</button>` : ""}</div>`)
     + (full.length ? `<div class="section-title"><h2>통째로 보는 영상</h2></div>` + full.map((v) => luRow([v, 0, 0, "", 0, -1, -1, -1])).join("") : "");
@@ -2197,51 +2164,85 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const luKey = (r, m, a) => `${LU.data.videos[r[0]][0]}:${r[1]}:${m}:${a}`;
 function luRow(r, m = LU.map, a = LU.agent) {
   const [id, title, ch, years, len] = LU.data.videos[r[0]], L = LU.data.maps[m].loc, ab = r[5] >= 0 ? LU.data.agents[a].ab[r[5]][0] : "";
-  const to = r[6] >= 0 ? L[r[6]][2] : "", from = r[7] >= 0 ? L[r[7]][2] : "";
-  const name = !r[3] ? title : to || from ? `${from ? `${from} → ` : ""}${to || "?"}` : r[3];
+  const to = r[6] >= 0 ? L[r[6]][2] : "";
+  const name = !r[3] ? title : to || r[3];
   const key = luKey(r, m, a), age = years < 0 ? "" : years >= 1 ? `${Math.floor(years)}년 전 영상` : "1년 안 된 영상";
-  return `<div class="lurow ${isShort(r) ? "sh" : ""}" data-v="${esc(id)}" data-s="${+r[1]}" data-e="${+r[2]}" data-key="${esc(key)}" data-ab="${+r[5]}"><div class="top"><button class="play" data-luplay="1">
+  return `<div class="lurow ${isShort(r) ? "sh" : ""}" data-v="${esc(id)}" data-s="${+r[1]}" data-e="${+r[2]}"><div class="top"><button class="play" data-luplay="1">
     <span class="th"><img loading="lazy" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/${isShort(r) ? "hqdefault" : "mqdefault"}.jpg" alt=""><i>${r[2] ? clock(r[2] - r[1]) : esc(len)}</i></span>
-    <span class="tx">${from ? `<span class="fr">${agPic(a)}${esc(from)}</span> → ` : ""}${from || to ? `<span class="fr">${r[5] >= 0 ? img(`${MEDIA}agents/${LU.data.agents[a].id}/abilities/${LU.data.agents[a].ab[r[5]][1]}/displayicon.png`) : ""}${esc(to || "?")}</span>` : esc(name)}${ab ? ` · ${esc(ab)}` : ""}${r[3] && name !== r[3] ? `<small>${esc(r[3])}</small>` : ""}<small class="${isLM(r) ? "lm" : ""}">${esc(ch)}${age ? ` · ${age}` : ""}</small></span></button>
-    ${r[3] ? `<button class="star ${LU.stars.some((s) => s.key === key) ? "on" : ""}" data-lustar="${esc(key)}" aria-label="저장">★</button>` : ""}</div><div class="vid"></div></div>`;
+    <span class="tx">${to && r[5] >= 0 ? `<span class="fr">${img(`${MEDIA}agents/${LU.data.agents[a].id}/abilities/${LU.data.agents[a].ab[r[5]][1]}/displayicon.png`)}</span>` : ""}${esc(name)}${ab ? ` · ${esc(ab)}` : ""}${r[3] && name !== r[3] ? `<small>${esc(r[3])}</small>` : ""}<small class="${isLM(r) ? "lm" : ""}">${esc(ch)}${age ? ` · ${age}` : ""}</small></span></button>
+    ${r[3] ? `<button class="star ${LU.stars.some((s) => s.key === key) ? "on" : ""}" data-lustar="${esc(key)}" aria-label="저장">★</button>` : ""}</div></div>`;
 }
-function stopLuVideo() { for (const v of document.querySelectorAll(".lurow .vid")) v.innerHTML = ""; }
-function playLu(row, again) {
-  const v = row.querySelector(".vid"), was = v.innerHTML && !again;
-  stopLuVideo(); if (was) return;
-  const { v: id, s, e } = row.dataset, sh = row.classList.contains("sh");
-  v.innerHTML = `<div class="media ${sh ? "tall" : ""}"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0${sh ? `&loop=1&playlist=${encodeURIComponent(id)}` : `&start=${+s}${+e ? `&end=${+e}` : ""}`}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-    <div class="vbtn">${sh ? `<button data-lustep="-1">‹ 이전</button><button data-lustep="1">다음 ›</button>` : `<button data-luagain="1">↻ 처음부터 다시</button>`}<a href="https://www.youtube.com/${sh ? `shorts/${encodeURIComponent(id)}` : `watch?v=${encodeURIComponent(id)}&t=${+s}s`}" target="_blank" rel="noopener">${sh ? "유튜브" : "유튜브에서 보기"}</a></div>${row.querySelector(".star") ? `<div class="vbtn"><button data-luspot="1">📍 자리 찍기</button></div>` : ""}`;
-  if (sh) v.scrollIntoView({ block: "center" });
+// ── 영상 창 ── 유튜브 플레이어 하나를 미리 켜 두고 영상만 바꿔 끼워요. 누를 때마다 새로 켜면 오래 걸려요
+const LP = { open: false, i: 0, box: null, yt: null, ready: false, now: null };
+const lpSrc = (v, extra) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?playsinline=1&rel=0${extra}`;
+const lpFrame = (src) => { $("#lpStage").innerHTML = `<iframe id="lpFrame" title="라인업 영상" src="${src}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; };
+function warmPlayer(id) {
+  if (LP.yt || LP.warm || !id) return;
+  LP.warm = true;
+  const make = () => {
+    lpFrame(lpSrc(id, `&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`));
+    LP.yt = new YT.Player("lpFrame", { host: "https://www.youtube-nocookie.com", events: {
+      onReady: () => { if (LP.plain) return; LP.ready = true; if (LP.open) lpLoad(); },
+      onStateChange: ({ data }) => {
+        if (!LP.open) { if (data === 1 || data === 3) LP.yt.stopVideo(); return; }
+        if (data === 1) lpCover(false);
+        if (data === 0 && LP.now?.sh) { LP.yt.seekTo(0, true); LP.yt.playVideo(); } // 쇼츠는 계속 반복
+      },
+      onAutoplayBlocked: () => lpCover(false),
+      onError: () => { if (LP.open) { $("#lpMsg").textContent = "여기서는 볼 수 없는 영상이에요. 아래 유튜브 버튼으로 봐 주세요."; } },
+    } });
+  };
+  if (window.YT?.Player) return make();
+  window.onYouTubeIframeAPIReady = make;
+  const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => { LP.warm = false; s.remove(); }; document.head.append(s);
 }
-function stepLu(b) {
-  const rows = [...b.closest("#sheet, #luView").querySelectorAll(".lurow")], next = rows[rows.indexOf(b.closest(".lurow")) + +b.dataset.lustep];
-  if (next) return playLu(next, true);
-  if (+b.dataset.lustep > 0 && $("#luMore")) { const i = LU.shown; LU.shown += 30; drawLuList(); return playLu($("#luList").children[i], true); }
-  toast("더 없어요");
+function lpCover(on) {
+  clearTimeout(LP.timer); $("#lpCover").classList.toggle("hidden", !on);
+  // 오래 안 나오면 가린 그림을 치워서 유튜브 화면을 직접 누를 수 있게 해요
+  if (on) LP.timer = setTimeout(() => { if (!LP.open) return; if (!LP.ready) lpPlain(); $("#lpCover").classList.add("hidden"); }, 8000);
 }
-// 영상을 보고 서는 자리와 닿는 자리를 지도에 직접 찍어요 (이 폰에만 저장)
-function openSpot(row) {
-  const key = row.dataset.key, [m, a] = key.split(":").slice(-2).map(Number), had = LU.spots[key] || {};
-  LU.spot = { key, m, a, f: had.f, t: had.t, step: "f", ab: +row.dataset.ab };
-  const M = LU.data.maps[m];
-  openSheet(sheetHead("📍 자리 찍기", `${esc(M.name)} · ${esc(LU.data.agents[a].name)}`) + `<div class="modes" style="margin-top:12px"><button data-step="f">1. 쏘는 자리</button><button data-step="t">2. 닿는 자리</button></div>
-    <p class="help" id="spotHelp"></p><div class="lumapbox"><div class="spotmap" id="spotMap"><img class="bg" src="${MEDIA}maps/${M.id}/displayicon.png" alt="${esc(M.name)} 지도"><div class="pins"></div></div></div>
-    <button class="primary" id="spotSave">저장</button>${had.f || had.t ? `<button class="ghost" id="spotDel" style="width:100%;margin-top:8px;padding:12px">찍은 자리 지우기</button>` : ""}`, "var(--red)");
-  drawSpot();
+// 미리 켜 둔 플레이어를 못 쓸 때는 예전처럼 영상을 바로 열어요
+function lpPlain() {
+  const n = LP.now; LP.plain = true;
+  lpFrame(lpSrc(n.id, `&autoplay=1${n.sh ? `&loop=1&playlist=${encodeURIComponent(n.id)}` : `&start=${n.s}${n.e ? `&end=${n.e}` : ""}`}`));
 }
-function drawSpot() {
-  const S = LU.spot, pin = (p, c, h) => p ? `<span class="pin ${c}" style="left:${p[0] * 100}%;top:${p[1] * 100}%">${h}</span>` : "";
-  for (const b of document.querySelectorAll("#sheet [data-step]")) b.classList.toggle("on", b.dataset.step === S.step);
-  $("#spotHelp").textContent = S.step === "f" ? "지도에서 요원이 서 있는 곳을 눌러 주세요." : "이제 스킬이 닿는 곳을 눌러 주세요.";
-  const icon = S.ab >= 0 ? `<img class="a" src="${MEDIA}agents/${LU.data.agents[S.a].id}/abilities/${LU.data.agents[S.a].ab[S.ab][1]}/displayicon.png" alt="">` : `<span class="many">🎯</span>`;
-  $("#spotMap .pins").innerHTML = (S.f && S.t ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line class="on" x1="${S.f[0] * 100}" y1="${S.f[1] * 100}" x2="${S.t[0] * 100}" y2="${S.t[1] * 100}"/></svg>` : "") + pin(S.t, "skill", icon) + pin(S.f, "who", agPic(S.a));
-  $("#spotSave").disabled = !S.f && !S.t;
+function lpLoad() {
+  const n = LP.now;
+  if (LP.plain) return lpPlain();
+  if (LP.ready) LP.yt.loadVideoById({ videoId: n.id, startSeconds: n.s, ...(n.e && { endSeconds: n.e }) });
 }
-function saveSpot(del) {
-  const S = LU.spot; if (del) delete LU.spots[S.key]; else LU.spots[S.key] = { ...(S.f && { f: S.f }), ...(S.t && { t: S.t }) };
-  saveJson("luSpots", LU.spots); closeDetail(); LU.focus = ""; renderLineups(); toast(del ? "찍은 자리를 지웠어요" : "📍 지도에 표시했어요");
+const lpRows = () => [...LP.box.querySelectorAll(".lurow")];
+function lpShow(row) {
+  const { v: id, s, e } = row.dataset, sh = row.classList.contains("sh"), rows = lpRows(); LP.i = rows.indexOf(row);
+  LP.now = { id, s: +s, e: +e, sh };
+  $("#lpTitle").innerHTML = row.querySelector(".tx").innerHTML; $("#lpMsg").textContent = "불러오는 중…";
+  $("#lpCover").style.backgroundImage = `url(https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg)`;
+  $("#luPlay").classList.toggle("tall", sh);
+  $("#lpPrev").disabled = LP.i <= 0; $("#lpNext").disabled = LP.i >= rows.length - 1 && !LP.box.querySelector("#luMore");
+  $("#lpLink").href = `https://www.youtube.com/${sh ? `shorts/${encodeURIComponent(id)}` : `watch?v=${encodeURIComponent(id)}&t=${+s}s`}`;
+  lpCover(true); warmPlayer(id); lpLoad();
 }
+function playLu(row) {
+  LP.box = row.closest("#sheet, #luView");
+  if (!LP.open) { LP.open = true; $("#luPlay").classList.add("on"); history.pushState({ ...history.state, lp: true }, ""); }
+  lpShow(row);
+}
+function stepLu(d) {
+  if (d > 0 && !lpRows()[LP.i + 1] && LP.box.querySelector("#luMore")) { LU.shown += 30; drawLuList(); }
+  const next = lpRows()[LP.i + d]; if (next) lpShow(next);
+}
+function stopLuVideo() {
+  if (!LP.open) return;
+  LP.open = false; clearTimeout(LP.timer); $("#luPlay").classList.remove("on");
+  if (LP.plain) $("#lpStage").innerHTML = ""; else if (LP.ready) LP.yt.stopVideo();
+}
+$("#luPlay").addEventListener("click", (e) => {
+  const t = (s) => e.target.closest(s);
+  if (t("#lpClose")) return history.back();
+  if (t("#lpPrev")) return stepLu(-1);
+  if (t("#lpNext")) return stepLu(1);
+  if (t("#lpAgain")) { lpCover(true); lpLoad(); }
+});
 // 짧은(한 가지 라인업만 보여주는) 구간을 먼저, 여러 개를 모아 둔 긴 구간은 뒤로
 const luSort = (rows) => [...rows].sort((a, b) => (a[2] - a[1] > 75) - (b[2] - b[1] > 75));
 function openLuList(title, rows) {
@@ -2276,13 +2277,6 @@ function pickMap() {
 function luClick(e) {
   const t = (s) => e.target.closest(s); let b;
   if ((b = t("[data-luplay]"))) return playLu(b.closest(".lurow"));
-  if ((b = t("[data-luspot]"))) return openSpot(b.closest(".lurow"));
-  if ((b = t("[data-step]"))) { LU.spot.step = b.dataset.step; return drawSpot(); }
-  if ((b = t("#spotMap"))) { const q = b.getBoundingClientRect(), at = [(e.clientX - q.left) / q.width, (e.clientY - q.top) / q.height].map((v) => +Math.min(1, Math.max(0, v)).toFixed(3)); LU.spot[LU.spot.step] = at; if (LU.spot.step === "f" && !LU.spot.t) LU.spot.step = "t"; return drawSpot(); }
-  if (t("#spotSave")) return saveSpot();
-  if (t("#spotDel")) return saveSpot(true);
-  if ((b = t("[data-lustep]"))) return stepLu(b);
-  if ((b = t("[data-luagain]"))) return playLu(b.closest(".lurow"), true);
   if ((b = t("[data-lustar]"))) return toggleLuStar(b);
   if ((b = t("[data-lumap]"))) { LU.map = +b.dataset.lumap; LU.zoom = 1; closeDetail(); return renderLineups(); }
   if (t("#luMore")) { LU.shown += 30; return drawLuList(); }
@@ -2296,11 +2290,9 @@ function luClick(e) {
   if ((b = t("[data-lua]"))) { LU.agent = +b.dataset.lua; LU.ab = -1; return renderLineups(); }
   if ((b = t("[data-lub]"))) { LU.ab = +b.dataset.lub; return renderLineups(); }
   if ((b = t("[data-luz]"))) { const w = $("#luView .lumap"); setLuZoom(LU.zoom + +b.dataset.luz, w.clientWidth / 2, w.clientHeight / 2); return drawLuPins(); }
-  if ((b = t("[data-lupin]"))) return tapLuPin(b.dataset.lupin);
-  if (t("#luOpen")) { const p = LU.groups.pins.find((x) => x.key === LU.focus); return openLuList(luPinTitle(p), p.rows); }
-  if (t("#luClear") || LU.focus && t(".lumap")) { LU.focus = ""; return drawLuPins(); }
+  if ((b = t("[data-lupin]"))) { const p = LU.pins[b.dataset.lupin]; return openLuList(luPinTitle(p), p.rows); }
   if (t("#luAll")) return openLuList(LU.kind === "sh" ? "전체 쇼츠" : "전체 라인업", luFiltered());
-  if (t("#luEtc")) return openLuList("위치 표시 없는 것", luFiltered().filter((r) => !luHasPin(r)));
+  if (t("#luEtc")) return openLuList("위치 표시 없는 것", luFiltered().filter((r) => r[6] < 0));
 }
 $("#tab-lineup").addEventListener("click", luClick);
 $("#modal").addEventListener("click", luClick);
