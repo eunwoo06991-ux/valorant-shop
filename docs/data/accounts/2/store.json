@@ -1,49 +1,49 @@
 {
  "account": "b8ee883a1407d05b",
- "updated_at": "2026-12-31T22:39:40.434620+00:00",
+ "updated_at": "2027-01-01T00:00:41.321452+00:00",
  "daily": [
   {
-   "level": "4af26a7f-4933-f4ba-0356-5e9e21bc8e2f",
-   "skin": "ad2c5365-4147-23da-afaa-08b9bfb3817b",
-   "name": "혼돈의 서막 팬텀",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/4af26a7f-4933-f4ba-0356-5e9e21bc8e2f/displayicon.png",
+   "level": "69657d05-4309-9779-d445-6da864067246",
+   "skin": "b05c4c98-4108-e442-add7-da99a95a37b6",
+   "name": "빛의 감시자 오퍼레이터",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/69657d05-4309-9779-d445-6da864067246/displayicon.png",
    "tier": "Exclusive",
    "tier_color": "#f5955b",
    "price": 2175,
    "wished": false
   },
   {
-   "level": "3cce8de1-4800-9372-e5eb-50a8e12a4eb7",
-   "skin": "208bdc02-451d-60e5-196c-47ae67f150fc",
-   "name": "오버드라이브 셰리프",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/3cce8de1-4800-9372-e5eb-50a8e12a4eb7/displayicon.png",
+   "level": "7f980c1c-4a80-21e8-bf3e-77bf4c5f1d4b",
+   "skin": "050aa35d-41b7-241c-d0b5-23b53ab0769a",
+   "name": "인터그레이드 검",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/7f980c1c-4a80-21e8-bf3e-77bf4c5f1d4b/displayicon.png",
    "tier": "Exclusive",
    "tier_color": "#f5955b",
-   "price": 2175,
+   "price": 1750,
    "wished": false
   },
   {
-   "level": "38dbcca0-493d-70eb-ef89-d281f33efc94",
-   "skin": "3f8be578-4e47-8afd-1e6c-cb9bb326e8b5",
-   "name": "엔데버 불독",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/38dbcca0-493d-70eb-ef89-d281f33efc94/displayicon.png",
+   "level": "a14fa0b5-4b03-2ad9-3b0e-a3ac6a0b033b",
+   "skin": "65ce6a98-4867-b695-279f-819c44ec6f95",
+   "name": "보병대 고스트",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/a14fa0b5-4b03-2ad9-3b0e-a3ac6a0b033b/displayicon.png",
    "tier": "Select",
    "tier_color": "#5a9fe2",
    "price": 875,
    "wished": false
   },
   {
-   "level": "12dce8f5-42fe-87c6-ef37-8aa4e55f1f64",
-   "skin": "f4e40444-43f3-e6f7-3271-bdb7d1492b05",
-   "name": "번영검",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/12dce8f5-42fe-87c6-ef37-8aa4e55f1f64/displayicon.png",
-   "tier": "Exclusive",
-   "tier_color": "#f5955b",
-   "price": 3550,
+   "level": "50265ad5-4f14-2b32-924e-02bbed2bea6f",
+   "skin": "ad6309b5-4788-d401-33d0-4dbaeeadaf87",
+   "name": "갤러리아 마샬",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/50265ad5-4f14-2b32-924e-02bbed2bea6f/displayicon.png",
+   "tier": "Select",
+   "tier_color": "#5a9fe2",
+   "price": 875,
    "wished": false
   }
  ],
- "daily_ends": "2027-01-01T00:00:00.434620+00:00",
+ "daily_ends": "2027-01-02T00:00:00.321452+00:00",
  "night": [],
  "night_ends": null,
  "history": {
@@ -88,6 +88,12 @@
    "208bdc02-451d-60e5-196c-47ae67f150fc",
    "3f8be578-4e47-8afd-1e6c-cb9bb326e8b5",
    "f4e40444-43f3-e6f7-3271-bdb7d1492b05"
+  ],
+  "2027-01-01": [
+   "b05c4c98-4108-e442-add7-da99a95a37b6",
+   "050aa35d-41b7-241c-d0b5-23b53ab0769a",
+   "65ce6a98-4867-b695-279f-819c44ec6f95",
+   "ad6309b5-4788-d401-33d0-4dbaeeadaf87"
   ]
  },
  "wallet": {
@@ -97,6 +103,6 @@
  },
  "hits": [],
  "notified": {},
- "daily_summary_date": "2026-12-31",
+ "daily_summary_date": "2027-01-01",
  "auth_error": false
 }

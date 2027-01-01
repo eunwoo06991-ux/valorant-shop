@@ -1,49 +1,49 @@
 {
  "account": "c1e88587a467c501",
- "updated_at": "2026-12-31T22:39:38.040045+00:00",
+ "updated_at": "2027-01-01T00:00:37.936655+00:00",
  "daily": [
   {
-   "level": "a45e899f-459d-469b-dc8f-8da5c0546bf0",
-   "skin": "a590c03a-43b1-a408-4c6b-0bb9fdda1570",
-   "name": "아이온 카람빗",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/a45e899f-459d-469b-dc8f-8da5c0546bf0/displayicon.png",
-   "tier": "Exclusive",
-   "tier_color": "#f5955b",
-   "price": 4350,
+   "level": "49cea67c-4552-13c2-6b4b-8ba07761504e",
+   "skin": "db91451c-4309-2c8c-eded-bf842d844e52",
+   "name": "넵튠 밴달",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/49cea67c-4552-13c2-6b4b-8ba07761504e/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1775,
    "wished": false
   },
   {
-   "level": "50bf2a27-411a-6402-d032-309247ad972e",
-   "skin": "b20bf3b2-4d71-0a6f-a3b4-a8b699656529",
-   "name": "녹터넘 대낫",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/50bf2a27-411a-6402-d032-309247ad972e/displayicon.png",
+   "level": "582533ed-43cb-67da-7c1e-0999304cc7cf",
+   "skin": "1f81e40e-460a-75fd-fb38-5f90b6fbb596",
+   "name": "크롬덱 건틀릿",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/582533ed-43cb-67da-7c1e-0999304cc7cf/displayicon.png",
    "tier": "Exclusive",
    "tier_color": "#f5955b",
-   "price": 5350,
+   "price": 2550,
    "wished": false
   },
   {
-   "level": "555ccfc2-41e7-484a-be15-a19a363483c2",
-   "skin": "051f5a50-4b95-9452-f18a-a1add8266757",
-   "name": "녹터넘 클래식",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/555ccfc2-41e7-484a-be15-a19a363483c2/displayicon.png",
-   "tier": "Exclusive",
-   "tier_color": "#f5955b",
-   "price": 2175,
+   "level": "3abfabeb-40d5-3aa2-0509-5d929b5bf1b3",
+   "skin": "ff766c80-4c4a-269d-2164-3ebb341de27a",
+   "name": "약탈자 밴딧",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/3abfabeb-40d5-3aa2-0509-5d929b5bf1b3/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1775,
    "wished": false
   },
   {
-   "level": "80073abf-4fea-b06d-f70c-bdbe6d8ce0a7",
-   "skin": "cd281dcd-4276-1def-11d9-74a4a72db204",
-   "name": "엔데버 고스트",
-   "icon": "https://media.valorant-api.com/weaponskinlevels/80073abf-4fea-b06d-f70c-bdbe6d8ce0a7/displayicon.png",
-   "tier": "Select",
-   "tier_color": "#5a9fe2",
-   "price": 875,
+   "level": "1590d353-4b81-4207-b79a-5493231cbee7",
+   "skin": "ac14dca7-408b-7e8f-8ed0-99b8ed1ffe98",
+   "name": "언더시티 클래식",
+   "icon": "https://media.valorant-api.com/weaponskinlevels/1590d353-4b81-4207-b79a-5493231cbee7/displayicon.png",
+   "tier": "Premium",
+   "tier_color": "#d1548d",
+   "price": 1775,
    "wished": false
   }
  ],
- "daily_ends": "2027-01-01T00:00:00.040045+00:00",
+ "daily_ends": "2027-01-02T00:00:00.936655+00:00",
  "night": [],
  "night_ends": null,
  "history": {
@@ -112,6 +112,12 @@
    "b20bf3b2-4d71-0a6f-a3b4-a8b699656529",
    "051f5a50-4b95-9452-f18a-a1add8266757",
    "cd281dcd-4276-1def-11d9-74a4a72db204"
+  ],
+  "2027-01-01": [
+   "db91451c-4309-2c8c-eded-bf842d844e52",
+   "1f81e40e-460a-75fd-fb38-5f90b6fbb596",
+   "ff766c80-4c4a-269d-2164-3ebb341de27a",
+   "ac14dca7-408b-7e8f-8ed0-99b8ed1ffe98"
   ]
  },
  "wallet": {
@@ -126,6 +132,6 @@
    "59733cf9-490b-e25b-2c6f-eca947628079"
   ]
  },
- "daily_summary_date": "2026-12-31",
+ "daily_summary_date": "2027-01-01",
  "auth_error": false
 }
