@@ -317,6 +317,7 @@
   #lpStage, #lpStage iframe { width:100%; height:100%; border:0; display:block; } #lpCover { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#000 center/cover; pointer-events:none; } #lpCover.hidden { display:none; }
   #lpCover::before { content:""; width:38px; height:38px; border:4px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:lpspin .8s linear infinite; } @keyframes lpspin { to { transform:rotate(360deg); } } #lpMsg { max-width:85%; padding:6px 12px; border-radius:14px; background:rgba(0,0,0,.7); font-size:13px; text-align:center; }
   #luPlay .ft { display:flex; gap:8px; padding:10px 12px calc(12px + env(safe-area-inset-bottom)); } #luPlay .ft > * { flex:1; padding:13px 4px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); font:inherit; font-size:14px; font-weight:700; text-align:center; text-decoration:none; white-space:nowrap; } #luPlay .ft :disabled { opacity:.35; }
+  #luSide small { margin-left:5px; font-size:12px; opacity:.75; }
   nav button.new div::after { content:""; position:absolute; width:8px; height:8px; border-radius:50%; background:var(--red); }
   table.st { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
   table.st th { color:var(--muted); font-weight:400; text-align:right; padding:5px 3px; border-bottom:1px solid var(--line); }
@@ -383,7 +384,7 @@
     <div class="subhead"><button class="ghost" data-back="1">‹ 게임</button><h2>라인업</h2><button class="ghost" id="luStars">☆ 저장한 것</button></div>
     <button class="mapsel" id="luMapBtn"></button>
     <div class="lubar"><div class="modes" id="luKind"><button data-kind="sh">쇼츠</button><button data-kind="by">긴 영상</button></div><button class="chip" id="luLM"></button></div>
-    <div class="modes" id="luSide"><button data-side="1">⚔️ 공격</button><button data-side="2">🛡️ 수비</button></div>
+    <div class="modes" id="luSide"><button data-side="1">⚔️ 공격</button><button data-side="2">🛡️ 수비</button><button data-side="0">구분 없음</button></div>
     <div class="agrow" id="luAgents"></div>
     <div class="chips" id="luAb"></div>
     <div id="luView"></div>
@@ -2066,7 +2067,7 @@ const abImg = (i, k) => `${MEDIA}agents/${LU.data.agents[i].id}/abilities/${LU.d
 async function loadLineups() {
   if (LU.data || LU.busy) return LU.data && renderLineups();
   LU.busy = true; LU.err = false; $("#luView").innerHTML = `<div class="empty">⏳ 라인업을 불러오는 중이에요…</div>`;
-  try { const r = await fetch("lineups.json?v=2"); if (!r.ok) throw new Error(r.status); LU.data = await r.json(); } catch (e) { console.warn(e); LU.err = true; }
+  try { const r = await fetch("lineups.json?v=3"); if (!r.ok) throw new Error(r.status); LU.data = await r.json(); } catch (e) { console.warn(e); LU.err = true; }
   LU.busy = false;
   if (!LU.data) { $("#luView").innerHTML = `<div class="empty">라인업 파일을 불러오지 못했어요.<br>docs 폴더에 lineups.json 이 있는지 확인해 주세요.<br><button class="ghost" id="luRetry" style="margin-top:10px">다시 시도</button></div>`; return; }
   if (!LU.data.maps[LU.map]) LU.map = 0;
@@ -2074,7 +2075,8 @@ async function loadLineups() {
 }
 const isShort = (r) => LU.data.videos[r[0]].length > 5, isLM = (r) => LU.data.videos[r[0]][5] === 2;
 const luRows = (a = LU.agent) => { const M = LU.data.maps[LU.map], l = (LU.kind === "sh" ? M.sh : M.by)?.[a] || []; return LU.lm && LU.kind === "sh" ? l.filter(isLM) : l; };
-const luPlace = (r) => r[4] === 0 || r[4] === LU.side;
+const luPlace = (r) => r[4] === LU.side; // 제목으로 알 수 없는 영상(0)은 '구분 없음'에만 나와요
+const LU_SIDE = ["구분 없음", "공격", "수비"];
 const luFiltered = () => luRows().filter((r) => luPlace(r) && (LU.ab < 0 || r[5] === LU.ab));
 function renderLineups() {
   const D = LU.data, M = D.maps[LU.map];
@@ -2086,7 +2088,10 @@ function renderLineups() {
   for (const b of $("#luKind").children) b.classList.toggle("on", b.dataset.kind === LU.kind);
   $("#luLM").classList.toggle("hidden", LU.kind !== "sh"); $("#luLM").classList.toggle("on", LU.lm); $("#luLM").textContent = `${LU.lm ? "★" : "☆"} LineupMaster만 보기`;
   $("#luMapBtn").innerHTML = `${img(`${MEDIA}maps/${M.id}/listviewicon.png`)}<span>${esc(M.name)}</span><em>▼</em>`;
-  for (const b of $("#luSide").children) b.classList.toggle("on", +b.dataset.side === LU.side);
+  for (const b of $("#luSide").children) {
+    const k = +b.dataset.side, n = luRows().filter((r) => r[4] === k).length;
+    b.classList.toggle("on", k === LU.side); b.innerHTML = `${["", "⚔️ ", "🛡️ "][k]}${LU_SIDE[k]}<small>${n}</small>`;
+  }
   const x = $("#luAgents").scrollLeft;
   $("#luAgents").innerHTML = agents.map((i) => `<button class="${i === LU.agent ? "on" : ""}" data-lua="${i}">${agPic(i)}${esc(D.agents[i].name)}</button>`).join("");
   $("#luAgents").scrollLeft = x;
@@ -2155,7 +2160,8 @@ function renderLuMap() {
   $("#luView").innerHTML = (rows.length ? `<div class="lumapbox ${pinned ? "" : "hidden"}"><div class="lumap"><div style="width:${LU.zoom * 100}%"><img class="bg" src="${MEDIA}maps/${M.id}/displayicon.png" alt="${esc(M.name)} 지도"><div class="pins"></div></div></div></div>
       <div class="legend ${pinned ? "" : "hidden"}"><span><i>${A.ab.length ? img(abImg(LU.agent, Math.max(0, LU.ab)), "a") : "🎯"}</i>스킬이 닿는 자리</span><div class="zoom"><button data-luz="1" aria-label="확대">＋</button><button data-luz="-1" aria-label="축소">−</button></div></div>
       <div class="vbtn" style="display:flex;gap:8px;margin-top:10px"><button class="ghost" style="flex:1;padding:12px" id="luAll">☰ 전체 목록 ${rows.length}</button>${etc.length ? `<button class="ghost" style="flex:1;padding:12px" id="luEtc">위치 표시 없는 것 ${etc.length}</button>` : ""}</div>`
-    : `<div class="empty">${esc(M.name)}에서 ${esc(A.name)}의 ${LU.side === 1 ? "공격" : "수비"} ${LU.kind === "sh" ? "쇼츠가" : "라인업이"} 아직 없어요.${luRows().length ? "<br>위에서 공격/수비를 바꿔 보세요." : ""}${LU.kind === "sh" && LU.lm ? `<br><button class="ghost" id="luAllCh" style="margin-top:10px">다른 채널 쇼츠도 보기</button>` : ""}</div>`)
+    : `<div class="empty">${esc(M.name)}에서 ${esc(A.name)}의 ${LU_SIDE[LU.side]} ${LU.kind === "sh" ? "쇼츠가" : "라인업이"} 아직 없어요.${luRows().length ? "<br>위에서 숫자가 있는 쪽을 눌러 보세요." : ""}${LU.kind === "sh" && LU.lm ? `<br><button class="ghost" id="luAllCh" style="margin-top:10px">다른 채널 쇼츠도 보기</button>` : ""}</div>`)
+    + (rows.length && !LU.side ? `<p class="help">제목에 공격인지 수비인지 안 나온 영상이에요.</p>` : "")
     + (full.length ? `<div class="section-title"><h2>통째로 보는 영상</h2></div>` + full.map((v) => luRow([v, 0, 0, "", 0, -1, -1, -1])).join("") : "");
   const now = $("#luView .lumap");
   if (now) { luTouch(now); drawLuPins(); if (at) [now.scrollLeft, now.scrollTop] = at; }
@@ -2169,7 +2175,7 @@ function luRow(r, m = LU.map, a = LU.agent) {
   const key = luKey(r, m, a), age = years < 0 ? "" : years >= 1 ? `${Math.floor(years)}년 전 영상` : "1년 안 된 영상";
   return `<div class="lurow ${isShort(r) ? "sh" : ""}" data-v="${esc(id)}" data-s="${+r[1]}" data-e="${+r[2]}"><div class="top"><button class="play" data-luplay="1">
     <span class="th"><img loading="lazy" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/${isShort(r) ? "hqdefault" : "mqdefault"}.jpg" alt=""><i>${r[2] ? clock(r[2] - r[1]) : esc(len)}</i></span>
-    <span class="tx">${to && r[5] >= 0 ? `<span class="fr">${img(`${MEDIA}agents/${LU.data.agents[a].id}/abilities/${LU.data.agents[a].ab[r[5]][1]}/displayicon.png`)}</span>` : ""}${esc(name)}${ab ? ` · ${esc(ab)}` : ""}${r[3] && name !== r[3] ? `<small>${esc(r[3])}</small>` : ""}<small class="${isLM(r) ? "lm" : ""}">${esc(ch)}${age ? ` · ${age}` : ""}</small></span></button>
+    <span class="tx">${to && r[5] >= 0 ? `<span class="fr">${img(`${MEDIA}agents/${LU.data.agents[a].id}/abilities/${LU.data.agents[a].ab[r[5]][1]}/displayicon.png`)}</span>` : ""}${esc(name)}${ab ? ` · ${esc(ab)}` : ""}${r[3] && name !== r[3] ? `<small>${esc(r[3])}</small>` : ""}<small class="${isLM(r) ? "lm" : ""}">${esc(ch)}${age ? ` · ${age}` : ""}${r[8] ? " · 공격/수비 추정" : ""}</small></span></button>
     ${r[3] ? `<button class="star ${LU.stars.some((s) => s.key === key) ? "on" : ""}" data-lustar="${esc(key)}" aria-label="저장">★</button>` : ""}</div></div>`;
 }
 // ── 영상 창 ── 유튜브 플레이어 하나를 미리 켜 두고 영상만 바꿔 끼워요. 누를 때마다 새로 켜면 오래 걸려요
@@ -2248,7 +2254,7 @@ const luSort = (rows) => [...rows].sort((a, b) => (a[2] - a[1] > 75) - (b[2] - b
 function openLuList(title, rows) {
   LU.list = luSort(rows); LU.shown = 30;
   const M = LU.data.maps[LU.map];
-  openSheet(sheetHead(title, `${esc(M.name)} · ${esc(LU.data.agents[LU.agent].name)} · ${LU.side === 1 ? "공격" : "수비"} · ${rows.length}개`) + `<div id="luList"></div>`, "var(--red)");
+  openSheet(sheetHead(title, `${esc(M.name)} · ${esc(LU.data.agents[LU.agent].name)} · ${LU_SIDE[LU.side]} · ${rows.length}개`) + `<div id="luList"></div>`, "var(--red)");
   drawLuList();
 }
 function drawLuList() {
