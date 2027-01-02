@@ -1,6 +1,6 @@
 {
  "account": "b8ee883a1407d05b",
- "updated_at": "2027-01-02T19:00:35.609840+00:00",
+ "updated_at": "2027-01-02T19:39:04.418059+00:00",
  "daily": [
   {
    "level": "f1eaddc9-48fb-1d4e-e8c5-0c90feca333d",
@@ -43,7 +43,7 @@
    "wished": false
   }
  ],
- "daily_ends": "2027-01-03T00:00:00.609840+00:00",
+ "daily_ends": "2027-01-03T00:00:00.418059+00:00",
  "night": [],
  "night_ends": null,
  "history": {
